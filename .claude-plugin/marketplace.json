@@ -1,0 +1,7 @@
+{
+  "name": "understudy",
+  "owner": { "name": "Understudy" },
+  "plugins": [
+    { "name": "understudy", "source": "./plugin", "description": "The Understudy writer: plan, write and check study books with the `us` engines." }
+  ]
+}
