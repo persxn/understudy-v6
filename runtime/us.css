@@ -408,3 +408,4 @@ figure.has-explore { display: none; }
 .sheet-item { margin: 18px 0; }
 .sheetpage .sheet-item .part-cheat { break-inside: avoid; }
 @media print { .sheetpage main { columns: 2; } }
+@media print { th, td { min-width: 0 !important; max-width: none !important; padding: 2pt 4pt; } table { width: auto; max-width: 100%; } }

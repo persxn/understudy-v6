@@ -403,8 +403,8 @@ step: Subnet number {k} starts at ({k} − 1) × {= 2^(8 - s) =} = {= (k - 1) * 
 step: It ends one before the next starts: {= (k - 1) * 2^(8 - s) =} + {= 2^(8 - s) =} − 1 = {= k * 2^(8 - s) - 1 =}. | The last address is the broadcast.
 final: {= 2^s =} subnets of {= 2^(8 - s) - 2 =} hosts; subnet {k} is 192.168.10.{= (k - 1) * 2^(8 - s) =}/{= 24 + s =}, hosts .{= (k - 1) * 2^(8 - s) + 1 =} to .{= k * 2^(8 - s) - 2 =}, broadcast .{= k * 2^(8 - s) - 1 =}. (Only meaningful while {k} ≤ {= 2^s =}.)
 practice: The block 192.168.10.0/24 is split by borrowing **{s} bits**. How many **hosts** can each subnet have?
-try: s = 1..6
-start: s = 2
+try: s = 1..6, k = 1..2
+start: s = 2, k = 2
 answer: 2^(8 - s) - 2
 mistake: 2^(8 - s) => That counts every address. Two in each subnet are reserved (network and broadcast).
 mistake: 2^s => That is the number of subnets, made by the {s} borrowed bits. Hosts come from the bits that are left.
