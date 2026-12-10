@@ -42,3 +42,4 @@ compare with ch4/ch5 (plan section 1). Start it in a fresh 5-hour window. Waitin
 - 2026-12-10 17:00: W12 MCP server done (understudy/mcp_server.py, MCP SDK 2.3 MCPServer). One-shot cron at 19:55 starts the ch6 measurement in the fresh window.
 - 2026-12-10 17:10: W11 part: `us gif` (any stepper -> GIF, buttons hidden, ~70 KB).
 - 2026-12-10 17:35: owner asked for PDFs per chapter with widget previews: `us pdf --illustrated` (widgets/animations/charts photographed with default values); 6 PDFs in C:/Users/Calamity/Desktop/understudy-pdfs/. Fixed print tables shrinking pages; pdf now warns if wider than paper.
+- 2026-12-10 17:40: owner: pause until 7:55 PM. Hourly heartbeat removed; the 19:55 one-shot recreates it, then starts the ch6 measurement. (Crons are session-only: keep this Claude session open.)
