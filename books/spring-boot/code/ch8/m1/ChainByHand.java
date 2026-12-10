@@ -4,12 +4,12 @@ public class ChainByHand {
 
     public static void main(String[] args) {
         System.out.println("Canteen open:");
-        run(true);
+        demo(true);
         System.out.println("Canteen closed:");
-        run(false);
+        demo(false);
     }
 
-    static void run(boolean open) {
+    static void demo(boolean open) {
         List<Layer> layers = List.of(new Timer(), new Hours(open));
         new Chain(layers, 0).pass("POST /orders");
     }

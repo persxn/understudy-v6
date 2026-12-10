@@ -20,8 +20,8 @@ shows a better place: the middle of the request, written once.
 reach the smallest box in the middle: the controller. It goes in through each box. Each box can open and pass the letter in, or keep it and send an
 answer back. The answer comes out through the same boxes, the inner one first.
 
-::: svg caption="Layers around the controller. The request goes in from the outside to the middle. The answer comes out through the same layers, in the opposite order. Layer 2 and layer 4 can stop the request, and then the layers inside them never see it."
-<svg viewBox="0 0 360 392" role="img" aria-label="Five boxes, one inside the next. Outermost: 1 TimingFilter, which logs every request, in and out. Inside it: 2 RushLimitFilter, which can stop a request with the answer 429. Inside that: 3 Spring's router, which finds the controller method. Inside that: 4 HoursInterceptor, which can stop an order with the answer 503. In the middle: 5 OrderController, where the method runs. The request goes in from the outside to the middle, and the answer comes out through the same layers in the opposite order.">
+::: svg caption="Layers around the controller. The request goes in from the outside to the middle. The answer comes out through the same layers, in the opposite order. Layer 2 and layer 4 can stop the request, and then the layers inside them never see it. The picture shows our layers only: Spring Boot adds a few filters of its own further out (8.1 lists them)."
+<svg viewBox="0 0 360 392" role="img" aria-label="Five boxes, one inside the next. Outermost of the five: 1 TimingFilter, which logs every request, in and out. Inside it: 2 RushLimitFilter, which can stop a request with the answer 429. Inside that: 3 Spring's router, which finds the controller method. Inside that: 4 HoursInterceptor, which can stop an order with the answer 503. In the middle: 5 OrderController, where the method runs. The request goes in from the outside to the middle, and the answer comes out through the same layers in the opposite order.">
 <g font-size="12">
 <rect x="8" y="8" width="344" height="332" rx="10" fill="#ffd8a8" stroke="#141414" stroke-width="2.5"/>
 <text x="20" y="28" font-weight="800" style="fill:#141414">1  TimingFilter</text>
@@ -57,7 +57,7 @@ request to the next layer. To **stop** is to answer without handing it on.
 ::: readiness
 Where, in a request, does Tomcat hand over to Spring's router, the `DispatcherServlet` (chapter 2)? || After Tomcat has read the HTTP. The router then finds the handler method. 8.1 puts code in front of the router. || chain
 Where does Lunchbox turn an exception into a JSON error such as a 404? || In `ApiErrors`, the `@RestControllerAdvice` of chapter 4. 8.2 shows which layers it can reach and which it cannot. || hours
-A client gets a status code it has never heard of, 429. What does it assume (chapter 1)? || A 4xx code means the client made a mistake. 429 is "Too Many Requests", and 8.3 sends it. || rush
+A client gets a status code that it does not know, such as 429 (the example of chapter 1). What does it assume? || A 4xx code means the client made a mistake. 429 is "Too Many Requests", and 8.3 sends it. || rush
 How many requests can Lunchbox work on at the same moment (chapter 2)? || Many: Tomcat gives each request to a worker thread from a pool. 8.3 needs this, because two requests can touch the same counter at once. || rush
 :::
 :::
@@ -90,7 +90,7 @@ object with one method, `run`. It gets the request and *the rest of the chain*. 
 - A layer that wants the request to go on calls `chain.pass(request)`.
 - A layer that does not call it has stopped the request. The layers after it never see it.
 
-Two things in the code need a word first. First, Java allows several classes in one file when only one of them
+Two things in the code need a short explanation first. First, Java allows several classes in one file when only one of them
 is `public`. Here they share one file, so that the whole program is one file that `java ChainByHand.java` runs. Second, the
 chain is a *list* of layers (chapter 5) and a number, `position`, that says which layer is next.
 
@@ -108,24 +108,35 @@ hint: `Timer` takes the time, calls `chain.pass(request)`, and takes the time ag
 
 ::: steps
 `interface Layer` | A socket (chapter 3) that many classes fit. A layer has one method, `run`. It gets the request and the rest of the chain.
-`Chain` with `layers` and `position` | A chain knows the whole list and a number: the position of the layer that comes next. Both are `final`: a chain never changes.
+`Chain` with `layers` and `position` | A chain knows the whole list and a number: the position of the layer that comes next. Both are `final`, so neither can be given a new value after the constructor. The list that is passed in comes from `List.of` (a row below), which makes a list that cannot be changed. So a chain never changes.
 `position == layers.size()` | No layer is left. The request has reached the middle, so the handler answers. Here the handler only prints.
 `layers.get(position).run(request, new Chain(layers, position + 1))` | Take the next layer and run it. Give it a **new** chain that starts one layer later. That new chain is "the rest".
 `chain.pass(request)` inside a layer | **Pass on.** One call hands the request to the rest of the chain. The call comes back only when the rest has finished.
 `Timer` | Takes the time, prints, passes on, and, when the call has come back, takes the time again and prints. It acts on the way in and on the way out.
 `Hours` | If the canteen is closed, it prints STOP and returns **without** calling `pass`. Nothing after it runs.
+`static void demo(boolean open)` | A helper method of the class, called from `main`. It is `static` like `main` (chapter 1), so no object is needed to call it. It builds the chain and sends one request in.
+`List.of(new Timer(), new Hours(open))` | A list with two layers, in this order: `Timer` is first, so it is the outer layer. `List.of` makes a list that cannot be changed.
 `new Chain(layers, 0).pass("POST /orders")` | Start a chain at position 0, the first layer, and send the request in.
-`List.of(new Timer(), new Hours(open))` | A list with two layers, in this order: `Timer` is first, so it is the outer layer.
-`static void run(boolean open)` | A helper method of the class, called from `main`. It is `static` like `main` (chapter 1), so no object is needed to call it.
 :::
 :::
+
+**The calls of the open case, by hand.** Nested calls are the new idea of this program, so follow them once on paper. I write `Chain(1)` for `new Chain(layers, 1)`, and so on. The list is always the same two layers: `Timer`, then `Hours`.
+
+1. `new Chain(layers, 0).pass(request)`. Position 0 is not the size of the list, so `pass` runs the layer at position 0, `Timer`, and gives it a **new** chain, `Chain(1)`.
+2. `Timer` prints "request in" and calls `chain.pass(request)`. Its `chain` is `Chain(1)`.
+3. That `pass` runs the layer at position 1, `Hours`, with another new chain, `Chain(2)`.
+4. `Hours` is open, so it prints "pass on" and calls `chain.pass(request)` on `Chain(2)`.
+5. Position 2 is the size of the list: no layer is left, so the handler prints.
+6. Now the calls return, and the call that was made last returns first. The last `pass` returns to `Hours`, `Hours` ends and returns to the `pass` of step 3, and that returns to `Timer`. Only now does `Timer` take the time again and print "answer out".
+
+When the canteen is closed, step 4 is different: `Hours` prints "STOP" and ends without calling `chain.pass`. Step 5 never happens, and step 6 starts at once. Now compare this with a real run:
 
 ::: run ch8-m1-chain show=steps
 :::
 
 Read the open case from the top. `Timer` printed "request in", and `Hours` printed "pass on", and then the handler printed. Only then did
 `Timer` print "answer out". The layers are nested like the boxes of the picture: the first layer to start is the last to finish.
-`Timer`'s number is {= grab("ch8-m1-chain", r"answer out, (\d+) ms", 0) =} ms. The clock counts whole milliseconds, and this program is faster than that.
+`Timer`'s number is {= grab("ch8-m1-chain", r"answer out, (\d+) ms", 0) =} ms. The clock counts whole milliseconds, and the work here is very small, so the number is small too. Yours may differ a little.
 
 Now the closed case. `Hours` printed STOP, and the line "handler: order stored" is missing: the handler never ran. But `Timer`
 still printed "answer out". `Timer` called `chain.pass`, and that call came back as soon as `Hours` returned without passing on. So an outer layer sees every
@@ -144,10 +155,9 @@ servlet standard. The names differ from the ones we chose, and the idea is the s
 A real filter gets two objects, `request` and `response`: the request that came in, and the answer that is being made. We do not
 implement `Filter` ourselves. We extend `OncePerRequestFilter`, a class of Spring that implements `Filter` and gives us a
 method, `doFilterInternal`, to fill in. As in chapter 4, `extends` means "my class is that class, plus what I add". The word
-"once" in the name has a reason, and the fold at the end of this section gives it.
+"once" in the name has a reason, and the "Under the hood" box at the end of this section gives it.
 
-Two small Java words come before the code. `protected` is a third word beside `public` and `private`. It is between them: the class, the classes that extend it, and its parent
-class may call the method, but not every class. Spring's parent class declares `doFilterInternal` as `protected`, and a method
+Two small Java words come before the code. `protected` is a third word beside `public` and `private`. It is between them: the class itself, the classes that extend it, and the other classes in the same package may call the method, but not every class. Spring's parent class declares `doFilterInternal` as `protected`, and a method
 that replaces it may not be less open. `throws ServletException, IOException` is the `throws` of chapter 4: this method may fail in one of these two ways, and
 the caller must be ready.
 
@@ -157,7 +167,7 @@ goal: Add a class `TimingFilter` to Lunchbox 0.7. It prints `>> METHOD /path` wh
 expect: Every request, to any controller, prints two lines. The second line has the status and the time. No controller changed.
 hint: Make the class extend `OncePerRequestFilter` and mark it `@Component`, so that Spring finds it as it finds any bean (chapter 3).
 hint: Write `doFilterInternal(request, response, chain)`. The call that passes the request on is `chain.doFilter(request, response)`.
-hint: The method is `request.getMethod()`, the path is `request.getRequestURI()`, and the status is `response.getStatus()`. Read the status *after* the pass-on call, because the controller sets it.
+hint: The HTTP method comes from `request.getMethod()`, the path is `request.getRequestURI()`, and the status is `response.getStatus()`. Read the status *after* the pass-on call, because the controller sets it.
 :::
 
 ::: code code/ch8/s1/src/main/java/com/example/lunchbox/TimingFilter.java title=TimingFilter.java
@@ -165,7 +175,7 @@ hint: The method is `request.getMethod()`, the path is `request.getRequestURI()`
 
 ::: steps
 `extends OncePerRequestFilter` | **New.** A filter, made from Spring's base class. Its method `doFilterInternal` is the one we fill in.
-`@Component` | Chapter 3. Spring creates the bean. Spring Boot also adds every bean that is a `Filter` to Tomcat's chain, with no more setting. The fold below shows the proof.
+`@Component` | Chapter 3. Spring creates the bean. Spring Boot also adds every bean that is a `Filter` to Tomcat's chain, with no more setting. The "Under the hood" box at the end of this section shows the proof.
 `@Override protected void doFilterInternal(...)` | `@Override` is the mark of chapter 7: this method replaces the parent's. The parameters are the request, the response and the **rest of the chain**.
 `long start = System.currentTimeMillis()` | The computer's clock in milliseconds. A `long` is an `int` with a larger range. The clock is read before the request goes in.
 `System.out.println(">> " + ...)` | Code *before* `chain.doFilter` runs on the way in. This line is printed before any controller code.
@@ -235,14 +245,14 @@ method of `Timer` while everything inside runs, and the second reading is taken 
 may pass on, or not pass on. Stopping needs no extra flag and no special word: it is the call that was not made. This is the same rule in both
 programs of this section.
 
-**Why one place, and not one copy in each method?** Every request goes through the filter before it reaches a controller (the fold below shows the path pattern `/*`, which is every path). The seventh
+**Why one place, and not one copy in each method?** Every request goes through the filter before it reaches a controller (the "Under the hood" box at the end of this section shows the path pattern `/*`, which is every path). The seventh
 handler method, written next month, is covered on the day it is written, and nobody has to remember it.
 
 **Why does the filter's time include more than the controller's?** The filter surrounds everything inside it: the router, the reading of the JSON body, the controller method,
 the writing of the JSON answer. A clock inside a controller method can only see the method.
 
-**Why `System.currentTimeMillis()`?** It is the simplest clock that Class X Java has: a number of milliseconds. Chapter 12 replaces `System.out.println` by a real logger with levels and
-time stamps, and the fold of 8.3 names the better clock for measuring.
+**Why `System.currentTimeMillis()`?** It is the simplest clock in Java: a number of milliseconds. Chapter 12 replaces `System.out.println` by a real logger with levels and
+time stamps, and the "Under the hood" box of 8.3 names the better clock for measuring.
 :::
 
 ::: worked kind=chain-trace title="Which lines are printed?"
@@ -328,10 +338,10 @@ Our `timingFilter` is there, with the name of its bean, and it is in the chain f
 the body of some form requests, and one makes the request available to Spring's code. The last link is not a filter: `dispatcherServlet`, the router, in the second line. In chapter 9 Spring
 Security joins the chain in the same way, as one more filter.
 
-`order=` is the position in the chain. A lower number is further out. Ours shows `order=2147483647`, the biggest `int` ({= 2^31 - 1 =}). A filter that has no order of its own gets it, so it stands last, after the three of Boot's own. 8.3 puts two filters of our own in a planned order.
+`order=` is the order value of the filter. A lower number stands further out. Ours shows `order=2147483647`, the biggest `int` ({= 2^31 - 1 =}). A filter that has no order of its own gets it, so it stands last, after the three of Boot's own. 8.3 puts two filters of our own in a planned order.
 
-**Why `OncePerRequestFilter`?** From its documentation (not run here): Tomcat can send one request through the filters more than once, for example when it forwards to an error page. The base class remembers that
-the filter has already run for the request and skips the repeat, so the lines of `TimingFilter` are not printed twice.
+**Why `OncePerRequestFilter`?** From the class `OncePerRequestFilter` of Spring Framework 7.1 (read, not run here): Tomcat can send one request through the filters more than once, for example when it passes a failed request on to an error page, or when the program sends the request on to another path inside itself. The class guards against a repeat in two ways. By default it does not run the filter for the error page: its method `shouldNotFilterErrorDispatch()` returns `true`, and a filter may change that.
+And while the filter runs, it puts a mark ("already filtered") on the request. If the same request comes to the same filter again before the first run has ended, the second run is skipped. The lines of `TimingFilter` are therefore not printed twice for one request.
 :::
 
 ::: keep
@@ -384,25 +394,43 @@ hint: The handler is like `orderNotFound` in `ApiErrors`. The status is `HttpSta
 ::: code code/ch8/s2/src/main/resources/application.properties title=application.properties from=code/ch8/s1/src/main/resources/application.properties
 :::
 
+**File 1, `application.properties`** (two new lines):
+
+::: steps
+`lunchbox.hours.opens=12:40` | Two settings in the file of the jar (rung 4 of chapter 7's ladder). The times are written as hours and minutes with a colon.
+:::
+
 ::: code code/ch8/s2/src/main/java/com/example/lunchbox/HoursSettings.java title=HoursSettings.java
+:::
+
+**File 2, `HoursSettings.java`** (new):
+
+::: steps
+`@ConfigurationProperties("lunchbox.hours")` | The prefix is `lunchbox.hours`. The record field `opens` is matched with `lunchbox.hours.opens`. The record `LunchboxSettings` has the prefix `lunchbox`; a longer prefix does not clash with it.
+`String opens, String closes` | The record keeps the two times as text. `@NotBlank` is a rule of chapter 4, so a missing time stops the start (chapter 7).
 :::
 
 ::: code code/ch8/s2/src/main/java/com/example/lunchbox/CanteenClosedException.java title=CanteenClosedException.java
 :::
 
+**File 3, `CanteenClosedException.java`** (new):
+
+::: steps
+`LocalTime opens, LocalTime closes` | `LocalTime` is a class of Java itself (the package `java.time`). One object is one time of day, such as 12:40, with no date. Printing it gives `12:40`.
+`"Orders are taken from " + opens + " to " + closes + "."` | The message that the client will read. It is made from the two times.
+:::
+
 ::: code code/ch8/s2/src/main/java/com/example/lunchbox/ApiErrors.java title=ApiErrors.java from=code/ch8/s1/src/main/java/com/example/lunchbox/ApiErrors.java
 :::
 
+**File 4, `ApiErrors.java`** (one new method):
+
 ::: steps
-`lunchbox.hours.opens=12:40` | Two settings in the file of the jar (rung 4 of chapter 7's ladder). The times are written as hours and minutes with a colon.
-`@ConfigurationProperties("lunchbox.hours")` | The prefix is `lunchbox.hours`. The component `opens` is matched with `lunchbox.hours.opens`. The record `LunchboxSettings` has the prefix `lunchbox`; a longer prefix does not clash with it.
-`String opens, String closes` | The record keeps the two times as text. `@NotBlank` is a rule of chapter 4, so a missing time stops the start (chapter 7).
-`LocalTime opens, LocalTime closes` | `LocalTime` is a class of Java itself (the package `java.time`). One object is one time of day, such as 12:40, with no date. Printing it gives `12:40`.
-`"Orders are taken from " + opens + " to " + closes + "."` | The message that the client will read. It is made from the two times.
 `@ExceptionHandler(CanteenClosedException.class)` | As in chapter 4: when this exception reaches the router, this method answers.
 `HttpStatus.SERVICE_UNAVAILABLE` | The status 503. It says: the server cannot do this now, and may be able to later. The request itself was not wrong.
-Four files changed | `application.properties` has two new lines. `HoursSettings` and `CanteenClosedException` are new. `ApiErrors` has one new method.
 :::
+
+Four files changed in all: `application.properties` has two new lines, `HoursSettings` and `CanteenClosedException` are new, and `ApiErrors` has one new method.
 :::
 
 **Step 2: the interceptor.** The interceptor is the layer that checks the time. A new Java idea comes with it. An **interface** may give some of its methods a
@@ -450,13 +478,13 @@ Two files are new | `HoursInterceptor` and `WebConfig`. No controller changed.
 :::
 :::
 
-The orders are sent from a file, so the command stays short. The file `order.json` lies in the project folder:
+The orders are sent from a file, so the command stays short. Create a file named `order.json` in the project folder, the folder that holds `pom.xml`, with this content. (In the book's copy it lies there already.)
 
 ::: code code/ch8/s2/order.json title=order.json
 :::
 
-Build the jar, and start it with opening hours that contain no minute at all: it opens and closes at the same time, `--lunchbox.hours.opens=00:00` and `--lunchbox.hours.closes=00:00`. This is rung 1 of chapter 7's ladder. The canteen is closed at any time
-of day, so the run is the same whenever you try it. `-d @order.json` means: send the text in that file as the body.
+Build the jar, and start it with opening hours that make an empty window: it opens and closes at the same minute, `--lunchbox.hours.opens=00:00` and `--lunchbox.hours.closes=00:00`. This is rung 1 of chapter 7's ladder. Nothing lies inside an empty window, so the canteen is closed at any time
+of day, and the run is the same whenever you try it. `-d @order.json` means: send the text in that file as the body.
 
 ::: run ch8-s2-package show=steps
 :::
@@ -468,10 +496,10 @@ of day, so the run is the same whenever you try it. `-d @order.json` means: send
 :::
 
 The first request got 503, and the body is the JSON of chapter 4: `title`, `status` and `detail`, with the two times in the message. The menu is shown, and reading the orders gives an empty list: only placing an order is refused.
-In the log, `TimingFilter` printed its line for the POST with the status {= grab("ch8-s2-closed", r"<< POST /orders (\d+) in") =}. The line in between is the interceptor. It says which controller method was about to run.
+In the log, `TimingFilter` printed its line for the POST with the status {= grab("ch8-s2-closed", r"<< POST /orders (\d+) in") =}. The line in between is the interceptor. It says which controller method was about to run: `OrderController#place(OrderRequest)` is the method `place` of the class `OrderController`. The `#` is only a way to write "the method of", and `(OrderRequest)` is the type of its parameter.
 The filter stands outside the interceptor, so it saw the final status, as it saw the 404 in 8.1.
 
-Now open the canteen all day, from `00:00` to `23:59`, and send an order. After it, three more requests show which paths the interceptor watches:
+Now open the canteen almost all day, from `00:00` to `23:59`, and send an order. (The closing minute is closed, so only the minute 23:59 itself is refused.) After it, three more requests show which paths the interceptor watches:
 
 ::: run ch8-s2-open show=steps label2="Terminal 2 · the canteen is open"
 :::
@@ -482,7 +510,7 @@ Now open the canteen all day, from `00:00` to `23:59`, and send an order. After 
 term: Interceptor
 plain: A layer inside Spring's router. It runs just before a controller method, only for the paths that were chosen for it, and it is told which method will run. It passes on by returning `true`, and it stops by throwing an exception.
 textbook: A `HandlerInterceptor` is a Spring MVC object that the `DispatcherServlet` calls around the execution of a handler. Its `preHandle` method runs before the handler and can prevent it. `postHandle` and `afterCompletion` run after.
-confused: Not a filter (8.1). A filter belongs to Tomcat, stands outside the router and knows only the request. An interceptor belongs to Spring, stands inside the router and knows the handler method. Not `@RestControllerAdvice` (chapter 4): that answers an exception after it was thrown, and an interceptor can be the one to throw it.
+confused: Not a filter (8.1). A filter belongs to Tomcat, stands outside the router and does not know the handler method, because the router has not chosen it yet. An interceptor belongs to Spring, stands inside the router and knows the handler method. Not `@RestControllerAdvice` (chapter 4): that answers an exception after it was thrown, and an interceptor can be the one to throw it.
 :::
 :::
 
@@ -503,15 +531,15 @@ Router -> TimingFilter: the call returns // The filter reads the status on the w
 
 ::: why
 **Why an interceptor, and not a filter, for this rule?** Three reasons, all visible in this section. First, the interceptor is told which controller method will run: the log line says `OrderController#place`.
-A filter has only the text of the path. Second, one line says for which paths the interceptor applies, and `/menu` is outside it. The filter of 8.1 was added for every path (`/*` in the fold of 8.1), and limiting a
-filter to some paths takes more set-up that Lunchbox does not use. Third, the interceptor stands inside the router, so the exception it throws is answered by `ApiErrors`. The trap below shows what happens to an
+A filter sees the whole request (the path, the headers and the parameters), but the router has not chosen a controller method yet, so a filter cannot know which one will run. Second, one line says for which paths the interceptor applies, and `/menu` is outside it. A filter can be limited to some paths too, but the filter of 8.1 was added for every path (`/*` in the "Under the hood" box of 8.1), and limiting a
+filter takes more set-up that Lunchbox does not use. Third, the interceptor stands inside the router, so the exception it throws is answered by `ApiErrors`. The trap below shows what happens to an
 exception that a filter throws.
 
 **Why 503, and not 400 or 403?** The status codes of chapter 1 put errors in two groups. A 4xx says that the client made a mistake. Here the order is fine, and the canteen is closed, which is a fact about the server. A 5xx is about the
 server, and 503 means "not available now". A client may try again later.
 
 **Why does `closes` count as closed, when `opens` counts as open?** Look at minutes since midnight. 12:40 is minute {= 12*60+40 =} and 13:00 is minute {= 13*60 =}. Opening at 12:40 and closing at 13:00 gives the minutes from {= 12*60+40 =} up to, but not including, {= 13*60 =}.
-Then {= (13*60) - (12*60+40) =} minutes belong to the opening hours, and the minute {= 13*60 =} belongs to whatever comes next. If both ends were included, the minute {= 13*60 =} would belong to two periods when a second period began there.
+Then {= (13*60) - (12*60+40) =} minutes belong to the opening hours, and the minute {= 13*60 =} belongs to whatever comes next. If both ends were included, the minute {= 13*60 =} would belong to two periods when a second period began there. For example, suppose a second shift opens at 13:00. With both ends included, 13:00 would be both the last minute of the first shift and the first minute of the second. With the end left out, 13:00 belongs only to the second.
 
 **Why read the settings once, in the constructor?** The constructor of a bean runs once, when Spring creates the bean at start (chapter 3). The text is turned into a time one time. Each request only compares.
 :::
@@ -599,8 +627,8 @@ The order was accepted: 201, in a canteen that is closed. There is no error, no 
 
 ::: real in Git Bash
 Add Pieces 43 and 44 to your copy of Lunchbox 0.7 (it has `TimingFilter` from 8.1). Build, and start it with the key and **no** hours on the command line:
-`PAYMENT_KEY=pay_test_FAKE_0000 java -jar target/lunchbox-0.0.1-SNAPSHOT.jar`. Send `curl -sS -i -X POST -H "Content-Type: application/json" -d @order.json http://localhost:8080/orders`.
-Unless your computer's clock is between 12:40 and 13:00, you get a 503 with the hours of the file. Then start again with `--lunchbox.hours.opens=00:00 --lunchbox.hours.closes=23:59` and see the 201.
+`PAYMENT_KEY=pay_test_FAKE_0000 java -jar target/lunchbox-0.0.1-SNAPSHOT.jar`. First create the file `order.json` in the project folder, with the content that 8.2 shows above (the box `order.json`). Then send `curl -sS -i -X POST -H "Content-Type: application/json" -d @order.json http://localhost:8080/orders`.
+Unless your computer's clock is between 12:40 and 13:00, you get a 503 with the hours of the file. Then start again with `--lunchbox.hours.opens=00:00 --lunchbox.hours.closes=23:59` and see the 201 (the last minute of the day, 23:59, is still closed).
 :::
 
 ::: hood The other two methods of an interceptor, what `false` does, and the third kind of layer
@@ -623,7 +651,7 @@ needs to time and count calls inside the service layer.
 
 ::: cards
 Where does an interceptor stand in the chain? || Inside Spring's router: after the router found the controller method, and just before that method runs.
-What can an interceptor do that a filter cannot? || It is told which controller method will run, it is registered for chosen paths, and the exceptions it throws are answered by `ApiErrors`.
+What does an interceptor know or get that a filter does not? || It is told which controller method will run, and the exceptions it throws are answered by `ApiErrors`. It is also easy to limit to chosen paths: one line in `addInterceptors`.
 How does an interceptor pass on, and how does it stop? || `preHandle` returns `true` to pass on. It throws an exception to stop. (Returning `false` also stops it, and then it must write the answer itself.)
 Why is a refusal of an interceptor a 503 and not a 400? || The request is fine, and the server cannot serve it now. A 5xx says the problem is on the server side, and a client may try again later.
 Is an interceptor that is a `@Component` used automatically? || No. It must be added in `addInterceptors` of a `WebMvcConfigurer`. Without that it never runs, and nothing complains.
@@ -640,8 +668,7 @@ Can you say what a fixed-window rate limit counts, when its counter starts again
 :::
 
 ::: question
-At 12:40 about 600 students open Lunchbox together. One phone has a bug, and it sends the same order again and again. What does Lunchbox do today? How can it answer **429**, the status
-you met in chapter 1, to a client that sends too many requests? And where in the chain must that layer stand, so that the log still shows the requests that it refuses?
+At 12:40 about 600 students open Lunchbox together. One phone has a bug, and it sends the same order again and again. What does Lunchbox do today? How can it answer **429**, the example of an unknown status in chapter 1 (it means "Too Many Requests"), to a client that sends too many requests? And where in the chain must that layer stand, so that the log still shows the requests that it refuses?
 :::
 
 ::: breath
@@ -650,9 +677,17 @@ A request that makes the counter go above the limit is stopped with the status 4
 :::
 
 ::: build
-**Step 1: break it.** Every run of this section starts the jar with `PAYMENT_KEY=pay_test_FAKE_0000` (chapter 7) and with `--lunchbox.hours.opens=00:00 --lunchbox.hours.closes=23:59`, so that the canteen is open at any time of day. The runs ask for `127.0.0.1`, the address of your own computer. Here is the phone with the bug, as a loop in the shell. It sends the same order eight times, one after the other, to the Lunchbox of 8.2, and then it counts the orders in the table.
-`for i in 1 2 3 4 5 6 7 8; do ...; done` is a loop of the shell, like the `for` of Java. It runs the commands between `do` and `done` eight times. In `curl`, `-s` hides the progress bar, `-o /dev/null` throws the body of the answer away,
-and `-w "%{http_code} "` prints only the status of each answer, with a space after it. The last command passes its output through two small tools with `|`: `grep -o '"id"'` prints each `"id"` it finds, one on each line, and `wc -l` counts the lines.
+**Step 1: break it.** Every run of this section starts the jar with `PAYMENT_KEY=pay_test_FAKE_0000` (chapter 7) and with `--lunchbox.hours.opens=00:00 --lunchbox.hours.closes=23:59`, so that the canteen is open almost all day (only the minute 23:59 is closed). The runs ask for `127.0.0.1`, the address of your own computer. Here is the phone with the bug, as a loop in the shell. It sends the same order eight times, one after the other, to the Lunchbox of 8.2, and then it counts the orders in the table.
+You do not have to learn the commands. Only the output matters: eight status codes, then one number. For the curious, the pieces are:
+
+- `for i in 1 2 3 4 5 6 7 8; do ...; done`: a loop of the shell, like the `for` of Java. It runs the commands between `do` and `done` eight times.
+- `curl -s`: hides the progress bar.
+- `-o /dev/null`: throws the body of the answer away.
+- `-w "%{http_code} "`: prints only the status of each answer, with a space after it.
+- `|`: hands the output of the command on its left to the command on its right.
+- `grep -o '"id"'`: prints each `"id"` that it finds, one on each line.
+- `wc -l`: counts the lines.
+
 
 ::: run ch8-s2-rush show=steps
 :::
@@ -662,16 +697,16 @@ Nothing in the chain looks at *how often* a client asks.
 
 **Step 2: the idea.** Count the requests of each client. For each client, Lunchbox remembers two numbers: when its **window** began, and how many requests have come since. Each request does four things:
 
-1. Find the client's window. If there is none, or it began at least `seconds` seconds ago, start a new window now, with the count 0.
+1. Find the client's window. If there is none, or it has already lasted its full time (a window lasts a fixed number of seconds), start a new window now, with the count 0.
 2. Add 1 to the count.
 3. If the count is above the limit, **stop**: answer 429.
 4. Otherwise, **pass on**.
 
-The limit and the seconds are two settings (chapter 7), and the client is the computer that the request came from, known by its network address (its IP address, chapter 1). Here they are: 5 requests in 10 seconds.
+The limit and the number of seconds that a window lasts are two settings (chapter 7), named `limit` and `seconds` in the code, and the client is the computer that the request came from, known by its network address (its IP address, chapter 1). Here they are: 5 requests in 10 seconds.
 
 ::: piece Piece 45: a rate limit that stands inside the timing filter
 ::: try
-goal: Add two settings, `lunchbox.rush.limit=5` and `lunchbox.rush.seconds=10`, with a record `RushSettings`. Write a filter `RushLimitFilter` that keeps one window for each client address (the network address of the computer), as in the four steps above, and answers 429 to a request over the limit. Give `TimingFilter` the position 1 and the new filter the position 2, so that the log still shows refused requests.
+goal: Add two settings, `lunchbox.rush.limit=5` and `lunchbox.rush.seconds=10`, with a record `RushSettings`. Write a filter `RushLimitFilter` that keeps one window for each client address (the network address of the computer), as in the four steps above, and answers 429 to a request over the limit. Give `TimingFilter` the order value 1 and the new filter the order value 2, so that the log still shows refused requests.
 expect: The same loop of eight orders now gets five 201 and three 429. The table holds five orders. The log shows the `>>` and `<<` lines of `TimingFilter` for every request, the refused ones too.
 hint: A window is two numbers, when it began and how many requests it has counted. A record `Window(long start, int count)` holds them, and a `Map<String, Window>` holds one window for each address.
 hint: A record cannot change. To add 1, make a new `Window` with the same start and count + 1, and `put` it in the map in place of the old one.
@@ -695,11 +730,12 @@ hint: To stop, set the status, write a short text, and return without calling `c
 `record Window(long start, int count)` | One window: the clock time in milliseconds at which it began, and the number of requests counted so far.
 `@Order(2)` | **New.** A number that sets where a filter stands in the chain. A smaller number stands further out. `TimingFilter` gets 1, so it stands outside this filter.
 `Map<String, Window> windows` | The memory of the filter: one window for each client address. The filter is a single bean (chapter 3), so one map serves all clients.
-`String client = request.getRemoteAddr()` | The network address of the computer that sent the request. This is what we count. The runs of this section ask for `http://127.0.0.1:8080`, so the address is `127.0.0.1` on every computer. With `localhost` the same computer may be called `::1` (chapter 1), which Java prints as `0:0:0:0:0:0:0:1`.
+`String client = request.getRemoteAddr()` | The network address of the computer that sent the request. This is what we count. The runs of this section ask for `http://127.0.0.1:8080`, so the address is `127.0.0.1` on every computer. With `localhost` the same computer may be called `::1` (chapter 1). That is the IPv6 way to write "this computer", as `127.0.0.1` is the IPv4 way, and Java prints it as `0:0:0:0:0:0:0:1`.
 `int count = countOne(client)` | Count this request and get the new count back. The method is below.
 `count > limit` | Over the limit: stop. With the limit 5, requests 1 to 5 pass and request 6 is the first one refused.
 `response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value())` | The status 429. `HttpStatus` is the list of statuses of chapter 4, and `.value()` gives the number.
-`response.getWriter().write(...)` | The filter writes the answer itself: a short text. `getWriter()` gives an object that writes the body. `charset=UTF-8` says how the letters are coded (chapter 1). `ApiErrors` cannot help here, as the trap of 8.2 showed.
+`response.setContentType("text/plain;charset=UTF-8")` | The kind of the body: plain text. `charset=UTF-8` says how the letters are coded (chapter 1). The run below shows it as the header `Content-Type` of the refused menu request.
+`response.getWriter().write(...)` | The filter writes the answer itself: a short text. `getWriter()` gives an object that writes the body. `ApiErrors` cannot help here, as the trap of 8.2 showed.
 `return;` | **Stop.** The method ends without `chain.doFilter`, as `Hours` did in 8.1. The layers inside never see the request.
 `chain.doFilter(request, response)` | **Pass on**, when the count is within the limit.
 Three files are new, two changed | `RushSettings`, `Window` and `RushLimitFilter` are new. `TimingFilter` has two new lines, the `import` and `@Order(1)`. `application.properties` has two new lines.
@@ -726,7 +762,7 @@ Build it, and send the same loop of eight orders. After the loop, one more reque
 ::: run ch8-s3-rush show=steps label2="Terminal 2 · the same rush, with the limit"
 :::
 
-The first five orders got 201 and the last three got 429: {= out("ch8-s3-rush", 0).count("429") =} refusals, as the settings say. The answer of the ninth request is plain text, and the headers are the ones that the filter set. After the wait, the table holds {= out("ch8-s3-rush", 2) =} orders: only the accepted ones were stored.
+The first five orders got 201 and the last three got 429: {= out("ch8-s3-rush", 0).count("429") =} refusals, as the settings say. The answer of the ninth request, the GET of the menu, is plain text, and the headers are the ones that the filter set. After the wait, the table holds {= out("ch8-s3-rush", 2) =} orders: only the accepted ones were stored.
 The log shows both filters at work:
 
 ::: run ch8-s3-rush show=server from=">> POST /orders" tail=20 label1="Terminal 1 · the log, from the fifth order"
@@ -749,7 +785,7 @@ confused: Not a limit on how fast the server answers. Not a ban: the client may 
 term: Fixed window
 plain: A way to count requests for a rate limit. Each client has a counter that starts at its first request and counts for a fixed number of seconds. When the seconds are over, the next request starts a new window with the count 0.
 textbook: A fixed-window counter divides time into intervals of constant length. It counts the requests of each client in an interval and resets the count when the interval ends. Here the interval of a client begins at that client's first request.
-confused: Not a window of a program on the screen. Not a "sliding" count, which looks at the last N seconds before every request (the fold below).
+confused: Not a window of a program on the screen. Not a "sliding" count, which looks at the last N seconds before every request (the "Under the hood" box at the end of this section).
 :::
 :::
 
@@ -773,8 +809,8 @@ TimingFilter -> Client: 429, the text of the filter // Tomcat sends the answer.
 **Why count each client, and not all requests together?** One counter for everyone would refuse the 600 quiet students because of one noisy phone. A counter for each client address
 refuses only the one that sends too many.
 
-**Why does a window start at the client's first request, and not at fixed clock times?** There is one counter for each client, and each one starts when its client starts. A loop of requests that began at a bad moment on the clock could be split by a boundary
-into two windows. Starting at the first request keeps a quick burst inside one window, so the rush of the run above is counted the same way every time.
+**Why does a window start at the client's first request, and not at fixed clock times?** There is one counter for each client, and each one starts when its client starts. With windows tied to the clock, a client's first burst of requests could be split by a boundary
+into two windows. A window that starts at the client's first request keeps that first burst inside one window, so the rush of the run above is counted the same way every time. This helps only the first burst: a later burst can still be split by the end of a window (the "Under the hood" box at the end of this section shows how).
 
 **Why 5 in 10 seconds?** The canteen chose it, as it chose the 20 of chapter 7. Here is the pressure behind it. The whole school sends about 600 orders in the {= (13*60) - (12*60+40) =} minutes of the break, which is
 {= 600/((13*60) - (12*60+40))/60 =} requests a second. One client at its limit sends {= 5/10 =} requests a second, as many as all 600 students send on average, together. A student who taps the button twice because the phone is slow stays far below that.
@@ -806,11 +842,11 @@ hint: Which requests pass? The first ones, as many as the limit.
 hint: Everything after those is refused. If the client sends no more than the limit, nothing is refused.
 :::
 
-The first example, with the limit 5 and 8 requests, is the run above: it has {= out("ch8-s3-rush", 0).count("429") =} refusals, and the example gives {= 8 - min(8, 5) =}. They agree.
+The example above, with the limit 5 and 8 requests, is the same case as the run above: the run has {= out("ch8-s3-rush", 0).count("429") =} refusals, and the example gives {= 8 - min(8, 5) =}. They agree.
 
 ::: fast
 **Refused = sent − limit, and never below 0.** It works because the requests are counted in order, and every request after the limit-th has a count above the limit. **When it fails:** when the requests are not all in one window.
-With the limit 5, a client sends 4 requests in one window, waits until the window is over, and sends 4 more in the next. The shortcut says {= max(0, 8-5) =}. The main method counts each window by itself: {= max(0, 4-5) =} refused in the first, {= max(0, 4-5) =} in the second, {= max(0, 4-5) + max(0, 4-5) =} in all.
+With the limit 5, a client sends 4 requests in one window, waits until the window is over, and sends 4 more in the next. The shortcut says {= max(0, 8-5) =}. The correct count takes each window by itself: {= max(0, 4-5) =} refused in the first, {= max(0, 4-5) =} in the second, {= max(0, 4-5) + max(0, 4-5) =} in all.
 :::
 
 ::: turn
@@ -858,7 +894,7 @@ Before you run the loop of eight orders, write down how many 201 and how many 42
 :::
 
 ::: hood The two filters in the chain, the burst at the boundary, and a better clock
-Start the jar of Piece 45 with the debug setting of 8.1's fold. This time the chain has two of our own filters:
+Start the jar of Piece 45 with the debug setting of the "Under the hood" box of 8.1. This time the chain has two of our own filters:
 
 ::: run ch8-s3-filters show=server from="Mapping filters" cut=1
 :::
@@ -884,7 +920,7 @@ What does a fixed-window rate limit count? || The requests of each client since 
 When is a request refused with 429? || When it makes the count of its client go above the limit. With the limit 5, the sixth request in the window is the first one refused.
 When does a client get requests through again? || When its window is over: the next request starts a new window with the count 0.
 Why is `countOne` `synchronized`? || Many requests run at the same moment, each in its own thread. Without it, two could read the same count and one request would not be counted.
-What does `@Order(1)` do on a filter? || It puts the filter at position 1 in the chain. A smaller number is further out, so a filter with 1 stands outside a filter with 2.
+What does `@Order(1)` do on a filter? || It gives the filter the order value 1. A smaller number is further out, so a filter with 1 stands outside a filter with 2. (Boot's own filters have smaller numbers still.)
 Why must the logging filter stand outside the rate limit filter? || A layer sees only what the outer layers pass on. If the limit filter were outside, refused requests would never reach the logging filter.
 :::
 :::
@@ -955,7 +991,7 @@ The same advice follows: keep the work of a layer small, and measure it.
 1. Count only orders. In `RushLimitFilter`, pass on at once any request whose method is not POST, before counting. Check: with the limit 5, nine GETs of `/menu` in a row all get 200, and the sixth POST in a row still gets 429.
 2. Add `Retry-After`. When the filter refuses, tell the client how many seconds are left in its window with `response.setHeader("Retry-After", ...)`. The window began at `window.start()` and lasts `seconds` seconds. Check with `curl -i`.
 3. Let the laptop work at any hour. Put `lunchbox.hours.opens=00:00` and `lunchbox.hours.closes=23:59` in `application-dev.properties` (the profile of chapter 7), start with `--spring.profiles.active=dev`, and send an order at an hour when the canteen would be closed. Say which rung of the ladder gave the hours.
-4. Break it on purpose. Take `@Order` off both filters, start with the debug setting of 8.1's fold, and write down the order in which the line `Mapping filters` lists `timingFilter` and `rushLimitFilter`. Does the order you see say that the timing filter is outside? What would you have to know to be sure?
+4. Break it on purpose. Take `@Order` off both filters, start with the debug setting of the "Under the hood" box of 8.1, and write down the order in which the line `Mapping filters` lists `timingFilter` and `rushLimitFilter`. Does the order you see say that the timing filter is outside? What would you have to know to be sure?
 5. Think, and write two lines. After a million different client addresses have sent one request each, what does `RushLimitFilter` hold in memory, and what is one way to stop it growing?
 
 **Done when:** a POST outside the opening hours gets 503 with the two times; eight orders in a row give five 201 and three 429; a menu request is never refused by the limit; and every request, refused ones included, has its `>>` and `<<` lines in the log.
@@ -972,7 +1008,7 @@ Each filter is given an object that stands for the rest of the chain. Calling it
 An outer layer therefore sees the final status of everything inside it, including a request that an inner layer stopped.
 
 A **filter**, in the servlet standard, is an object that the servlet container calls around a request, with the request, the response and the chain. In Spring Boot a filter is a bean, for example a class that extends `OncePerRequestFilter`. Boot adds every such bean to the chain of the embedded Tomcat for all paths, and
-`@Order` sets its place: a smaller number stands further out. A filter stands outside Spring's router, the `DispatcherServlet`, which is the last link of the chain. It knows only the request and the response, and an exception thrown in a filter is not answered by the `@RestControllerAdvice`: the client receives Spring Boot's plain 500.
+`@Order` sets its place: a smaller number stands further out. A filter stands outside Spring's router, the `DispatcherServlet`, which is the last link of the chain. It sees the request and the response, but not the handler method, and an exception thrown in a filter is not answered by the `@RestControllerAdvice`: the client receives Spring Boot's plain 500.
 `TimingFilter` uses this place to write one line before the request goes in and one line, with the status and the milliseconds, after it comes out.
 
 An **interceptor** is a layer inside the router. After the router has found the handler method, and before the method runs, `preHandle` of each registered `HandlerInterceptor` is called with the request, the response and the handler. It passes on by returning `true`, and it stops by throwing an exception, which `ApiErrors` answers like any other.
@@ -989,7 +1025,7 @@ The result is Lunchbox 0.8. A POST to `/orders` outside 12:40 to 13:00 gets a 50
 {id=ch8-ref kind=end}
 
 ::: reference Chapter 8, for looking up
-**The chain of Lunchbox 0.8, from the outside to the middle**
+**The chain of Lunchbox 0.8, from the outside to the middle.** The numbers count our layers only: Spring Boot's own filters stand further out still (8.1).
 
 | # | Layer | Kind | Put in the chain by | Stops a request by | Is its exception answered by `ApiErrors`? |
 |---|---|---|---|---|---|
@@ -1058,7 +1094,7 @@ Nothing more is needed: Spring Boot adds every bean that is a filter to the chai
 **Q4. (5 marks)** For each job, say whether a filter or an interceptor fits better, and give one reason. (a) Log the time of every request. (b) Refuse a POST to `/orders` outside the opening hours, with the JSON error of `ApiErrors`. (c) Print which controller method is about to run.
 
 ::: fold Model answer and marking
-(a) A filter (1): it stands outside everything, so its time includes all the work, and it sees every path (1). (b) An interceptor (1): it stands inside the router, so the exception it throws is answered by `ApiErrors` (1). (c) An interceptor: it is given the handler, and a filter knows only the request (1).
+(a) A filter (1): it stands outside everything, so its time includes all the work, and it sees every path (1). (b) An interceptor (1): it stands inside the router, so the exception it throws is answered by `ApiErrors` (1). (c) An interceptor: it is given the handler, and a filter is not (1).
 :::
 
 **Q5. (4 marks)** In a copy of Lunchbox, the check of the opening hours is written as a filter that throws `CanteenClosedException`. A POST arrives at a closed time. What status does the client get, and why is it not 503? Give one way to get the 503.
@@ -1080,13 +1116,13 @@ Nothing more is needed: Spring Boot adds every bean that is a filter to the chai
 ::: cheat Chapter 8 on one page
 **The picture:** layers, one inside the next. A request goes in from the outside to the controller, and the answer comes out through the same layers, backwards. A layer passes on, or stops, and the layers inside a stopper never see the request. The outer layers do.
 
-**Filter** (outside the router, knows only the request): `@Component @Order(n) class X extends OncePerRequestFilter`, with `protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain) throws ServletException, IOException`.
+**Filter** (outside the router; gets the request and the response, not the handler): `@Component @Order(n) class X extends OncePerRequestFilter`, with `protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain) throws ServletException, IOException`.
 Before `chain.doFilter(request, response)`: on the way in. After it: on the way out. Not calling it: stop.
 
 **Interceptor** (inside the router, knows the handler): `@Component class X implements HandlerInterceptor`, with `preHandle(request, response, handler)`: `return true` passes on, `throw` stops and `ApiErrors` answers.
 **Register it:** `@Component class C implements WebMvcConfigurer`, with `addInterceptors(registry)`: `registry.addInterceptor(x).addPathPatterns("/orders/**")`.
 
-**Rate limit, fixed window:** one `Window(start, count)` for each client address in a `Map`. No window, or it is `seconds` old: new window at 0. Add 1. Count above the limit: status 429, write the text, `return`. `synchronized` on the counting method.
+**Rate limit, fixed window:** one `Window(start, count)` for each client address in a `Map`. No window, or it began at least `seconds` seconds ago (a setting, `lunchbox.rush.seconds`): new window at 0. Add 1. Count above the limit: status 429, write the text, `return`. `synchronized` on the counting method.
 
 **Order:** `@Order(1)` stands outside `@Order(2)`. The layer that logs stands outside the layer that refuses.
 

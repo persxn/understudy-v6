@@ -5,7 +5,7 @@
 # that sends the same order again and again. The canteen's break is 12:40 to 13:00 and 600 students use it.
 # Rule 12 scan of the code, section by section:
 #   8.1 plain Java first: an interface (ch3) `Layer` with one method, a class `Chain` that holds a List<Layer> (ch5) and a number,
-#       two classes that `implements Layer` (ch3). Nothing else new: `static void run(boolean)` is an ordinary method (Class X).
+#       two classes that `implements Layer` (ch3). Nothing else new: `static void demo(boolean)` is an ordinary method (Class X).
 #       Spring: `extends OncePerRequestFilter` (inheritance, ch4) and `@Override` (ch7), `protected` (glossed in plain words,
 #       a third access word beside public and private), `throws ServletException, IOException` (exceptions, ch4),
 #       `System.currentTimeMillis()` (a long, a number of milliseconds), `chain.doFilter(request, response)` (a method call).
