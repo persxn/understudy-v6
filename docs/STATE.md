@@ -34,3 +34,4 @@ attack-fix cost. Waiting on the owner: create a GitHub repo for Pages (public or
 - 2026-12-10 16:40: ch4 reader-attack 5/10 -> fix pass -> 6/10 -> third pass (11 edits). Full chapter cost ~29 window points. Plan section 1 updated; next features W13 (one-call chapter build), W14 (feature-before-taught check).
 - 2026-12-10 16:55: W14 done (language-feature-before-taught check; spring-boot declares where each feature is taught).
 - 2026-12-10 17:05: W13 done (`programs.txt` + `us chapter <book> chN [--view]`); learn skill uses it.
+- 2026-12-10 17:10: RUNNING: Sonnet sub-agent writes spring-boot ch5 (skills v2 + us chapter); `us cost` open ("ch5 by a Sonnet sub-agent"). When it reports: us cost stop spring-boot (needs a fresh snapshot), reader-attack score, compare with ch4 (15 write / 5 of 10 first score).
