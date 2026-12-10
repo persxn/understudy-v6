@@ -1,0 +1,28 @@
+{
+ "id": "ch1-p5",
+ "when": "2026-12-10",
+ "steps": [
+  {
+   "cmd": "curl -sS http://localhost:8080/menu",
+   "out": "You asked for /menu",
+   "exit": 0
+  },
+  {
+   "cmd": "curl -sS http://localhost:8080/canteen/today",
+   "out": "You asked for /canteen/today",
+   "exit": 0
+  },
+  {
+   "cmd": "curl -sS 'http://localhost:8080/menu?veg=yes'",
+   "out": "You asked for /menu?veg=yes",
+   "exit": 0
+  }
+ ],
+ "server": {
+  "cmd": "java Server.java",
+  "out": "Lunchbox is waiting at port 8080...\nGET /menu\nGET /canteen/today\nGET /menu?veg=yes",
+  "stopped_by_runner": true,
+  "exit": null
+ },
+ "hash": "7876ab5dea624af0"
+}

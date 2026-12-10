@@ -1,0 +1,18 @@
+{
+ "id": "ch1-p3",
+ "when": "2026-12-10",
+ "steps": [
+  {
+   "cmd": "curl -sS -i http://localhost:8080/",
+   "out": "HTTP/1.1 200 OK\nContent-Length: 20\n\nHello from Lunchbox!",
+   "exit": 0
+  }
+ ],
+ "server": {
+  "cmd": "java Server.java",
+  "out": "Lunchbox is waiting at port 8080...\nGot: GET / HTTP/1.1\nGot: Host: localhost:8080\nGot: User-Agent: curl/8.21.0\nGot: Accept: */*\nSent the reply.",
+  "stopped_by_runner": false,
+  "exit": 0
+ },
+ "hash": "e1ba7d97ddccebc7"
+}

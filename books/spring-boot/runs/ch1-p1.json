@@ -1,0 +1,18 @@
+{
+ "id": "ch1-p1",
+ "when": "2026-12-10",
+ "steps": [
+  {
+   "cmd": "curl -sS -i http://localhost:8080/",
+   "out": "curl: (52) Empty reply from server",
+   "exit": 52
+  }
+ ],
+ "server": {
+  "cmd": "java Server.java",
+  "out": "Lunchbox is waiting at port 8080...\nSomeone connected!",
+  "stopped_by_runner": false,
+  "exit": 0
+ },
+ "hash": "b94a765b8f3a51b5"
+}

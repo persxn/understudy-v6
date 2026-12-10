@@ -1,0 +1,18 @@
+{
+ "id": "ch1-p2-browser",
+ "when": "2026-12-10",
+ "steps": [
+  {
+   "cmd": "python ../../../../../tools/browse.py http://localhost:8080/menu",
+   "out": "browser: Page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:8080/menu",
+   "exit": 0
+  }
+ ],
+ "server": {
+  "cmd": "java Server.java",
+  "out": "Lunchbox is waiting at port 8080...\n1: GET /menu HTTP/1.1\n2: Host: localhost:8080\n3: Connection: keep-alive\n4: sec-ch-ua: \"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Microsoft Edge\";v=\"158\"\n5: sec-ch-ua-mobile: ?0\n6: sec-ch-ua-platform: \"Windows\"\n7: Upgrade-Insecure-Requests: 1\n8: User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0\n9: Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7\n10: Sec-Fetch-Site: none\n11: Sec-Fetch-Mode: navigate\n12: Sec-Fetch-User: ?1\n13: Sec-Fetch-Dest: document\n14: Accept-Encoding: gzip, deflate, br, zstd\n15: Accept-Language: en-US,en;q=0.9\n(blank line: the request is over)",
+  "stopped_by_runner": false,
+  "exit": 0
+ },
+ "hash": "9a359e2046bc8915"
+}

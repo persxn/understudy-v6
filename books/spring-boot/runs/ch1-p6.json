@@ -1,0 +1,28 @@
+{
+ "id": "ch1-p6",
+ "when": "2026-12-10",
+ "steps": [
+  {
+   "cmd": "curl -sS -i http://localhost:8080/menu",
+   "out": "HTTP/1.1 200 OK\nContent-Type: text/plain; charset=UTF-8\nContent-Length: 33\n\nIdli ₹30\nDosa ₹40\nVada ₹25",
+   "exit": 0
+  },
+  {
+   "cmd": "curl -sS -i http://localhost:8080/pizza",
+   "out": "HTTP/1.1 404 Not Found\nContent-Type: text/plain; charset=UTF-8\nContent-Length: 18\n\nNothing at /pizza",
+   "exit": 0
+  },
+  {
+   "cmd": "curl -sS -i -X POST http://localhost:8080/menu",
+   "out": "HTTP/1.1 405 Method Not Allowed\nContent-Type: text/plain; charset=UTF-8\nContent-Length: 21\n\nOnly GET works here.",
+   "exit": 0
+  }
+ ],
+ "server": {
+  "cmd": "java Server.java",
+  "out": "Lunchbox is waiting at port 8080...\nGET /menu\nGET /pizza\nPOST /menu",
+  "stopped_by_runner": true,
+  "exit": null
+ },
+ "hash": "425537a9fd03cc72"
+}

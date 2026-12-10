@@ -1,0 +1,12 @@
+{
+ "id": "ch1-lab-free",
+ "when": "2026-12-10",
+ "steps": [
+  {
+   "cmd": "java CheckPort.java",
+   "out": "PASS: port 8080 is free. You can start Lunchbox.",
+   "exit": 0
+  }
+ ],
+ "hash": "9bf5f6f57014b485"
+}

@@ -1,0 +1,23 @@
+{
+ "id": "ch1-p1-twice",
+ "when": "2026-12-10",
+ "steps": [
+  {
+   "cmd": "curl -sS -i http://localhost:8080/",
+   "out": "curl: (52) Empty reply from server",
+   "exit": 52
+  },
+  {
+   "cmd": "curl -sS -i http://localhost:8080/",
+   "out": "curl: (7) Failed to connect to localhost:8080 after 2241 ms: Could not connect to server",
+   "exit": 7
+  }
+ ],
+ "server": {
+  "cmd": "java Server.java",
+  "out": "Lunchbox is waiting at port 8080...\nSomeone connected!",
+  "stopped_by_runner": false,
+  "exit": 0
+ },
+ "hash": "12d061159f7a79a4"
+}

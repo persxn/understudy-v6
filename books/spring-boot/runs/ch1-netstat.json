@@ -1,0 +1,18 @@
+{
+ "id": "ch1-netstat",
+ "when": "2026-12-10",
+ "steps": [
+  {
+   "cmd": "netstat -an | grep ':8080 '",
+   "out": "  TCP    0.0.0.0:8080           0.0.0.0:0              LISTENING\n  TCP    [::]:8080              [::]:0                 LISTENING",
+   "exit": 0
+  }
+ ],
+ "server": {
+  "cmd": "java Server.java",
+  "out": "Lunchbox is waiting at port 8080...",
+  "stopped_by_runner": true,
+  "exit": null
+ },
+ "hash": "f9a67d0747c254d9"
+}

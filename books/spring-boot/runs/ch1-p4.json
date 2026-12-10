@@ -1,0 +1,18 @@
+{
+ "id": "ch1-p4",
+ "when": "2026-12-10",
+ "steps": [
+  {
+   "cmd": "curl -sS -i http://localhost:8080/menu",
+   "out": "HTTP/1.1 200 OK\nContent-Type: text/plain; charset=UTF-8\nContent-Length: 22\n\nIdli ₹30\nDosa ₹40",
+   "exit": 0
+  }
+ ],
+ "server": {
+  "cmd": "java Server.java",
+  "out": "Lunchbox is waiting at port 8080...\nGot: GET /menu HTTP/1.1\nGot: Host: localhost:8080\nGot: User-Agent: curl/8.21.0\nGot: Accept: */*\nSent 18 characters as 22 bytes.",
+  "stopped_by_runner": false,
+  "exit": 0
+ },
+ "hash": "6d5a97977a26fdc3"
+}

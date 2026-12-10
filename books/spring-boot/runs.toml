@@ -1,0 +1,86 @@
+# Real runs for the Spring Boot guide. See tools/run.py.
+[ch1-p1]
+cwd = "code/ch1/p1"
+start = "java Server.java"
+ready = "waiting at port"
+steps = ["curl -sS -i http://localhost:8080/"]
+
+[ch1-p2]
+cwd = "code/ch1/p2"
+start = "java Server.java"
+ready = "waiting at port"
+steps = ["curl -sS -i http://localhost:8080/menu"]
+
+[ch1-p2-browser]
+cwd = "code/ch1/p2"
+start = "java Server.java"
+ready = "waiting at port"
+steps = ["python ../../../../../tools/browse.py http://localhost:8080/menu"]
+
+[ch1-p3]
+cwd = "code/ch1/p3"
+start = "java Server.java"
+ready = "waiting at port"
+steps = ["curl -sS -i http://localhost:8080/"]
+
+[ch1-p4a]
+cwd = "code/ch1/p4a"
+start = "java Server.java"
+ready = "waiting at port"
+steps = ["curl -sS -i http://localhost:8080/menu"]
+
+[ch1-p4]
+cwd = "code/ch1/p4"
+start = "java Server.java"
+ready = "waiting at port"
+steps = ["curl -sS -i http://localhost:8080/menu"]
+
+[ch1-p5]
+cwd = "code/ch1/p5"
+start = "java Server.java"
+ready = "waiting at port"
+steps = ["curl -sS http://localhost:8080/menu", "curl -sS http://localhost:8080/canteen/today", "curl -sS 'http://localhost:8080/menu?veg=yes'"]
+
+[ch1-p6]
+cwd = "code/ch1/p6"
+start = "java Server.java"
+ready = "waiting at port"
+steps = ["curl -sS -i http://localhost:8080/menu", "curl -sS -i http://localhost:8080/pizza", "curl -sS -i -X POST http://localhost:8080/menu"]
+
+[ch1-lab-busy]
+cwd = "code/ch1/p6"
+start = "java Server.java"
+ready = "waiting at port"
+steps = ["java Server.java", "java ../lab/CheckPort.java"]
+
+[ch1-lab-free]
+cwd = "code/ch1/lab"
+steps = ["java CheckPort.java"]
+
+[ch1-p1-twice]
+cwd = "code/ch1/p1"
+start = "java Server.java"
+ready = "waiting at port"
+steps = ["curl -sS -i http://localhost:8080/", "curl -sS -i http://localhost:8080/"]
+
+[ch1-netstat]
+cwd = "code/ch1/p6"
+start = "java Server.java"
+ready = "waiting at port"
+steps = ["netstat -an | grep ':8080 '"]
+
+[ch1-field-example]
+cwd = "code/ch1/lab"
+steps = ["curl -sS -I https://example.com/"]
+
+[ch1-field-wiki]
+cwd = "code/ch1/lab"
+steps = ["curl -sS -I https://en.wikipedia.org/wiki/Canteen"]
+redact = ["x-client-ip", "x-request-id"]
+drop = ["^set-cookie", "^content-security-policy", "^reporting-endpoints", "^report-to", "^nel:", "^server-timing", "^x-analytics", "^accept-ch"]
+
+[ch1-p6-browser]
+cwd = "code/ch1/p6"
+start = "java Server.java"
+ready = "waiting at port"
+steps = ["python ../../../../../tools/browse.py http://localhost:8080/menu"]

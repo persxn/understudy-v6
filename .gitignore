@@ -1,0 +1,8 @@
+private/
+*.class
+target/
+build/
+.cache/
+site/
+build-report.txt
+.mvn-warm.log
