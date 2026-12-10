@@ -24,6 +24,11 @@ most of a Pro window. Two things must close that gap, and the plan is built arou
 
 The cost of every chapter is logged from now on (feature W5), so this is re-measured, not guessed.
 
+**First re-measurement (W8 pilot, Opus):** a complete 4-section, maths-heavy chapter with re-solvable examples,
+regenerating questions, a live widget and real checker output cost **9 points** of a 5-hour Max 5x window and
+1 point of the week (vs ≈51 for Deliverable 1 with its tooling). Per KB of source: ≈0.2 window points, about
+five times cheaper than Deliverable 1. Next measurement: the same kind of chapter written with Sonnet.
+
 ## 2. The product
 
 ```
@@ -67,10 +72,10 @@ Cost is in % of one week of the owner's Max 5x plan, from the Deliverable 1 meas
 | **W2** | **Maths engine**: one safe expression language implemented identically in Python and JS, with a shared test file | "your own numbers" boxes and sliders that compute exactly what the book computed | 1.5% (reuse v5.3 uxl) · **done**: 582 parity cases, caps, condition rule |
 | **W3** | **Worked-example specs**: a worked example written once as variables + steps (`what \| why`, with `{= =}`) → the printed example, a "re-solve with your numbers" widget, and **fresh practice questions** with computed answers and matched mistakes | kills hand arithmetic; every question has a worked twin by construction; endless practice | 3% · **core done**: `::: example` + `::: q from=`; sliders/plots (v5.3 explore) next |
 | **W4** | **Figure engine**: small specs (bars and zones, boxes and arrows, stacks, layered message diagrams, tables of bits) → SVG that lays out at 360 px and prints in black and white with patterns | the one picture of each section, without hand-written SVG | 2% (reuse v5.3 us_draw) |
-| **W5** | **Cost log and budget guard**: per-chapter usage from the status-line snapshot; warns when a section runs over its budget | §7 measured, not hoped | 0.5% |
+| **W5** | **Cost log and budget guard**: per-chapter usage from the status-line snapshot; warns when a section runs over its budget | §7 measured, not hoped | 0.5% · **done** (`us cost`) |
 | **W6** | **Code-trace stepper**: a program + an input → a recorded trace (line, variables, arrays, call stack, output) by running it instrumented; rendered as a stepper (and GIF) | "watch it work" for every algorithm, from real execution | 4% |
 | **W7** | **Code pieces from one file**: one annotated final program → piece files, diffs, "try it first" stubs, runs of each piece, the file map | Deliverable 1's hand-made piece folders, generated | 2% |
-| **W8** | **Second subject pilot**: Computer Networks, subnetting chapter (the N \| S \| H reference), using W2–W4 | proves the system beyond Java; maths-heavy | 5% |
+| **W8** | **Second subject pilot**: Computer Networks, subnetting chapter (the N \| S \| H reference), using W2–W4 | proves the system beyond Java; maths-heavy | 5% · **done**: `books/networks/ch4.md`, 9 window points (Opus) for 44.5 KB |
 | **W9** | **Sheets**: book cheat sheet, formula book (every formula linked to its derivation), method cards, "which tool when" tables, glossary and index, mixed reviews and a final exam assembled from the chapters | §4.3 complete | 2% |
 | **W10** | **Publish**: GitHub Pages workflow, shelf page with a book-to-book map, one-file zip per book | "send the link to a friend" | 1.5% |
 | **W11** | **Motion extras**: GIF export of any stepper (Pillow), Manim templates (equation rewrite, point on a curve, limit) with an SVG-frames fallback when Manim is absent | shareable animations; 3Blue1Brown-style maths where it pays | 3% |

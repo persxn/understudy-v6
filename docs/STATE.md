@@ -1,9 +1,10 @@
 # State (update before every stop)
 
-**Status:** WORKING on the build phase. Deliverable 1 done (docs/REVIEW-1.md); Deliverable 2 done (docs/PRODUCT-PLAN.md); W1, W2, W3-core done.
-**Next step:** W4 figure engine (port v5.3 scripts/us_draw.py + us_render.py from the unzipped copy in the scratchpad or
-Downloads/understudy-v5.3-clean.zip; raise caps, add 360 px + B/W rules), then W5 cost log, then W8 networks pilot.
-W3 follow-up: port v5.3 explore.js + plot.js for sliders and charts. Pipeline: `us all spring-boot`.
+**Status:** WORKING on the build phase. Deliverable 1 done (docs/REVIEW-1.md); Deliverable 2 done (docs/PRODUCT-PLAN.md); W1, W2, W3-core, W5, W8 pilot done.
+**Next step:** (1) integrate W4: a Sonnet sub-agent is porting v5.3 us_draw into understudy/figure.py +
+tests/test_figure.py + docs/FIGURE-SPEC.md; check its result, then add a `::: figure` directive to build.py and use it
+in one section. (2) W3 follow-up: port v5.3 explore.js/plot.js. (3) W9 sheets, W10 publish. Pipelines:
+`us all spring-boot`, `us build networks && us view networks`.
 
 ## Environment
 - Repo: C:\Users\Calamity\understudy. JDK: C:\Users\Calamity\understudy-tools\jdk-25.0.5.1+2 (Temurin 25 LTS, portable).
@@ -26,3 +27,4 @@ W3 follow-up: port v5.3 explore.js + plot.js for sliders and charts. Pipeline: `
 - Private artifact: https://claude.ai/artifact/Qt3CGzceDboHJc1M3x7G6w (slug c162794b-20b8-45ea-ba98-afd449862714, version 1796884990-7cdd). Republish with publish_files + base_version from get_artifact.
 - 2026-12-10: W1 (package, `us` CLI, tests); studies of JojoCode + v5.3 folded into PRODUCT-PLAN; Class X attack on ch1 fixed (39 edits).
 - 2026-12-10: W2 (uxl ported, Python/JS parity 582 cases) and W3 core (`::: example` re-solvable worked examples + regenerating practice questions).
+- 2026-12-10: W5 (`us cost`), W8 networks pilot (books/networks/ch4.md, bar widget): 9 window points on Opus.

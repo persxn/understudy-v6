@@ -80,6 +80,11 @@ def render_tpl(text, env, md):
         v = uxl.calc(e, env)
         return hold(f'<span class="ux" data-x="{html.escape(e)}">{fmt(v)}</span>')
 
+    def sup_expr(m):
+        e = m.group(1).strip()
+        return hold(f'<span class="ux sup" data-x="{html.escape(e)}">{fmt(uxl.calc(e, env)).translate(SUP)}</span>')
+
+    text = re.sub(r"\^\{=\s*(.+?)\s*=\}", sup_expr, text)     # a computed exponent: 2^{= H =}
     text = re.sub(r"\{=\s*(.+?)\s*=\}", expr, text)
     text = re.sub(r"\^\{(\w+)\}", lambda m: hold(f'<span class="uv sup" data-v="{m.group(1)}">{fmt(env[m.group(1)]).translate(SUP)}</span>'), text)
     text = re.sub(r"\{(\w+)\}", lambda m: hold(f'<span class="uv" data-v="{m.group(1)}">{fmt(env[m.group(1)])}</span>'), text)

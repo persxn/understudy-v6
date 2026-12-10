@@ -1,0 +1,12 @@
+# Real runs for the networks guide (Python's ipaddress module as the independent checker).
+[ch4-subnets]
+cwd = "code/ch4"
+steps = ["python subnets.py"]
+
+[ch4-vlsm]
+cwd = "code/ch4"
+steps = ["python vlsm.py"]
+
+[ch4-misaligned]
+cwd = "code/ch4"
+steps = ["python misaligned.py"]

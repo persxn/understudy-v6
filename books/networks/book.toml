@@ -1,0 +1,7 @@
+title = "Computer networks, from bits on a wire to running a network"
+promise = "From Class X maths to designing, building, capturing and troubleshooting real networks, at the level of a working network administrator."
+chapters = ["ch4"]
+assumed = ["binary", "power-of-two"]
+colours = ["#2b6bff", "#00b37e", "#ff5c39", "#ffbe0b", "#9b5de5", "#f15bb5", "#00bbf9", "#fb8500"]
+planned = [[1, "Two computers, one cable"], [2, "Layers: who does what"], [3, "Frames and switches"], [5, "Routing: finding the way"], [6, "TCP and UDP"], [7, "DNS, DHCP and the services you never see"], [8, "Capturing traffic with Wireshark"], [9, "VLANs and trunks"], [10, "OSPF and dynamic routing"], [11, "ACLs and NAT"], [12, "Troubleshooting like an administrator"], [13, "Wi-Fi"], [14, "Outage files: networks that failed"]]
+plain_ok = ["ipconfig", "ipaddress", "ipv", "isp", "lan", "wan", "cidr", "vlsm", "ccna", "wireshark", "dhcp", "dns", "tcp", "udp", "ospf", "acl", "nat", "vlan", "python"]

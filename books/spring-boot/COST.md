@@ -1,0 +1,5 @@
+# What writing this book cost
+
+| date | what | model | 5-hour window (points) | week (points) | minutes | source KB added |
+|---|---|---|---|---|---|---|
+| 2026-12-10 | Deliverable 1: tooling + plan + ch1–ch3 + checks (reconstructed from snapshots 4%→≈55%, 42%→49%) | Opus 5.5, Max 5x | 51 | 7 | 150 | 270 |

@@ -92,7 +92,7 @@
   const sup = s => s.replace(/[0-9]/g, d => SUPD[d]).replace(/-/g, "⁻");
   function applyEnv(root, env) {
     $$(".uv", root).forEach(s => { const t = fmtNum(env[s.dataset.v]); s.textContent = s.classList.contains("sup") ? sup(t) : t; });
-    $$(".ux", root).forEach(s => { try { s.textContent = fmtNum(window.UXL.calc(s.dataset.x, env)); } catch (e) { s.textContent = "?"; } });
+    $$(".ux", root).forEach(s => { try { const t = fmtNum(window.UXL.calc(s.dataset.x, env)); s.textContent = s.classList.contains("sup") ? sup(t) : t; } catch (e) { s.textContent = "?"; } });
   }
   US.fmtNum = fmtNum; US.applyEnv = applyEnv;
   function initOwn(d) {

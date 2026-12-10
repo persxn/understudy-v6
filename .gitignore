@@ -6,3 +6,4 @@ build/
 site/
 build-report.txt
 .mvn-warm.log
+.cost-open.json

@@ -374,3 +374,11 @@ details.own summary { font-weight: 800; padding: 10px 0; min-height: 44px; curso
 .own-inputs input { font: 1.05rem var(--mono); min-height: 46px; padding: 6px 10px; border: var(--bw) solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); width: 100%; }
 .own-msg { grid-column: 1 / -1; color: var(--bad); font-weight: 700; }
 @media print { details.own, .newnums { display: none !important; } .example .ux, .example .uv, .q.gen .ux, .q.gen .uv { background: none; } }
+/* the 32-bit bar (networks) */
+.bar32 { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 2px; margin: 12px 0 6px; font: 700 12px/1 var(--mono); }
+@media (min-width: 640px) { .bar32 { grid-template-columns: repeat(32, minmax(0, 1fr)); } }
+.bar32 span { display: grid; place-items: center; height: 30px; border: 1.5px solid var(--line); color: #141414; }
+.bar32 span.oct { margin-right: 4px; }
+.zN { background: #74c0fc; } .zS { background: #ffbe0b; } .zH { background: #63e6be; }
+.bar-legend span { display: inline-block; padding: 2px 8px; border: 1.5px solid var(--line); border-radius: 6px; color: #141414; margin-right: 6px; }
+.widget[data-widget="bar"] .own-inputs label:first-child { grid-column: 1 / -1; }

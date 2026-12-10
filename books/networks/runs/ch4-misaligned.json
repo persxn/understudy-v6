@@ -1,0 +1,12 @@
+{
+ "id": "ch4-misaligned",
+ "when": "2026-12-10",
+ "steps": [
+  {
+   "cmd": "python misaligned.py",
+   "out": "ValueError: 198.16.8.0/19 has host bits set",
+   "exit": 0
+  }
+ ],
+ "hash": "163ae6220611ab18"
+}
