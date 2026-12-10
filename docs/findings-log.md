@@ -6,7 +6,7 @@ CLAIM (false or overstated), QUESTION (unfair or ahead), SHELL, WIDE/DENSE (phon
 
 | Chapter | Writer | Draft score | After fix | Findings by class (draft) |
 |---|---|---|---|---|
-| ch7 | Sonnet | 6 | not re-scored | WORD 5, CLAIM 6, REF 3, MEANING 2, SHELL 1, FEATURE 2 |
+| ch7 | Sonnet | 6 | 6 (blind re-score 2026-12-11; usefulness 9/10; new findings: Git never taught, "deployment/shell/sandbox" undefined, wide log lines) | WORD 5, CLAIM 6, REF 3, MEANING 2, SHELL 1, FEATURE 2 |
 | ch8 | Sonnet | 6 | not re-scored | CLAIM 7, WORD 4, MEANING 3, COUNT 3, DENSE 2, REF 2, QUESTION 1, NUMBER 1 (missed by lead) |
 | ch9 | Sonnet | 6.5 | pending | CLAIM 18, WORD 5, COUNT 4, QUESTION 2, SHELL 1, WIDE 1, REF 2, MEANING 2 |
 
