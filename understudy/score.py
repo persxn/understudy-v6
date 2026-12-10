@@ -5,11 +5,12 @@ fixed. A reader told to list "at most N" places always lists about N. This score
 
   1. a reader reads `us text` (the page as seen), ONE SECTION AT A TIME, and lists EVERY place it would stop;
   2. each finding is verified (against the page, the runs, the sources) and marked `ok` or `no`;
-  3. score = 10 - 2 x (weighted verified stops per 1,000 prose words), between 0 and 10.
+  3. score = 10 - 3 x D / anchor, D = weighted verified stops per 1,000 prose words, anchor from
+     plugin/skills/review/scale.toml (a published beginner textbook read the same way scores 7).
 
 Weights: WRONG 3 · QUESTION-UNFAIR 2 · JUMP 2 · UNDEFINED 1 · AMBIGUOUS 1 · LONG 0.5 · NIT 0.
-So 8/10 = at most one weighted stop per 1,000 words: about one undefined word, or a third of a wrong claim, per page
-of a phone. This scale is fixed; do not move it to make a chapter pass.
+So 7 = as clear as a good published beginner textbook for this reader; 8 = two thirds of its stops; 10 = none.
+This scale is fixed by calibration (scale.toml); do not move it to make a chapter pass.
 
 Findings file format (one finding per line; the reader writes the first five fields, the verifier the last):
   <section-id> | L<line or ?> | <TYPE> | <exact words> | <fix> | ok|no|?
@@ -39,15 +40,22 @@ def parse(path):
         if len(f) < 5:
             continue
         typ = f[2].upper()
-        verdict = (f[5].lower() if len(f) > 5 and f[5] else "?")
+        verdict = (f[5].split()[0].lower().strip("()") if len(f) > 5 and f[5].strip() else "?")
         rows.append({"sec": f[0], "line": f[1], "type": typ, "words": f[3], "fix": f[4], "verdict": verdict})
     return rows
+
+
+def scale():
+    import tomllib
+    return tomllib.loads((ROOT / "plugin" / "skills" / "review" / "scale.toml").read_text(encoding="utf-8"))
 
 
 def score(weighted, words):
     if not words:
         return 0.0
-    return round(max(0.0, min(10.0, 10 - 2 * weighted * 1000 / words)), 1)
+    sc = scale()
+    d = weighted * 1000 / words
+    return round(max(0.0, min(10.0, 10 - sc["points_per_anchor"] * d / sc["anchor_density"])), 1)
 
 
 def main():
@@ -74,7 +82,8 @@ def main():
         tot_w += w; tot_words += words
         print(f"  {sec}: {score(w, words)}/10  ({len(kept)} stops kept of {len(rs)}, weighted {w}, {words} prose words"
               + (f", {unverified} unverified" if unverified else "") + ")")
-    print(f"  chapter: {score(tot_w, tot_words)}/10  (target 8: at most {round(tot_words / 1000, 1)} weighted stops; now {tot_w})")
+    sc = scale(); allowed = round((10 - 8) * sc["anchor_density"] / sc["points_per_anchor"] * tot_words / 1000, 1)
+    print(f"  chapter: {score(tot_w, tot_words)}/10  (target 8: at most {allowed} weighted stops; now {tot_w})")
     return 0
 
 

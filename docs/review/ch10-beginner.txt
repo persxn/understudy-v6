@@ -1,18 +1,18 @@
-byhand | L10 | AMBIGUOUS | A helper finds the rule !now.isBefore(opens) hard to read | Say who the helper is (for example "A teammate") and use that one word every time | ?
-byhand | L22 | JUMP | Here is the helper's version of that method, with the rewritten rule. | No code follows this line; move Piece 60 here or say "shown in Piece 60 below" | ?
-byhand | L24 | JUMP | LocalTime.of(12, 40) makes the time 12:40 from two numbers | The reader has seen no code with LocalTime.of yet; show the line first or point to the code below | ?
-byhand | L43 | QUESTION-UNFAIR | Write OpeningRule.isOpen(now, opens, closes) as the helper did | The text gives only the helper's opening half; state the whole rule: now.isAfter(opens) and now.isBefore(closes) | ?
-byhand | L54 | NIT | (the trap of chapter 9 was about objects) | Name the trap, for example "== on two Strings in chapter 9" | ?
-byhand | L113 | UNDEFINED | A counter that all calls of check share, because it is static. | Say what static means: one copy that belongs to the class, not one per object | ?
-byhand | L145 | NIT | java CheckHours.java finds OpeningRule.java beside it, as in chapter 9 | Name the Java version that can do this (22 or newer), since older versions fail | ?
-byhand | L162 | JUMP | the opposite of the first half of chapter 8's closed rule | Show chapter 8's closed rule here, or say "not before 12:40 is the opposite of before 12:40" | ?
-byhand | L196 | NIT | the key is written before any paper is marked | Use "graded" or "checked" instead of "marked" for a reader whose English is not first | ?
-byhand | L239 | AMBIGUOUS | or just beside it: 12:40 and 13:00 for the opening hours | Say "just outside it", as the worked example does, or say clearly whether inside, outside or both | ?
-byhand | L262 | UNDEFINED | the test agrees with the code by construction | Say it plainly: "the test always agrees with the code, because it was made from the code" | ?
-byhand | L266 | NIT | the build tools of 10.2, read the exit code | Name them or say "see 10.2", because 10.2 has not been read yet | ?
-byhand | L318 | QUESTION-UNFAIR | Which four lengths, in bytes, are the boundary values? | The definition says "just beside", so 8, 9, 71, 72 also fits; ask for "the edges and the values just outside them" | ?
-byhand | L361 | AMBIGUOUS | Copy the folder hand of this chapter's code | Say "the folder named hand" and where it is | ?
-byhand | L361 | QUESTION-UNFAIR | Which of your two new questions would find a mistake, and which mistake? | With both given rules 12:39 and 12:59 pass; name a faulty rule to try, for example one that opens at 12:39 | ?
-byhand | L365 | JUMP | Here is the same file, run without and with it. | JavaAssert.java is never shown; print the file (the line with assert) before the output | ?
-byhand | L365 | AMBIGUOUS | Its sum is wrong on purpose (30 + 40 is not 75) | The sum 70 is right; the number 75 in the assert is wrong on purpose, so say that | ?
-byhand | L370 | AMBIGUOUS | the assert was passed, and price is 70 | "passed" can mean "succeeded"; print "the assert line was skipped" instead | ?
+byhand | L10 | AMBIGUOUS | A helper finds the rule !now.isBefore(opens) hard to read | Say who the helper is (for example "A teammate") and use that one word every time | no (a person who rewrote the rule, named the same way throughout)
+byhand | L22 | JUMP | Here is the helper's version of that method, with the rewritten rule. | No code follows this line; move Piece 60 here or say "shown in Piece 60 below" | ok
+byhand | L24 | JUMP | LocalTime.of(12, 40) makes the time 12:40 from two numbers | The reader has seen no code with LocalTime.of yet; show the line first or point to the code below | no (the sentence itself explains LocalTime.of; chapter 8 showed parse)
+byhand | L43 | QUESTION-UNFAIR | Write OpeningRule.isOpen(now, opens, closes) as the helper did | The text gives only the helper's opening half; state the whole rule: now.isAfter(opens) and now.isBefore(closes) | no (closing half follows from the table and chapter 8; see L22)
+byhand | L54 | NIT | (the trap of chapter 9 was about objects) | Name the trap, for example "== on two Strings in chapter 9" | no (hint itself says == on objects; 9.1 trap showed it)
+byhand | L113 | UNDEFINED | A counter that all calls of check share, because it is static. | Say what static means: one copy that belongs to the class, not one per object | no (line says what shared means; static taught in chapters 8, 9)
+byhand | L145 | NIT | java CheckHours.java finds OpeningRule.java beside it, as in chapter 9 | Name the Java version that can do this (22 or newer), since older versions fail | no (chapter 9 already says Java 25 runs files beside it)
+byhand | L162 | JUMP | the opposite of the first half of chapter 8's closed rule | Show chapter 8's closed rule here, or say "not before 12:40 is the opposite of before 12:40" | no (rule derived in words just before; chapter 8 rule is known)
+byhand | L196 | NIT | the key is written before any paper is marked | Use "graded" or "checked" instead of "marked" for a reader whose English is not first | no (marking papers is normal school English)
+byhand | L239 | AMBIGUOUS | or just beside it: 12:40 and 13:00 for the opening hours | Say "just outside it", as the worked example does, or say clearly whether inside, outside or both | ok
+byhand | L262 | UNDEFINED | the test agrees with the code by construction | Say it plainly: "the test always agrees with the code, because it was made from the code" | ok
+byhand | L266 | NIT | the build tools of 10.2, read the exit code | Name them or say "see 10.2", because 10.2 has not been read yet | no (build tools are Maven since chapter 2; 10.2 is a pointer)
+byhand | L318 | QUESTION-UNFAIR | Which four lengths, in bytes, are the boundary values? | The definition says "just beside", so 8, 9, 71, 72 also fits; ask for "the edges and the values just outside them" | ok
+byhand | L361 | AMBIGUOUS | Copy the folder hand of this chapter's code | Say "the folder named hand" and where it is | no (same wording as chapter 9: the s1 folder of the chapter code)
+byhand | L361 | QUESTION-UNFAIR | Which of your two new questions would find a mistake, and which mistake? | With both given rules 12:39 and 12:59 pass; name a faulty rule to try, for example one that opens at 12:39 | ok
+byhand | L365 | JUMP | Here is the same file, run without and with it. | JavaAssert.java is never shown; print the file (the line with assert) before the output | ok
+byhand | L365 | AMBIGUOUS | Its sum is wrong on purpose (30 + 40 is not 75) | The sum 70 is right; the number 75 in the assert is wrong on purpose, so say that | ok
+byhand | L370 | AMBIGUOUS | the assert was passed, and price is 70 | "passed" can mean "succeeded"; print "the assert line was skipped" instead | ok

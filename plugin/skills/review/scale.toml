@@ -1,0 +1,8 @@
+# The reader-score scale, fixed by calibration. Do not change it to make a chapter pass.
+# score = 10 - 3 * D / anchor_density, where D = verified weighted stops per 1,000 prose words.
+# anchor_density = the same reader, brief and verification applied to a published, well-regarded beginner text.
+# So 7 = as clear as that textbook for our reader; 8 = at most 2/3 of its stops ... see `points` below.
+anchor_density = 5.55
+anchor = "Think Python 2e (Downey, CC BY-NC 3.0), chapters 2 and 3: 4,052 prose words, 25 verified stops, weighted 22.5 (9.52 and 2.89 per 1,000: high variance; add anchors to narrow it)"
+calibrated = "2026-12-11, Sonnet reader, brief-beginner.md, Sonnet verifier"
+points_per_anchor = 3

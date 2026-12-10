@@ -1,29 +1,29 @@
-chain | L10 | AMBIGUOUS | The canteen wants one line in the log for every request | Say the filter will print one "in" line and one "out" line; the status and ms are on the out line | ?
-chain | L15 | AMBIGUOUS | Filters stand one after another in a filter chain | Say "one inside the next", because the later text says it is nested, not a plain list | ?
-chain | L25 | LONG | the whole program is one file that java ChainByHand.java runs | Split in two: all classes sit in one file; run it with java ChainByHand.java | ?
-chain | L40 | AMBIGUOUS | the request has reached the middle: print the handler line | Say "has reached the end of the chain, the handler"; "middle" is a third name (also L134) | ?
-chain | L170 | UNDEFINED | Timer is first, so it is the outer layer. | Define outer and inner: the outer layer starts first and ends last, the others stand inside it | ?
-chain | L185 | AMBIGUOUS | returns to the pass of step 3 | The bullets are not numbered and Step 1 and Step 2 are section names; number the bullets as calls 1 to 6 | ?
-chain | L187 | AMBIGUOUS | When the canteen is closed, step 4 is different | Name the bullet by number (call 4) and use a different word than the Step 1 and Step 2 headings | ?
-chain | L205 | JUMP | The layers are nested like the boxes of the picture | No picture is shown here; add the picture or say "boxes inside boxes" | ?
-chain | L213 | AMBIGUOUS | doFilter(request, response, chain) | Filter.doFilter and FilterChain.doFilter (row 4) are two methods with one name; say so, and say we write doFilterInternal | ?
-chain | L219 | UNDEFINED | the other classes in the same package may call the method | Explain package in half a line, or drop it and keep "itself and the classes that extend it" | ?
-chain | L219 | AMBIGUOUS | a method that replaces it may not be less open | Say "when you replace it, you must write protected or public, never private" | ?
-chain | L227 | QUESTION-UNFAIR | Add a class TimingFilter to Lunchbox 0.7. | The types HttpServletRequest, HttpServletResponse, FilterChain and their imports are never given; put the signature in Hint 2 | ?
-chain | L330 | NIT | $ ./mvnw -q package -DskipTests | Add one line: no output means the build worked | ?
-chain | L365 | JUMP | the status of the second line is the status that curl received | The curl commands have no -i, so 200 and 201 are not visible; add -i or say only the 404 shows in the body | ?
-chain | L393 | AMBIGUOUS | or the servlet itself when no filter is left | The plain words say "Spring's router"; say the servlet here is the router (dispatcherServlet) | ?
-chain | L397 | WRONG | FilterChain is the class name. | FilterChain is an interface; write "interface name" | ?
-chain | L401 | UNDEFINED | not a pipeline of list operations | Drop it, or say what a pipeline of list operations is | ?
-chain | L412 | LONG | the clock reading start is kept in the method of Timer | Split into two sentences: start is kept in Timer's method while the rest runs; the second reading is taken when the call returns | ?
-chain | L414 | NIT | Stopping needs no extra flag and no special word | Say "no extra true/false variable and no special command" | ?
-chain | L444 | NIT | Hours kept the request | Say "Hours stopped the request" | ?
-chain | L493 | WRONG | sees the final answer of everything inside it, errors included | True only for errors that ApiErrors handles; an error nobody handles skips the code after chain.doFilter | ?
-chain | L523 | AMBIGUOUS | an empty 200 and a controller breaks no rule | Say "and the controller code is correct" | ?
-chain | L529 | AMBIGUOUS | three times in a row, and read the three times | "times" means two things; say "send it three times and read the three ms numbers" | ?
-chain | L529 | NIT | Then remove the chain.doFilter line, rebuild | Tell the reader to stop the server with Ctrl+C before rebuilding | ?
-chain | L539 | LONG | Mapping filters: characterEncodingFilter urls=[/*] order=-2147483648, formContentFilter urls=[/*] | One very long line to scroll on a phone; break it so each filter has its own line | ?
-chain | L546 | JUMP | dispatcherServlet, the router, in the second line | The output shows no second line (only "cut here"); show the Mapping servlets line | ?
-chain | L548 | AMBIGUOUS | A filter that has no order of its own gets it | "it" is unclear; write "gets this biggest number" | ?
-chain | L550 | LONG | Tomcat can send one request through the filters more than once | One block of about 150 words; split into short bullets: when it repeats, guard 1, guard 2, result | ?
-chain | L556 | NIT | In Spring Boot a filter is extends OncePerRequestFilter and @Component | Write "a filter is a class that extends OncePerRequestFilter and has @Component" | ?
+chain | L10 | AMBIGUOUS | The canteen wants one line in the log for every request | Say the filter will print one "in" line and one "out" line; the status and ms are on the out line | ok
+chain | L15 | AMBIGUOUS | Filters stand one after another in a filter chain | Say "one inside the next", because the later text says it is nested, not a plain list | no (order is true; nesting is taught later in the section)
+chain | L25 | LONG | the whole program is one file that java ChainByHand.java runs | Split in two: all classes sit in one file; run it with java ChainByHand.java | no (one 19-word sentence; reads clearly)
+chain | L40 | AMBIGUOUS | the request has reached the middle: print the handler line | Say "has reached the end of the chain, the handler"; "middle" is a third name (also L134) | no (chapter opener names the controller as the middle)
+chain | L170 | UNDEFINED | Timer is first, so it is the outer layer. | Define outer and inner: the outer layer starts first and ends last, the others stand inside it | no (opener picture defines outer as the outer box; "so" explains)
+chain | L185 | AMBIGUOUS | returns to the pass of step 3 | The bullets are not numbered and Step 1 and Step 2 are section names; number the bullets as calls 1 to 6 | no (page shows a numbered list 1 to 6)
+chain | L187 | AMBIGUOUS | When the canteen is closed, step 4 is different | Name the bullet by number (call 4) and use a different word than the Step 1 and Step 2 headings | no (numbered list just above gives step 4)
+chain | L205 | JUMP | The layers are nested like the boxes of the picture | No picture is shown here; add the picture or say "boxes inside boxes" | no (the picture is the chapter opening figure of boxes)
+chain | L213 | AMBIGUOUS | doFilter(request, response, chain) | Filter.doFilter and FilterChain.doFilter (row 4) are two methods with one name; say so, and say we write doFilterInternal | no (parameters differ; next paragraph explains doFilterInternal)
+chain | L219 | UNDEFINED | the other classes in the same package may call the method | Explain package in half a line, or drop it and keep "itself and the classes that extend it" | no (package explained in chapter 2)
+chain | L219 | AMBIGUOUS | a method that replaces it may not be less open | Say "when you replace it, you must write protected or public, never private" | no (protected placed between public and private just before)
+chain | L227 | QUESTION-UNFAIR | Add a class TimingFilter to Lunchbox 0.7. | The types HttpServletRequest, HttpServletResponse, FilterChain and their imports are never given; put the signature in Hint 2 | ok
+chain | L330 | NIT | $ ./mvnw -q package -DskipTests | Add one line: no output means the build worked | no (-q explained in chapter 2)
+chain | L365 | JUMP | the status of the second line is the status that curl received | The curl commands have no -i, so 200 and 201 are not visible; add -i or say only the 404 shows in the body | ok
+chain | L393 | AMBIGUOUS | or the servlet itself when no filter is left | The plain words say "Spring's router"; say the servlet here is the router (dispatcherServlet) | no (plain words say router; servlet known from chapter 2)
+chain | L397 | WRONG | FilterChain is the class name. | FilterChain is an interface; write "interface name" | ok
+chain | L401 | UNDEFINED | not a pipeline of list operations | Drop it, or say what a pipeline of list operations is | ok
+chain | L412 | LONG | the clock reading start is kept in the method of Timer | Split into two sentences: start is kept in Timer's method while the rest runs; the second reading is taken when the call returns | no (one sentence, two clear clauses)
+chain | L414 | NIT | Stopping needs no extra flag and no special word | Say "no extra true/false variable and no special command" | no (the clause after the colon states the point)
+chain | L444 | NIT | Hours kept the request | Say "Hours stopped the request" | no (opener says "keep it" for the same idea)
+chain | L493 | WRONG | sees the final answer of everything inside it, errors included | True only for errors that ApiErrors handles; an error nobody handles skips the code after chain.doFilter | ok
+chain | L523 | AMBIGUOUS | an empty 200 and a controller breaks no rule | Say "and the controller code is correct" | ok
+chain | L529 | AMBIGUOUS | three times in a row, and read the three times | "times" means two things; say "send it three times and read the three ms numbers" | ok
+chain | L529 | NIT | Then remove the chain.doFilter line, rebuild | Tell the reader to stop the server with Ctrl+C before rebuilding | no (Ctrl+C taught in chapters 2 and 6)
+chain | L539 | LONG | Mapping filters: characterEncodingFilter urls=[/*] order=-2147483648, formContentFilter urls=[/*] | One very long line to scroll on a phone; break it so each filter has its own line | ok
+chain | L546 | JUMP | dispatcherServlet, the router, in the second line | The output shows no second line (only "cut here"); show the Mapping servlets line | ok
+chain | L548 | AMBIGUOUS | A filter that has no order of its own gets it | "it" is unclear; write "gets this biggest number" | ok
+chain | L550 | LONG | Tomcat can send one request through the filters more than once | One block of about 150 words; split into short bullets: when it repeats, guard 1, guard 2, result | ok
+chain | L556 | NIT | In Spring Boot a filter is extends OncePerRequestFilter and @Component | Write "a filter is a class that extends OncePerRequestFilter and has @Component" | ok

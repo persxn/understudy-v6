@@ -25,7 +25,9 @@ JS = r"""(only) => {
   main.querySelectorAll('summary').forEach(s => s.insertAdjacentText('afterbegin', '[FOLD] '));
   main.querySelectorAll('.tag').forEach(t => { t.insertAdjacentText('afterbegin', '['); t.insertAdjacentText('beforeend', ']'); });
   main.querySelectorAll('h1, h2, h3, h4').forEach(h => h.insertAdjacentText('afterbegin', '#'.repeat(+h.tagName[1]) + ' '));
-  main.querySelectorAll('li').forEach(li => li.insertAdjacentText('afterbegin', '- '));
+  main.querySelectorAll('li').forEach(li => { const ol = li.parentElement && li.parentElement.tagName === 'OL';
+    li.insertAdjacentText('afterbegin', ol ? ([...li.parentElement.children].indexOf(li) + (+li.parentElement.getAttribute('start') || 1)) + '. ' : '- '); });
+  main.querySelectorAll('code').forEach(c => { if (!c.closest('pre')) { c.insertAdjacentText('afterbegin', '`'); c.insertAdjacentText('beforeend', '`'); } });
   let root = main;
   if (only) { const s = main.querySelector('#' + CSS.escape(only)); if (!s) return null; root = s; }
   document.body.appendChild(root); root.style.whiteSpace = 'normal';

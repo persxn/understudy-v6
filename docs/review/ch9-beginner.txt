@@ -1,32 +1,32 @@
-hash | L15 | AMBIGUOUS | A hash is a short code that a one-way recipe | "code" also means program code to this reader, and hash, code, fingerprint, digest are four names for one thing; say "fingerprint" from the first line | ?
-hash | L22 | LONG | Three small things in the code need a word first. | one dense paragraph with bytes, hex and throws; split into three short bullets | ?
-hash | L66 | AMBIGUOUS | digest.digest(...) | L20 says the result is the "digest" but here the object and the method are both called digest; rename the variable (for example recipe) or say which is which | ?
-hash | L111 | LONG | The last two lines: a seven-letter password and a whole sentence | one bullet carries four ideas (fixed length, many texts per fingerprint, cannot hold the text, no way back); split into separate bullets | ?
-hash | L111 | NIT | a seven-letter password | idli123 is four letters and three digits; say seven-character | ?
-hash | L124 | AMBIGUOUS | static Map<String, String> table = new HashMap<>(); | the reader has just met "hash" and sees HashMap; add one line that HashMap's hash is the hashCode of the box at L400, not SHA-256 | ?
-hash | L179 | NIT | and so on, up to 64 characters. | the length is fixed, so say exactly 64 characters | ?
-hash | L264 | NIT | The thief's ready-made list was made for bare passwords | "bare" is unusual for this reader; say "passwords with nothing in front" | ?
-hash | L273 | UNDEFINED | store(String salt, String password) | the name "salt" is used in the code and in the class name Salted before the text says that these extra letters are called a salt; name it in the Step 4 prose | ?
-hash | L358 | NIT | cracked q8z2 with idli123 | q8z2 is a salt, not a person, so the line looks odd; print the name or say it is Asha's row | ?
-hash | L370 | NIT | They take away the thief's saving: one list for every row. | "saving" is unclear; say "They take away the thief's shortcut" | ?
-hash | L375 | AMBIGUOUS | the recipe of a hash is fast | "hash" here means the recipe, but elsewhere it means the result; write "the hash recipe is fast" | ?
-hash | L400 | UNDEFINED | a quick number for finding a shelf | "shelf" is not explained; say what a HashMap uses it for in plain words | ?
-hash | L422 | NIT | [ANIMATION, as its list of steps] [END ANIMATION] | the block shows no steps, so "Watch it work" has nothing to watch | ?
-hash | L430 | UNDEFINED | Because the recipe has no luck in it. | "no luck" is an idiom for "nothing random"; say "no random part", here and at L603 and L612 | ?
-hash | L432 | WRONG | sees two equal fingerprints knows two people share a password | L111 says many texts share one fingerprint; write "almost certainly knows", as L450 and Q9.1.1 do | ?
-hash | L434 | AMBIGUOUS | a thief who sees the letters gains nothing from them | the thief needs the letters to test a guess (L490); say "gains no shortcut from them" | ?
-hash | L438 | UNDEFINED | (seen in the tool's jar with javap) | javap is never explained and the sentence is already long; delete it or give javap one plain line | ?
-hash | L444 | LONG | Question. A stolen table has these rows, made with no extra letters. | six sentences with the data inside the prose; put the four rows and the list on separate lines | ?
-hash | L450 | AMBIGUOUS | In practice two different texts do not give the same one | L111 says many texts share one fingerprint; say that such a pair exists but nobody has found one for SHA-256 | ?
-hash | L454 | AMBIGUOUS | the thief does not yet know which one | "which one" can mean which person or which password; say "what that password is" | ?
-hash | L484 | AMBIGUOUS | A stolen row is m5p1: followed by a fingerprint. | the colon reads as sentence punctuation; write the row as m5p1:<fingerprint> in code style | ?
-hash | L528 | AMBIGUOUS | The rows are (Rhea, k1, a4c2e8), (Sam, z9, 7b03d5). | three unlabelled values; write (name, extra letters, fingerprint) first | ?
-hash | L538 | AMBIGUOUS | A stolen row is t3b8: followed by a fingerprint | the colon reads as sentence punctuation; write the row as t3b8:<fingerprint> in code style | ?
-hash | L549 | JUMP | Change the recipe. SHA-256 is a name. | the output of Algorithms.java is shown but not its code; show the short program or say which line to change in Fingerprint.java | ?
-hash | L562 | LONG | Public reports (not run here) say that people have made | one sentence with two parentheses and two years, in a paragraph of seven sentences; split it | ?
-hash | L562 | UNDEFINED | A collision breaks signatures and certificates | signatures and certificates are not explained here; say what breaks in one plain sentence or cut it | ?
-hash | L587 | NIT | == between two fingerprints. | the output of DoubleEquals.java is shown but not its code; show the two lines that make the two fingerprints | ?
-hash | L603 | JUMP | Then change idli123 to your own first name, in lower case | idli123 appears many times in main and the reader is not told to expect a different fingerprint; say change it in all of them and the output changes | ?
-hash | L603 | AMBIGUOUS | Do not type a real password of yours into any program | no program here reads typed input, and the reason given (terminal history) does not fit; say a password written in a file stays there as plain text | ?
-hash | L607 | LONG | Encryption has two directions: a secret turns a text into scrambled text | one paragraph holds three topics (encryption, inside SHA-256, isEqual and timing); split into three short parts | ?
-hash | L607 | LONG | (Checked in the source of JDK 25, java/security/MessageDigest.java, in its Javadoc | a nested parenthesis with a file path and an explanation of Javadoc; make it its own sentence | ?
+hash | L15 | AMBIGUOUS | A hash is a short code that a one-way recipe | "code" also means program code to this reader, and hash, code, fingerprint, digest are four names for one thing; say "fingerprint" from the first line | no (L20 names the fingerprint as "a code that stands for a text")
+hash | L22 | LONG | Three small things in the code need a word first. | one dense paragraph with bytes, hex and throws; split into three short bullets | ok
+hash | L66 | AMBIGUOUS | digest.digest(...) | L20 says the result is the "digest" but here the object and the method are both called digest; rename the variable (for example recipe) or say which is which | ok
+hash | L111 | LONG | The last two lines: a seven-letter password and a whole sentence | one bullet carries four ideas (fixed length, many texts per fingerprint, cannot hold the text, no way back); split into separate bullets | ok
+hash | L111 | NIT | a seven-letter password | idli123 is four letters and three digits; say seven-character | ok
+hash | L124 | AMBIGUOUS | static Map<String, String> table = new HashMap<>(); | the reader has just met "hash" and sees HashMap; add one line that HashMap's hash is the hashCode of the box at L400, not SHA-256 | no (HashMap taught in chapter 5; L400 separates hashCode)
+hash | L179 | NIT | and so on, up to 64 characters. | the length is fixed, so say exactly 64 characters | ok
+hash | L264 | NIT | The thief's ready-made list was made for bare passwords | "bare" is unusual for this reader; say "passwords with nothing in front" | no (meaning clear from "in front of the password")
+hash | L273 | UNDEFINED | store(String salt, String password) | the name "salt" is used in the code and in the class name Salted before the text says that these extra letters are called a salt; name it in the Step 4 prose | ok
+hash | L358 | NIT | cracked q8z2 with idli123 | q8z2 is a salt, not a person, so the line looks odd; print the name or say it is Asha's row | no (q8z2 and k3x9 are shown as the rows of asha, ravi)
+hash | L370 | NIT | They take away the thief's saving: one list for every row. | "saving" is unclear; say "They take away the thief's shortcut" | ok
+hash | L375 | AMBIGUOUS | the recipe of a hash is fast | "hash" here means the recipe, but elsewhere it means the result; write "the hash recipe is fast" | no (recipe of a hash means recipe that makes a hash)
+hash | L400 | UNDEFINED | a quick number for finding a shelf | "shelf" is not explained; say what a HashMap uses it for in plain words | no (shelves explained in chapter 5, section 5.2)
+hash | L422 | NIT | [ANIMATION, as its list of steps] [END ANIMATION] | the block shows no steps, so "Watch it work" has nothing to watch | no (page has a sequence diagram; text extract is empty)
+hash | L430 | UNDEFINED | Because the recipe has no luck in it. | "no luck" is an idiom for "nothing random"; say "no random part", here and at L603 and L612 | ok
+hash | L432 | WRONG | sees two equal fingerprints knows two people share a password | L111 says many texts share one fingerprint; write "almost certainly knows", as L450 and Q9.1.1 do | ok
+hash | L434 | AMBIGUOUS | a thief who sees the letters gains nothing from them | the thief needs the letters to test a guess (L490); say "gains no shortcut from them" | ok
+hash | L438 | UNDEFINED | (seen in the tool's jar with javap) | javap is never explained and the sentence is already long; delete it or give javap one plain line | ok
+hash | L444 | LONG | Question. A stolen table has these rows, made with no extra letters. | six sentences with the data inside the prose; put the four rows and the list on separate lines | ok
+hash | L450 | AMBIGUOUS | In practice two different texts do not give the same one | L111 says many texts share one fingerprint; say that such a pair exists but nobody has found one for SHA-256 | no (hedged with "in practice"; collisions defined at L562)
+hash | L454 | AMBIGUOUS | the thief does not yet know which one | "which one" can mean which person or which password; say "what that password is" | no (which one means which password; annotation says so)
+hash | L484 | AMBIGUOUS | A stolen row is m5p1: followed by a fingerprint. | the colon reads as sentence punctuation; write the row as m5p1:<fingerprint> in code style | no (m5p1: is in code font on the page)
+hash | L528 | AMBIGUOUS | The rows are (Rhea, k1, a4c2e8), (Sam, z9, 7b03d5). | three unlabelled values; write (name, extra letters, fingerprint) first | ok
+hash | L538 | AMBIGUOUS | A stolen row is t3b8: followed by a fingerprint | the colon reads as sentence punctuation; write the row as t3b8:<fingerprint> in code style | no (t3b8: is in code font on the page)
+hash | L549 | JUMP | Change the recipe. SHA-256 is a name. | the output of Algorithms.java is shown but not its code; show the short program or say which line to change in Fingerprint.java | no (change is described in words; names show in output)
+hash | L562 | LONG | Public reports (not run here) say that people have made | one sentence with two parentheses and two years, in a paragraph of seven sentences; split it | ok
+hash | L562 | UNDEFINED | A collision breaks signatures and certificates | signatures and certificates are not explained here; say what breaks in one plain sentence or cut it | ok
+hash | L587 | NIT | == between two fingerprints. | the output of DoubleEquals.java is shown but not its code; show the two lines that make the two fingerprints | no (setup described in words; reader can rebuild two lines)
+hash | L603 | JUMP | Then change idli123 to your own first name, in lower case | idli123 appears many times in main and the reader is not told to expect a different fingerprint; say change it in all of them and the output changes | ok
+hash | L603 | AMBIGUOUS | Do not type a real password of yours into any program | no program here reads typed input, and the reason given (terminal history) does not fit; say a password written in a file stays there as plain text | ok
+hash | L607 | LONG | Encryption has two directions: a secret turns a text into scrambled text | one paragraph holds three topics (encryption, inside SHA-256, isEqual and timing); split into three short parts | ok
+hash | L607 | LONG | (Checked in the source of JDK 25, java/security/MessageDigest.java, in its Javadoc | a nested parenthesis with a file path and an explanation of Javadoc; make it its own sentence | ok
