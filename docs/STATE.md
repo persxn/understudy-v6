@@ -1,9 +1,9 @@
 # State (update before every stop)
 
 **Status:** WORKING on the build phase. Deliverable 1 done (docs/REVIEW-1.md); Deliverable 2 done (docs/PRODUCT-PLAN.md); W1, W2, W3-core, W4, W5, W8 pilot done.
-**Next step:** measure ch7 ("Configuration") written by a Sonnet sub-agent with the per-section self-check and the
-4-new-things cap; first-draft score vs 6/10 baseline; then engines W6 (code-trace stepper), W7, W9 rest, W11 Manim.
-Waiting on the owner: GitHub repo for Pages?
+**Next step:** ch7 verified fix pass (reviewer's 20 findings, Sonnet sub-agent, logged with us cost); then chapters 8-15
+with write -> independent review -> fix (about 20-30 window points each); engines W6 (code-trace), W7, W11 Manim, W9 formula
+book + final exam when budget allows. Weekly stop at 98%. Waiting on the owner: GitHub repo for Pages?
 
 ## Environment
 - Repo: C:\Users\Calamity\understudy. JDK: C:\Users\Calamity\understudy-tools\jdk-25.0.5.1+2 (Temurin 25 LTS, portable).
@@ -23,7 +23,7 @@ Waiting on the owner: GitHub repo for Pages?
 - 2026-12-10: ch3; print PDFs with answers; smoke, offline tests; term autolinks + early-use check; REVIEW-1.md. Deliverable 1 complete.
 
 ## Published preview
-- Private artifact: https://claude.ai/artifact/Qt3CGzceDboHJc1M3x7G6w (slug c162794b-20b8-45ea-ba98-afd449862714, version 1796899195-a661; spring-boot ch1-5 + networks pilot). Republish with publish_files + base_version from get_artifact.
+- Private artifact: https://claude.ai/artifact/Qt3CGzceDboHJc1M3x7G6w (slug c162794b-20b8-45ea-ba98-afd449862714, version 1796917506-47f1; spring-boot ch1-7 + networks pilot, UI v2). Republish with publish_files + base_version from get_artifact.
 - 2026-12-10: W1 (package, `us` CLI, tests); studies of JojoCode + v5.3 folded into PRODUCT-PLAN; Class X attack on ch1 fixed (39 edits).
 - 2026-12-10: W2 (uxl ported, Python/JS parity 582 cases) and W3 core (`::: example` re-solvable worked examples + regenerating practice questions).
 - 2026-12-10: W5 (`us cost`), W8 networks pilot (books/networks/ch4.md, bar widget): 9 window points on Opus.
