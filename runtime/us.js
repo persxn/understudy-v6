@@ -396,6 +396,34 @@
       : "Read a section (or try one of its questions) and its questions will join the mix.";
   }
 
+  /* ---------- reading aids: progress bar, where am I, phone contents button ---------- */
+  function readingAids() {
+    if (!document.body.classList.contains("chapter") || document.body.classList.contains("print-edition")) return;
+    const bar = el("div", { class: "progress", "aria-hidden": "true" }); document.body.appendChild(bar);
+    const toc = $(".toc"), links = toc ? $$("a", toc) : [], secs = $$(".sec");
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const h = document.documentElement, max = h.scrollHeight - h.clientHeight;
+      bar.style.width = (max > 0 ? Math.min(100, 100 * h.scrollTop / max) : 0) + "%";
+      let cur = null; for (const s of secs) { if (s.getBoundingClientRect().top < 140) cur = s.id; }
+      links.forEach(a => a.classList.toggle("here", a.getAttribute("href") === "#" + cur));
+    };
+    window.addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    update();
+    if (toc) {
+      const fab = el("button", { class: "toc-fab", type: "button", "aria-label": "Contents of this chapter" }, "☰ Contents");
+      fab.onclick = () => {
+        const list = $("ol", toc).cloneNode(true);
+        sheet('<h3>In this chapter</h3><nav class="toc-sheet"></nav>', b => {
+          $(".toc-sheet", b).appendChild(list);
+          $$("a", b).forEach(a => a.addEventListener("click", () => closeSheet()));
+        });
+      };
+      document.body.appendChild(fab);
+    }
+  }
+
   /* ---------- seen sections, lost-me-here, menu ---------- */
   function trackSeen() {
     if (!("IntersectionObserver" in window)) return;
@@ -428,7 +456,7 @@
 
   /* ---------- start ---------- */
   document.addEventListener("DOMContentLoaded", () => {
-    wrapTables(); codeWrap(); trackSeen();
+    wrapTables(); codeWrap(); trackSeen(); readingAids();
     // printing: every folded box opens, so nothing is lost on paper
     const openAll = () => $$("details").forEach(d => { if (!d.open) { d.dataset.wasClosed = "1"; d.open = true; } });
     window.addEventListener("beforeprint", openAll);

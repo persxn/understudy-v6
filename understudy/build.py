@@ -716,7 +716,7 @@ def page(book, title, body, rel="", extra_head="", cls="", data=None):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="{rel}../assets/us.css">
+<link rel="stylesheet" href="{rel}../assets/us.css"><link rel="stylesheet" href="{rel}../assets/us-v2.css">
 <link rel="manifest" href="{rel}../manifest.webmanifest">
 <link rel="icon" href="{rel}../assets/icon.svg" type="image/svg+xml">
 {extra_head}</head>
@@ -739,6 +739,8 @@ def build(name):
     (SITE / "assets").mkdir(parents=True, exist_ok=True)
     for f in RUNTIME.glob("*"):
         if f.is_file(): shutil.copy(f, SITE / "assets" / f.name)
+    if (RUNTIME / "fonts").exists():   # bundled so a book looks the same offline (all OFL-1.1, via Fontsource 5.3.1)
+        shutil.copytree(RUNTIME / "fonts", SITE / "assets" / "fonts", dirs_exist_ok=True)
     if (book.dir / "widgets.js").exists(): shutil.copy(book.dir / "widgets.js", out / "widgets.js")
     chapters = [Chapter(book, book.dir / f"{c}.md") for c in book.meta["chapters"] if (book.dir / f"{c}.md").exists()]
     # pre-scan: where is every term defined? (so a term used *before* its section can be caught)
@@ -824,7 +826,7 @@ def build(name):
     metas = {b: tomllib.loads((ROOT / "books" / b / "book.toml").read_text(encoding="utf-8")) for b in shelf_books if (ROOT / "books" / b / "book.toml").exists()}
     cards = "".join(f'<li class="chcard"><a href="{b}/index.html"><span class="n">📘</span><span><b>{html.escape(m["title"])}</b><br><small>{html.escape(m.get("promise", ""))}</small></span></a></li>' for b, m in metas.items())
     (SITE / "index.html").write_text(f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Understudy</title><meta name="claude:search" content="A shelf of offline study books written by Understudy. Each book teaches a subject in depth with real program output, step-through animations, self-checking practice, flashcards on a schedule and a metro-style map of what depends on what. Neobrutalist look with thick borders and bold colours, light and dark."><link rel="stylesheet" href="assets/us.css"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/icon.svg"></head>
+<title>Understudy</title><meta name="claude:search" content="A shelf of offline study books written by Understudy. Each book teaches a subject in depth with real program output, step-through animations, self-checking practice, flashcards on a schedule and a metro-style map of what depends on what. Neobrutalist look with thick borders and bold colours, light and dark."><link rel="stylesheet" href="assets/us.css"><link rel="stylesheet" href="assets/us-v2.css"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/icon.svg"></head>
 <body class="shelf"><main id="main"><div class="hero"><p class="kicker">Understudy</p><h1>Books that make you truly good at something.</h1><p class="promise">Written once, read anywhere: offline, on any phone, no account, no AI needed.</p></div>
 <ol class="chlist">{cards}</ol></main><script src="assets/us.js"></script></body></html>""", encoding="utf-8")
     (SITE / "manifest.webmanifest").write_text(json.dumps({"name": "Understudy", "short_name": "Understudy", "start_url": "./index.html", "display": "standalone",

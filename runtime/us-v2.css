@@ -1,0 +1,68 @@
+/* Understudy reader, layout and type v2 (loaded after us.css).
+   Fonts are bundled (offline). Phone first; a sticky contents column from 1100 px; a reading-progress bar. */
+@font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 400; font-style: normal; font-display: swap;
+  src: url("fonts/atkinson-hyperlegible-next-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 700; font-style: normal; font-display: swap;
+  src: url("fonts/atkinson-hyperlegible-next-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 400; font-style: italic; font-display: swap;
+  src: url("fonts/atkinson-hyperlegible-next-latin-400-italic.woff2") format("woff2"); }
+@font-face { font-family: "Space Grotesk"; font-weight: 500; font-display: swap; src: url("fonts/space-grotesk-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Space Grotesk"; font-weight: 700; font-display: swap; src: url("fonts/space-grotesk-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 400; font-display: swap; src: url("fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 700; font-display: swap; src: url("fonts/jetbrains-mono-latin-700-normal.woff2") format("woff2"); }
+
+:root {
+  --font: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  --head: "Space Grotesk", "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+  --measure: 70ch;
+}
+body { font: 17.5px/1.68 var(--font); letter-spacing: .005em; }
+h1, h2, h3, h4, .kicker, .tag, .bt, .btn, .metro-chhead, .chcard .n, .big-num, .qnum { font-family: var(--head); }
+h1 { font-weight: 700; letter-spacing: -.025em; line-height: 1.04; }
+h2 { font-weight: 700; letter-spacing: -.02em; }
+h3, h4 { font-weight: 700; letter-spacing: -.01em; }
+.sec > h2 { font-size: clamp(1.5rem, 5.6vw, 2.15rem); margin-top: 1.6em; }
+p, li, dd { max-width: var(--measure); }
+.promise { font-size: 1.14rem; line-height: 1.55; }
+.part-breath p { font-size: 1.12rem; line-height: 1.6; }
+code { font-size: .86em; }
+.tag { font-weight: 700; letter-spacing: .06em; }
+
+/* reading progress, under the sticky header */
+.progress { position: fixed; left: 0; top: 0; height: 4px; width: 0; background: #ff5c39; z-index: 30; transition: width .1s linear; }
+@media (prefers-reduced-motion: reduce) { .progress { transition: none; } }
+
+/* header: brand title visible again on phones, shortened by ellipsis */
+@media (max-width: 480px) { .bt { display: inline; max-width: 28vw; font-size: .92rem; } .topnav a { padding: 10px 6px; font-size: .9rem; } }
+
+/* phone: a floating Contents button on chapter pages (the sidebar takes its place on desktop) */
+.toc-fab { position: fixed; right: 14px; bottom: 16px; z-index: 25; min-height: 48px; padding: 10px 16px; border-radius: 999px;
+  font: 700 .95rem var(--head); background: var(--c-question); color: #141414; border: var(--bw) solid var(--line);
+  box-shadow: 3px 3px 0 var(--shadow); cursor: pointer; }
+.toc-sheet ol { padding-left: 1.2em; } .toc-sheet li { margin: 8px 0; } .toc-sheet a { display: inline-block; padding: 4px 0; font-weight: 700; }
+.toc-sheet a.here { text-decoration-color: #ff5c39; text-decoration-thickness: 3px; }
+@media print { .toc-fab, .progress { display: none !important; } }
+
+/* desktop: content column + sticky contents sidebar */
+@media (min-width: 1100px) {
+  body { font-size: 18px; }
+  body.chapter main { max-width: 1240px; display: grid; grid-template-columns: 270px minmax(0, 780px); column-gap: 56px; justify-content: center; }
+  body.chapter main > * { grid-column: 2; }
+  body.chapter main > .toc { grid-column: 1; grid-row: 1 / span 400; align-self: start; position: sticky; top: 84px;
+    max-height: calc(100vh - 110px); overflow: auto; margin: 18px 0 0; box-shadow: none; border-width: 2px; }
+  body.chapter main > .toc summary { pointer-events: none; list-style: none; text-transform: uppercase; letter-spacing: .08em; font: 700 .8rem var(--head); }
+  body.chapter main > .toc summary::-webkit-details-marker { display: none; }
+  body.chapter main > .toc ol { padding-left: 1.1em; font-size: .92rem; }
+  body.chapter main > .toc a.here { text-decoration-color: #ff5c39; text-decoration-thickness: 3px; font-weight: 700; }
+  .toc-fab { display: none; }
+  body.home main { max-width: 1240px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 48px; }
+  body.home main > .hero { grid-column: 1 / -1; }
+  body.home .hero h1 { font-size: 3.4rem; max-width: 18ch; }
+  .print-edition main { display: block; }
+}
+@media (min-width: 1500px) { body.chapter main { grid-template-columns: 300px minmax(0, 820px); } }
+/* fixes from the viewport check after v2 */
+.opt > span { min-width: 0; } .opt code { overflow-wrap: anywhere; word-break: break-word; }
+@media (min-width: 1100px) { body.chapter main > .toc summary { min-height: 44px; display: flex; align-items: center; } }
+.opts { grid-template-columns: minmax(0, 1fr); } .opt { min-width: 0; } .opt p { min-width: 0; overflow-wrap: anywhere; }

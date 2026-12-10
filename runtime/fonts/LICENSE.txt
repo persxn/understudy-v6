@@ -1,0 +1,6 @@
+Fonts bundled with Understudy books, all under the SIL Open Font License 1.1 (https://openfontlicense.org),
+downloaded from Fontsource 5.3.1 (https://fontsource.org) on 2026-12-10:
+
+- Atkinson Hyperlegible Next (Braille Institute of America) — body text, chosen for legibility at small sizes
+- Space Grotesk (Florian Karsten) — headings
+- JetBrains Mono (JetBrains) — code and terminal output
