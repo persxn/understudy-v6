@@ -821,14 +821,10 @@ def build(name):
     (out / "shortcuts.html").write_text(page(book, "Shortcuts", collected("fast", "Every shortcut, with why it works and when it fails", "Each one is checked against the main method in its section: follow the link to see it worked."), data=common, cls="chapter"), encoding="utf-8")
     (out / "mixed.html").write_text(page(book, "Mixed practice", '<h1>Mixed practice</h1><p id="mixed-note" class="small"></p><div id="mixed">' + "".join(book.qhtml) + '</div>', data=common, cls="chapter mixedpage"), encoding="utf-8")
     (out / "review.html").write_text(page(book, "Review", '<h1>Review</h1><div id="review" class="review"></div>', data=common, cls="reviewpage"), encoding="utf-8")
-    # shelf, manifest, service worker
-    shelf_books = sorted(p.name for p in SITE.iterdir() if p.is_dir() and (p / "index.html").exists() and p.name != "assets")
-    metas = {b: tomllib.loads((ROOT / "books" / b / "book.toml").read_text(encoding="utf-8")) for b in shelf_books if (ROOT / "books" / b / "book.toml").exists()}
-    cards = "".join(f'<li class="chcard"><a href="{b}/index.html"><span class="n">📘</span><span><b>{html.escape(m["title"])}</b><br><small>{html.escape(m.get("promise", ""))}</small></span></a></li>' for b, m in metas.items())
-    (SITE / "index.html").write_text(f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Understudy</title><meta name="claude:search" content="A shelf of offline study books written by Understudy. Each book teaches a subject in depth with real program output, step-through animations, self-checking practice, flashcards on a schedule and a metro-style map of what depends on what. Neobrutalist look with thick borders and bold colours, light and dark."><link rel="stylesheet" href="assets/us.css"><link rel="stylesheet" href="assets/us-v2.css"><link rel="stylesheet" href="assets/us-dark.css"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/icon.svg"></head>
-<body class="shelf"><main id="main"><div class="hero"><p class="kicker">Understudy</p><h1>Books that make you truly good at something.</h1><p class="promise">Written once, read anywhere: offline, on any phone, no account, no AI needed.</p></div>
-<ol class="chlist">{cards}</ol></main><script src="assets/us.js"></script></body></html>""", encoding="utf-8")
+    # library page (loading screen -> graph of books and chapters), manifest, service worker
+    from understudy import shelf
+    (out / "shelf.json").write_text(json.dumps(shelf.summary(book, chapters, rendered, graph), ensure_ascii=False), encoding="utf-8")
+    (SITE / "index.html").write_text(shelf.page(SITE), encoding="utf-8")
     (SITE / "manifest.webmanifest").write_text(json.dumps({"name": "Understudy", "short_name": "Understudy", "start_url": "./index.html", "display": "standalone",
                                                            "background_color": "#fffaf0", "theme_color": "#111111", "icons": [{"src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml"}]}), encoding="utf-8")
     files = sorted(str(p.relative_to(SITE)).replace("\\", "/") for p in SITE.rglob("*") if p.is_file() and p.name != "sw.js" and not p.suffix == ".pdf")

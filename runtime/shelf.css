@@ -1,0 +1,75 @@
+/* The library page: a loading screen that opens into the graph of books and chapters. Neobrutalist. */
+body.shelf { min-height: 100vh; background-color: var(--bg);
+  background-image: radial-gradient(color-mix(in srgb, var(--ink) 14%, transparent) 1px, transparent 1.2px); background-size: 20px 20px; }
+
+/* ---- loading screen ---- */
+.boot { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 20px;
+  background-color: var(--bg); background-image: inherit; background-size: 20px 20px; transition: opacity .45s ease, transform .5s cubic-bezier(.7,0,.3,1); }
+.boot.opening { opacity: 0; transform: translateY(-4%); pointer-events: none; }
+.boot.gone { display: none; }
+.boot-card { width: min(560px, 100%); background: var(--card); border: 4px solid var(--line); border-radius: 14px;
+  box-shadow: 10px 10px 0 var(--shadow); padding: clamp(20px, 5vw, 36px); }
+.boot-kicker { margin: 0 0 6px; font: 700 .8rem var(--mono); text-transform: uppercase; letter-spacing: .14em; color: var(--muted); }
+.boot-word { margin: 0; font: 700 clamp(2.7rem, 13vw, 5.2rem)/1 var(--head); letter-spacing: -.045em; }
+.boot-word .hl { background: var(--c-question); color: #141414; padding: 0 .08em; margin-left: .02em; box-shadow: 5px 5px 0 var(--shadow); border: 3px solid var(--line); border-radius: 6px; }
+.boot-bar { display: grid; grid-template-columns: repeat(12, 1fr); gap: 5px; margin: 26px 0 14px; }
+.boot-bar i { height: 18px; border: 2.5px solid var(--line); border-radius: 3px; background: transparent; }
+.boot.run .boot-bar i { animation: fill .1s steps(1) forwards; }
+.boot.run .boot-bar i:nth-child(1) { animation-delay: .05s } .boot.run .boot-bar i:nth-child(2) { animation-delay: .15s }
+.boot.run .boot-bar i:nth-child(3) { animation-delay: .25s } .boot.run .boot-bar i:nth-child(4) { animation-delay: .34s }
+.boot.run .boot-bar i:nth-child(5) { animation-delay: .43s } .boot.run .boot-bar i:nth-child(6) { animation-delay: .55s }
+.boot.run .boot-bar i:nth-child(7) { animation-delay: .66s } .boot.run .boot-bar i:nth-child(8) { animation-delay: .76s }
+.boot.run .boot-bar i:nth-child(9) { animation-delay: .88s } .boot.run .boot-bar i:nth-child(10) { animation-delay: .98s }
+.boot.run .boot-bar i:nth-child(11) { animation-delay: 1.1s } .boot.run .boot-bar i:nth-child(12) { animation-delay: 1.22s }
+@keyframes fill { to { background: var(--ink); } }
+.boot-line { margin: 0 0 16px; font: 500 .92rem/1.5 var(--mono); overflow-wrap: anywhere; }
+.boot-line .pr { color: var(--ok); font-weight: 700; } .boot-line .dim { color: var(--muted); }
+.boot-skip { min-height: 44px; padding: 8px 16px; font: 700 .95rem var(--head); border: 3px solid var(--line); border-radius: 10px;
+  background: var(--c-question); color: #141414; box-shadow: 4px 4px 0 var(--shadow); cursor: pointer; }
+.boot-skip:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--shadow); }
+@media (prefers-reduced-motion: reduce) { .boot, .boot.run .boot-bar i { transition: none; animation: none; } }
+
+/* ---- library header ---- */
+.lib-top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 16px; background: var(--bg); border-bottom: 3px solid var(--line); }
+.lib-top .bt { display: inline; max-width: none; font: 700 1.15rem var(--head); }
+.lib-meta { font: 600 .8rem var(--mono); color: var(--muted); text-align: right; }
+@media (max-width: 560px) { .lib-meta { display: none; } }
+.lib { max-width: 1280px; margin: 0 auto; padding: 8px 16px 64px; }
+.lib-hero h1 { margin: 22px 0 6px; font-size: clamp(2rem, 7vw, 3.2rem); }
+.lib-hero .promise { max-width: 62ch; color: var(--muted); font-size: 1.02rem; }
+
+/* ---- the graph: one column per book, chapters chained below it ---- */
+.lib-graph { display: grid; gap: 28px; margin-top: 18px; }
+@media (min-width: 900px) { .lib-graph { grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); align-items: start; } }
+.lib-bookcard { display: grid; gap: 6px; text-decoration: none; color: var(--ink); background: var(--card); padding: 16px 18px;
+  border: 4px solid var(--line); border-radius: 14px; box-shadow: 8px 8px 0 var(--shadow); transition: transform .08s, box-shadow .08s; }
+.lib-bookcard:hover { transform: translate(-2px, -2px); box-shadow: 10px 10px 0 var(--shadow); }
+.lb-k { justify-self: start; font: 700 .78rem var(--mono); text-transform: uppercase; letter-spacing: .1em; padding: 2px 8px;
+  background: var(--c-question); color: #141414; border: 2.5px solid var(--line); border-radius: 5px; }
+.lb-t { font: 700 clamp(1.3rem, 4.6vw, 1.7rem)/1.12 var(--head); letter-spacing: -.02em; }
+.lb-p { color: var(--muted); font-size: .98rem; line-height: 1.45; }
+.lb-m { font: 600 .8rem var(--mono); color: var(--muted); }
+.lb-go { justify-self: start; margin-top: 4px; font: 700 .95rem var(--head); border-bottom: 3px solid var(--c-question); }
+.lib-chain { list-style: none; margin: 0; padding: 0 0 0 22px; position: relative; }
+.lib-chain::before { content: ""; position: absolute; left: 30px; top: 0; bottom: 26px; border-left: 3px solid var(--line); }
+.lib-chain li { position: relative; padding: 16px 0 0 26px; }
+.lib-chain li::before { content: ""; position: absolute; left: 8px; top: 44px; width: 18px; border-top: 3px solid var(--line); }
+.lib-chain li::after { content: ""; position: absolute; left: 20px; top: 38px; border: 6px solid transparent; border-left: 8px solid var(--line); }
+.lib-ch { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "n t" "q q" "m m"; gap: 4px 10px; align-items: baseline;
+  padding: 10px 12px 10px 14px; text-decoration: none; color: var(--ink); background: var(--card); border: 3px solid var(--line);
+  border-left: 10px solid var(--chc, var(--line)); border-radius: 10px; box-shadow: 4px 4px 0 var(--shadow); transition: transform .08s, box-shadow .08s; }
+a.lib-ch:hover { transform: translate(-1px, -1px); box-shadow: 6px 6px 0 var(--shadow); }
+.lc-n { grid-area: n; font: 700 .78rem var(--mono); padding: 1px 6px; border: 2px solid var(--line); border-radius: 4px; background: var(--soft); }
+.lc-t { grid-area: t; font: 700 1rem/1.25 var(--head); }
+.lc-q { grid-area: q; display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+.lc-q i { width: 12px; height: 12px; border: 2px solid var(--ink); border-radius: 2px; }
+.lc-q i.on { background: var(--ok); border-color: var(--ok); } .lc-q i.half { background: linear-gradient(135deg, var(--c-question) 55%, transparent 55%); }
+.lc-m { grid-area: m; font: 600 .78rem var(--mono); color: var(--muted); }
+.lib-ch.planned { border-style: dashed; border-left-style: dashed; box-shadow: none; opacity: .72; background: transparent; }
+@media (prefers-reduced-motion: reduce) { .lib-bookcard, a.lib-ch { transition: none; } }
+@media print { .boot, .lib-top { display: none !important; } }
+.lib-ch.planned { display: block; border: 3px dashed var(--line); border-left-width: 3px; }
+.lib-ch.planned summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 10px; }
+.lib-planned { list-style: none; padding: 6px 0 0; margin: 0; display: grid; gap: 6px; font: 600 .9rem var(--head); color: var(--muted); }
+.lib-hero .kicker { margin-bottom: 0; color: var(--muted); }

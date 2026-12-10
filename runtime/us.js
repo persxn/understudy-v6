@@ -389,7 +389,7 @@
       const z = e.target.closest("[data-z]"); if (z) setZoom(z.dataset.z === "fit" ? Math.min(gbox.clientWidth / W, 1) : zoom + 0.15 * +z.dataset.z);
     });
     $(".map-route", box).addEventListener("change", e => planRoute(e.target.value));
-    setZoom(wide() ? Math.max(0.8, Math.min(1, (gbox.clientWidth || 900) / W)) : 0.8);   // readable first; "Fit all" shows everything
+    setZoom(wide() ? Math.max(0.8, Math.min(1, (gbox.clientWidth || 900) / W)) : 1);   // phones: full size, scroll to explore   // readable first; "Fit all" shows everything
     paint();
   }
 
