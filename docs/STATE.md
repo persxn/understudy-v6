@@ -30,3 +30,4 @@ where a layout fits. Pipelines: `us all spring-boot`, `us build networks && us v
 - 2026-12-10 14:55: W4 figure engine (Sonnet port of v5.3 us_draw, 2564 lines, tests pass) wired as `::: figure`.
 - 2026-12-10 15:20: W9 part: cheatsheet.html, shortcuts.html, mixed.html per book (smoke 11/11).
 - 2026-12-10 15:30: W10 ready: Pages workflow (builds from committed sources + cached runs) and `us zip <book>` (tested offline from a folder). Pushing to GitHub waits for the owner (outward-facing).
+- 2026-12-10 15:40: writer skills added (plugin/). RUNNING: a Sonnet sub-agent writes spring-boot ch4 from the skills only; `us cost` is open for it (stop it with `us cost stop spring-boot` when the agent reports). Then: review its chapter (attack), commit, record the Sonnet cost in PRODUCT-PLAN section 1, improve the skills from its report.
