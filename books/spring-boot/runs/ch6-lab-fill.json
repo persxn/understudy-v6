@@ -1,0 +1,17 @@
+{
+ "id": "ch6-lab-fill",
+ "when": "2026-12-10",
+ "steps": [
+  {
+   "cmd": "./sql.sh big \"CREATE TABLE big (id INT PRIMARY KEY, student VARCHAR(40))\"",
+   "out": "(Update count: 0, 39 ms)",
+   "exit": 0
+  },
+  {
+   "cmd": "./sql.sh big \"INSERT INTO big SELECT x, 'student' || x FROM SYSTEM_RANGE(1, 100000)\"",
+   "out": "(Update count: 100000, 335 ms)",
+   "exit": 0
+  }
+ ],
+ "hash": "f4e01891b3fc2bd7"
+}

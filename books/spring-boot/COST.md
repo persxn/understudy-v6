@@ -7,3 +7,4 @@
 | 2026-12-10 | ch4 fix pass after reader attack (Sonnet sub-agent) | unrecorded | 7 | 1 | 8 | 4.3 |
 | 2026-12-10 | ch5 by a Sonnet sub-agent (skills v2, us chapter) | Sonnet 5.5 sub-agent, skills v2 + W13 | 11 | 1 | 15 | 73.6 |
 | 2026-12-10 | ch5 fix pass after reader attack (Sonnet sub-agent) | unrecorded | 3 | 1 | 4 | 2.5 |
+| 2026-12-10 | ch6 by a Sonnet sub-agent (outline first) | Sonnet 5.5 sub-agent, skills v3 (outline first) | 29 | 3 | 26 | 85.7 |

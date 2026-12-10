@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS orders (
+    id INT PRIMARY KEY,
+    student VARCHAR(60) NOT NULL,
+    total INT NOT NULL
+);

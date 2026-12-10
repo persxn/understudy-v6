@@ -1,0 +1,52 @@
+{
+ "id": "ch6-s1-sql",
+ "when": "2026-12-10",
+ "steps": [
+  {
+   "cmd": "./sql.sh register \"CREATE TABLE orders (id INT PRIMARY KEY, student VARCHAR(60) NOT NULL, total INT NOT NULL)\"",
+   "out": "(Update count: 0, 40 ms)",
+   "exit": 0
+  },
+  {
+   "cmd": "./sql.sh register \"INSERT INTO orders VALUES (101, 'Asha', 100)\"",
+   "out": "(Update count: 1, 2 ms)",
+   "exit": 0
+  },
+  {
+   "cmd": "./sql.sh register \"INSERT INTO orders VALUES (102, 'Ravi', 50); INSERT INTO orders VALUES (103, 'Meera', 70); INSERT INTO orders VALUES (104, 'Asha', 40)\"",
+   "out": "(Update count: 1, 2 ms)\n(Update count: 1, 0 ms)\n(Update count: 1, 0 ms)",
+   "exit": 0
+  },
+  {
+   "cmd": "./sql.sh register \"SELECT * FROM orders\"",
+   "out": "ID  | STUDENT | TOTAL\n101 | Asha    | 100\n102 | Ravi    | 50\n103 | Meera   | 70\n104 | Asha    | 40\n(4 rows, 13 ms)",
+   "exit": 0
+  },
+  {
+   "cmd": "./sql.sh register \"SELECT id, total FROM orders WHERE student = 'Asha'\"",
+   "out": "ID  | TOTAL\n101 | 100\n104 | 40\n(2 rows, 13 ms)",
+   "exit": 0
+  },
+  {
+   "cmd": "./sql.sh register \"INSERT INTO orders VALUES (101, 'Kabir', 25)\"",
+   "out": "Error: org.h2.jdbc.JdbcSQLIntegrityConstraintViolationException: Unique index or primary key violation: \"PUBLIC.CONSTRAINT_8 PRIMARY KEY ON PUBLIC.ORDERS(ID) ( /* key:0 */ 101, 'Asha', 100)\"; SQL statement:\nINSERT INTO orders VALUES (101, 'Kabir', 25) [23505-252]",
+   "exit": 0
+  },
+  {
+   "cmd": "./sql.sh register \"DELETE FROM orders WHERE id = 102\"",
+   "out": "(Update count: 1, 8 ms)",
+   "exit": 0
+  },
+  {
+   "cmd": "./sql.sh register \"SELECT * FROM orders\"",
+   "out": "ID  | STUDENT | TOTAL\n101 | Asha    | 100\n103 | Meera   | 70\n104 | Asha    | 40\n(3 rows, 13 ms)",
+   "exit": 0
+  },
+  {
+   "cmd": "./sql.sh register \"CREATE TABLE order (id INT PRIMARY KEY)\"",
+   "out": "Error: org.h2.jdbc.JdbcSQLSyntaxErrorException: Syntax error in SQL statement \"CREATE TABLE [*]order (id INT PRIMARY KEY)\"; expected \"identifier\"; SQL statement:\nCREATE TABLE order (id INT PRIMARY KEY) [42001-252]",
+   "exit": 0
+  }
+ ],
+ "hash": "5e4eb1dcc3901a9b"
+}

@@ -1,0 +1,17 @@
+{
+ "id": "ch6-lab-plan",
+ "when": "2026-12-10",
+ "steps": [
+  {
+   "cmd": "./sql.sh big \"EXPLAIN ANALYZE SELECT * FROM big WHERE id = 50000\"",
+   "out": "PLAN\nSELECT\n    \"PUBLIC\".\"BIG\".\"ID\",\n    \"PUBLIC\".\"BIG\".\"STUDENT\"\nFROM \"PUBLIC\".\"BIG\"\n    /* PUBLIC.PRIMARY_KEY_1: ID = 50000 */\n    /* scanCount: 2 */\nWHERE \"ID\" = 50000\n/*\nreads: 3\n*/\n(1 row, 16 ms)",
+   "exit": 0
+  },
+  {
+   "cmd": "./sql.sh big \"EXPLAIN ANALYZE SELECT * FROM big WHERE student = 'student50000'\"",
+   "out": "PLAN\nSELECT\n    \"PUBLIC\".\"BIG\".\"ID\",\n    \"PUBLIC\".\"BIG\".\"STUDENT\"\nFROM \"PUBLIC\".\"BIG\"\n    /* PUBLIC.BIG.tableScan */\n    /* scanCount: 100001 */\nWHERE \"STUDENT\" = 'student50000'\n/*\nreads: 4335\n*/\n(1 row, 115 ms)",
+   "exit": 0
+  }
+ ],
+ "hash": "5d2cc284715f3bed"
+}

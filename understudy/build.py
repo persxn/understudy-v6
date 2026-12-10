@@ -476,7 +476,7 @@ class Chapter:
             return f'<span class="prompt">$ </span><span class="cmd">{html.escape(display_cmd(cmd))}</span>\n{html.escape(o)}'
         if "server" in r and show in ("both", "server"):
             sv = r["server"]
-            tail = "\n<span class=\"meta\">(stopped with Ctrl+C)</span>" if sv.get("stopped_by_runner") else ""
+            tail = "\n<span class=\"meta\">(server stopped here; on your computer, press Ctrl+C)</span>" if sv.get("stopped_by_runner") else ""
             blocks.append(term(a.get("label1", "Terminal 1 · the server"), fmt(sv["cmd"], sv["out"]) + tail, "t-server"))
         if show in ("both", "steps"):
             steps = r["steps"]
@@ -763,7 +763,9 @@ def build(name):
         for n in s["needs"]:
             src = taught.get(n)
             if src is None and n not in book.meta.get("assumed", []):
-                problem(f"{s['id']}: needs '{n}', which no section teaches and the book does not assume")
+                close = difflib.get_close_matches(n, list(taught) + list(book.meta.get("assumed", [])), n=3)
+                problem(f"{s['id']}: needs '{n}', which no section teaches and book.toml `assumed` does not list"
+                        + (f" (did you mean {', '.join(close)}?)" if close else " (needs= takes term ids, as in teaches=)"))
             elif src and order[src] >= order[s["id"]]:
                 problem(f"{s['id']}: needs '{n}', taught later in {src} (cycle or wrong order)")
     graph = {"sections": book.sections, "taught": taught, "chapters": [

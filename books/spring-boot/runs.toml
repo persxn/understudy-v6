@@ -521,3 +521,168 @@ start = "java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
 ready = "Started LunchboxApplication"
 timeout = 90
 steps = ["curl -sS -i http://localhost:8080/orders"]
+
+# ---- chapter 6 ----
+
+[ch6-s1-tools]
+cwd = "code/ch6/s1"
+steps = ["./mvnw -q dependency:copy-dependencies -DincludeArtifactIds=h2 -DoutputDirectory=target/tools"]
+step_timeout = 600
+
+[ch6-s1-sql]
+cwd = "code/ch6/s1"
+setup = ["mkdir -p target", "rm -f target/register.mv.db target/register.trace.db"]
+steps = ['''./sql.sh register "CREATE TABLE orders (id INT PRIMARY KEY, student VARCHAR(60) NOT NULL, total INT NOT NULL)"''',
+ '''./sql.sh register "INSERT INTO orders VALUES (101, 'Asha', 100)"''',
+ '''./sql.sh register "INSERT INTO orders VALUES (102, 'Ravi', 50); INSERT INTO orders VALUES (103, 'Meera', 70); INSERT INTO orders VALUES (104, 'Asha', 40)"''',
+ '''./sql.sh register "SELECT * FROM orders"''',
+ '''./sql.sh register "SELECT id, total FROM orders WHERE student = 'Asha'"''',
+ '''./sql.sh register "INSERT INTO orders VALUES (101, 'Kabir', 25)"''',
+ '''./sql.sh register "DELETE FROM orders WHERE id = 102"''',
+ '''./sql.sh register "SELECT * FROM orders"''',
+ '''./sql.sh register "CREATE TABLE order (id INT PRIMARY KEY)"''']
+
+[ch6-s2-package]
+cwd = "code/ch6/s2"
+steps = ["./mvnw -q package -DskipTests"]
+step_timeout = 600
+
+[ch6-s2-first]
+cwd = "code/ch6/s2"
+setup = ["mkdir -p target", "rm -f target/lunchbox.mv.db target/lunchbox.trace.db"]
+start = "java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
+ready = "Started LunchboxApplication"
+timeout = 90
+pause = 2
+steps = ['''curl -sS -X POST -H "Content-Type: application/json" -d '{"student":"Asha","lines":[{"dish":"Idli","quantity":2},{"dish":"Dosa","quantity":1}]}' http://localhost:8080/orders''',
+ '''curl -sS -X POST -H "Content-Type: application/json" -d '{"student":"Ravi","lines":[{"dish":"Vada","quantity":2}]}' http://localhost:8080/orders''',
+ "curl -sS http://localhost:8080/orders"]
+
+[ch6-s2-second]
+cwd = "code/ch6/s2"
+start = "java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
+ready = "Started LunchboxApplication"
+timeout = 90
+pause = 2
+steps = ["curl -sS http://localhost:8080/orders",
+ '''curl -sS -i -X POST -H "Content-Type: application/json" -d '{"student":"Meera","lines":[{"dish":"Idli","quantity":1}]}' http://localhost:8080/orders''']
+
+[ch6-s3-package]
+cwd = "code/ch6/s3"
+steps = ["./mvnw -q package -DskipTests"]
+step_timeout = 600
+
+[ch6-s3-stale]
+cwd = "code/ch6/s3"
+setup = ["mkdir -p target", "rm -f target/lunchbox.mv.db target/lunchbox.trace.db", "cp ../s2/target/lunchbox.mv.db target/lunchbox.mv.db"]
+start = "java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
+ready = "Started LunchboxApplication"
+timeout = 90
+pause = 1
+steps = ['''curl -sS -i -X POST -H "Content-Type: application/json" -d '{"student":"Meera","lines":[{"dish":"Idli","quantity":1}]}' http://localhost:8080/orders''']
+
+[ch6-s3-first]
+cwd = "code/ch6/s3"
+setup = ["mkdir -p target", "rm -f target/lunchbox.mv.db target/lunchbox.trace.db"]
+start = "java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
+ready = "Started LunchboxApplication"
+timeout = 90
+pause = 2
+steps = ['''curl -sS -X POST -H "Content-Type: application/json" -d '{"student":"Asha","lines":[{"dish":"Idli","quantity":2},{"dish":"Dosa","quantity":1}]}' http://localhost:8080/orders''',
+ '''curl -sS -X POST -H "Content-Type: application/json" -d '{"student":"Ravi","lines":[{"dish":"Vada","quantity":2}]}' http://localhost:8080/orders''',
+ "curl -sS http://localhost:8080/orders"]
+
+[ch6-s3-second]
+cwd = "code/ch6/s3"
+start = "java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
+ready = "Started LunchboxApplication"
+timeout = 90
+pause = 2
+steps = ["curl -sS http://localhost:8080/orders",
+ '''curl -sS -X POST -H "Content-Type: application/json" -d '{"student":"Meera","lines":[{"dish":"Idli","quantity":1}]}' http://localhost:8080/orders''',
+ "curl -sS http://localhost:8080/orders"]
+
+[ch6-s4-package]
+cwd = "code/ch6/s4"
+steps = ["./mvnw -q package -DskipTests"]
+step_timeout = 600
+
+[ch6-s4-ghost]
+cwd = "code/ch6/s4"
+setup = ["mkdir -p target", "rm -f target/lunchbox.mv.db target/lunchbox.trace.db"]
+start = "java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
+ready = "Started LunchboxApplication"
+timeout = 90
+pause = 2
+steps = ['''curl -sS -i -X POST -H "Content-Type: application/json" -d '{"student":"Asha","lines":[{"dish":"Idli","quantity":2},{"dish":"Dosa","quantity":1},{"dish":"Idli","quantity":1}]}' http://localhost:8080/orders''',
+ "curl -sS http://localhost:8080/orders"]
+
+[ch6-s4-peek]
+cwd = "code/ch6/s4"
+setup = ["mkdir -p target/tools", "cp ../s1/target/tools/*.jar target/tools/"]
+steps = ['''./sql.sh lunchbox "SELECT * FROM order_lines"''']
+
+[ch6-s5-package]
+cwd = "code/ch6/s5"
+steps = ["./mvnw -q package -DskipTests"]
+step_timeout = 600
+
+[ch6-s5-run]
+cwd = "code/ch6/s5"
+setup = ["mkdir -p target", "rm -f target/lunchbox.mv.db target/lunchbox.trace.db"]
+start = "java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
+ready = "Started LunchboxApplication"
+timeout = 90
+pause = 2
+steps = ['''curl -sS -i -X POST -H "Content-Type: application/json" -d '{"student":"Asha","lines":[{"dish":"Idli","quantity":2},{"dish":"Dosa","quantity":1},{"dish":"Idli","quantity":1}]}' http://localhost:8080/orders''',
+ "curl -sS http://localhost:8080/orders",
+ '''curl -sS -X POST -H "Content-Type: application/json" -d '{"student":"Asha","lines":[{"dish":"Idli","quantity":2},{"dish":"Dosa","quantity":1}]}' http://localhost:8080/orders''',
+ "curl -sS http://localhost:8080/orders"]
+
+[ch6-s6-package]
+cwd = "code/ch6/s6"
+steps = ["./mvnw -q package -DskipTests"]
+step_timeout = 600
+
+[ch6-s6-quotes]
+cwd = "code/ch6/s6"
+setup = ["mkdir -p target", "rm -f target/lunchbox.mv.db target/lunchbox.trace.db"]
+start = "java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
+ready = "Started LunchboxApplication"
+timeout = 90
+pause = 2
+steps = ['''curl -sS -X POST -H "Content-Type: application/json" -d '{"student":"Asha","lines":[{"dish":"Idli","quantity":2},{"dish":"Dosa","quantity":1}]}' http://localhost:8080/orders''']
+
+[ch6-s7-package]
+cwd = "code/ch6/s7"
+steps = ["./mvnw -q package -DskipTests"]
+step_timeout = 600
+
+[ch6-s7-run]
+cwd = "code/ch6/s7"
+setup = ["mkdir -p target", "rm -f target/lunchbox.mv.db target/lunchbox.trace.db"]
+start = "java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
+ready = "Started LunchboxApplication"
+timeout = 90
+pause = 2
+steps = ['''curl -sS -X POST -H "Content-Type: application/json" -d '{"student":"Asha","lines":[{"dish":"Idli","quantity":2},{"dish":"Dosa","quantity":1}]}' http://localhost:8080/orders''',
+ '''curl -sS -X POST -H "Content-Type: application/json" -d '{"student":"Ravi","lines":[{"dish":"Vada","quantity":2}]}' http://localhost:8080/orders''',
+ '''curl -sS -X POST -H "Content-Type: application/json" -d '{"student":"Asha","lines":[{"dish":"Dosa","quantity":1}]}' http://localhost:8080/orders''',
+ "curl -sS http://localhost:8080/students/Asha/orders",
+ "curl -sS http://localhost:8080/orders/999"]
+
+[ch6-lab-fill]
+cwd = "code/ch6/s1"
+setup = ["mkdir -p target", "rm -f target/big.mv.db target/big.trace.db"]
+steps = ['''./sql.sh big "CREATE TABLE big (id INT PRIMARY KEY, student VARCHAR(40))"''',
+ '''./sql.sh big "INSERT INTO big SELECT x, 'student' || x FROM SYSTEM_RANGE(1, 100000)"''']
+
+[ch6-lab-plan]
+cwd = "code/ch6/s1"
+steps = ['''./sql.sh big "EXPLAIN ANALYZE SELECT * FROM big WHERE id = 50000"''',
+ '''./sql.sh big "EXPLAIN ANALYZE SELECT * FROM big WHERE student = 'student50000'"''']
+
+[ch6-lab-index]
+cwd = "code/ch6/s1"
+steps = ['''./sql.sh big "CREATE INDEX idx_student ON big (student)"''',
+ '''./sql.sh big "EXPLAIN ANALYZE SELECT * FROM big WHERE student = 'student50000'"''']

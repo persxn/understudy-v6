@@ -1,0 +1,17 @@
+{
+ "id": "ch6-lab-index",
+ "when": "2026-12-10",
+ "steps": [
+  {
+   "cmd": "./sql.sh big \"CREATE INDEX idx_student ON big (student)\"",
+   "out": "(Update count: 0, 375 ms)",
+   "exit": 0
+  },
+  {
+   "cmd": "./sql.sh big \"EXPLAIN ANALYZE SELECT * FROM big WHERE student = 'student50000'\"",
+   "out": "PLAN\nSELECT\n    \"PUBLIC\".\"BIG\".\"ID\",\n    \"PUBLIC\".\"BIG\".\"STUDENT\"\nFROM \"PUBLIC\".\"BIG\"\n    /* PUBLIC.IDX_STUDENT: STUDENT = 'student50000' */\n    /* scanCount: 2 */\nWHERE \"STUDENT\" = 'student50000'\n/*\nreads: 3\n*/\n(1 row, 16 ms)",
+   "exit": 0
+  }
+ ],
+ "hash": "84e32c5e060894ad"
+}

@@ -41,7 +41,8 @@ For each chapter, in order:
    this chapter's warnings and its uncommon words. Use `us showrun <book> <ids>` only for outputs you will quote.
 3. **Outline before prose.** Write `books/<book>/outlines/chN.toml` (format in `understudy/outline.py`): for each
    section its real question, its one picture, the ≤ 3 terms it teaches, the language features it teaches or only
-   glosses (scan the code: rule 12), and the uncommon words it will introduce. This is the cheapest place to catch a
+   glosses (scan the code: rule 12), and the uncommon words it will introduce (the check only tests that each word
+   flagged by `us words` is listed; explaining it at first use is still your job). This is the cheapest place to catch a
    jump: if a section needs four new ideas, split it now. `us chapter` checks the prose against the outline.
 4. Write `chN.md` with the **write-section** skill (load it: it holds the standard and the syntax), following the
    outline.

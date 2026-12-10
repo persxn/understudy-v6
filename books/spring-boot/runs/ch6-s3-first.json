@@ -1,0 +1,28 @@
+{
+ "id": "ch6-s3-first",
+ "when": "2026-12-10",
+ "steps": [
+  {
+   "cmd": "curl -sS -X POST -H \"Content-Type: application/json\" -d '{\"student\":\"Asha\",\"lines\":[{\"dish\":\"Idli\",\"quantity\":2},{\"dish\":\"Dosa\",\"quantity\":1}]}' http://localhost:8080/orders",
+   "out": "{\"id\":101,\"student\":\"Asha\",\"total\":100}",
+   "exit": 0
+  },
+  {
+   "cmd": "curl -sS -X POST -H \"Content-Type: application/json\" -d '{\"student\":\"Ravi\",\"lines\":[{\"dish\":\"Vada\",\"quantity\":2}]}' http://localhost:8080/orders",
+   "out": "{\"id\":102,\"student\":\"Ravi\",\"total\":50}",
+   "exit": 0
+  },
+  {
+   "cmd": "curl -sS http://localhost:8080/orders",
+   "out": "[{\"id\":101,\"student\":\"Asha\",\"total\":100},{\"id\":102,\"student\":\"Ravi\",\"total\":50}]",
+   "exit": 0
+  }
+ ],
+ "server": {
+  "cmd": "java -jar target/lunchbox-0.0.1-SNAPSHOT.jar",
+  "out": "\n  .   ____          _            __ _ _\n /\\\\ / ___'_ __ _ _(_)_ __  __ _ \\ \\ \\ \\\n( ( )\\___ | '_ | '_| | '_ \\/ _` | \\ \\ \\ \\\n \\\\/  ___)| |_)| | | | | || (_| |  ) ) ) )\n  '  |____| .__|_| |_|_| |_\\__, | / / / /\n =========|_|==============|___/=/_/_/_/\n\n :: Spring Boot ::                (v4.2.0)\n\n2026-12-10T20:07:40.416+05:30  INFO 12256 --- [lunchbox] [           main] c.example.lunchbox.LunchboxApplication   : Starting LunchboxApplication v0.0.1-SNAPSHOT using Java 25.0.5.1 with PID 12256 (C:\\Users\\you\\understudy\\books\\spring-boot\\code\\ch6\\s3\\target\\lunchbox-0.0.1-SNAPSHOT.jar started by you in C:\\Users\\you\\understudy\\books\\spring-boot\\code\\ch6\\s3)\n2026-12-10T20:07:40.420+05:30  INFO 12256 --- [lunchbox] [           main] c.example.lunchbox.LunchboxApplication   : No active profile set, falling back to 1 default profile: \"default\"\n2026-12-10T20:07:41.444+05:30  INFO 12256 --- [lunchbox] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8080 (http)\n2026-12-10T20:07:41.466+05:30  INFO 12256 --- [lunchbox] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]\n2026-12-10T20:07:41.466+05:30  INFO 12256 --- [lunchbox] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]\n2026-12-10T20:07:41.499+05:30  INFO 12256 --- [lunchbox] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 1033 ms\n2026-12-10T20:07:41.629+05:30  INFO 12256 --- [lunchbox] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...\n2026-12-10T20:07:41.795+05:30  INFO 12256 --- [lunchbox] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:file:./target/lunchbox user=SA\n2026-12-10T20:07:41.797+05:30  INFO 12256 --- [lunchbox] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.\n2026-12-10T20:07:42.160+05:30  INFO 12256 --- [lunchbox] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'\n2026-12-10T20:07:42.185+05:30  INFO 12256 --- [lunchbox] [           main] c.example.lunchbox.LunchboxApplication   : Started LunchboxApplication in 2.099 seconds (process running for 2.463)\n2026-12-10T20:07:42.294+05:30  INFO 12256 --- [lunchbox] [nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'\n2026-12-10T20:07:42.294+05:30  INFO 12256 --- [lunchbox] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'\n2026-12-10T20:07:42.296+05:30  INFO 12256 --- [lunchbox] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 2 ms",
+  "stopped_by_runner": true,
+  "exit": null
+ },
+ "hash": "69eb8feca505f2ec"
+}

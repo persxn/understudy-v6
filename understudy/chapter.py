@@ -46,8 +46,16 @@ def materialize(book, ch):
             flush(); buf = []
         if m:
             proj = code / ch / m.group(1)
-            if not proj.exists():
-                shutil.copytree(code / m.group(2), proj, ignore=shutil.ignore_patterns("target", "HELP.md"))
+            base = code / m.group(2)
+            if proj.exists():            # refresh from the base every time, keeping the build cache in target/
+                for item in proj.iterdir():
+                    if item.name != "target":
+                        shutil.rmtree(item) if item.is_dir() else item.unlink()
+            for item in base.iterdir():
+                if item.name in ("target", "HELP.md"):
+                    continue
+                dst = proj / item.name
+                shutil.copytree(item, dst) if item.is_dir() else (proj.mkdir(parents=True, exist_ok=True), shutil.copy2(item, dst))
             path = None
         elif f:
             proj, path = None, code / ch / f.group(1)
@@ -80,6 +88,8 @@ def main():
             first = (s["out"].splitlines() or [""])[0]
             parts.append(f"exit {s['exit']} «{first[:90]}»")
         print(f"  {f.stem}: " + " | ".join(parts))
+    if not (ROOT / "books" / book / f"{ch}.md").exists():
+        print(f"{ch}.md does not exist yet: programs and runs are ready; write the outline, then the chapter"); return
     b = sh(["understudy.build", book]); print(b.stdout.strip())
     rep = (ROOT / "build-report.txt").read_text(encoding="utf-8")
     mine = [l for l in rep.splitlines() if f"{ch}/" in l or f"{ch}:" in l or f"{ch}-" in l]

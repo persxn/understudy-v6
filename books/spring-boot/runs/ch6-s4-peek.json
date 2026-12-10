@@ -1,0 +1,12 @@
+{
+ "id": "ch6-s4-peek",
+ "when": "2026-12-10",
+ "steps": [
+  {
+   "cmd": "./sql.sh lunchbox \"SELECT * FROM order_lines\"",
+   "out": "ORDER_ID | DISH | QUANTITY\n101      | Idli | 2\n101      | Dosa | 1\n(2 rows, 13 ms)",
+   "exit": 0
+  }
+ ],
+ "hash": "75a354b0347c1f8e"
+}

@@ -1,0 +1,12 @@
+{
+ "id": "ch6-s1-tools",
+ "when": "2026-12-10",
+ "steps": [
+  {
+   "cmd": "./mvnw -q dependency:copy-dependencies -DincludeArtifactIds=h2 -DoutputDirectory=target/tools",
+   "out": "",
+   "exit": 0
+  }
+ ],
+ "hash": "5efb2178a9bb75f8"
+}
