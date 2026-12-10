@@ -58,7 +58,7 @@ What follows for the product:
   `learn` skill already says so, and the cost of a chapter must include it.
 - **The skills now carry the lessons** (scan code for unmet language features; literal words; one meaning per
   word). The next Sonnet chapter is the test of whether they cut the attack-fix cost.
-- **A check can catch the biggest class of fault.** W14: a per-book list of the subject's features taught so far
+- **A check can catch the biggest class of fault.** W14 (**done** 2026-12-10: `[features]` in book.toml, `code=`/`code_glosses=` per section): a per-book list of the subject's features taught so far
   (for Java: records, inheritance, generics, lambdas, threads…) and a build check that flags code shown before its
   feature is taught, the same way terms are checked today.
 - **Honest position on §7:** full standard on a Pro plan today is about **one 60–90 minute chapter per Pro

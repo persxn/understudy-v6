@@ -65,7 +65,7 @@ Do you know what a constructor is and what `final` does to a field? || A constru
 :::
 
 ## 4.1 An order arrives
-{id=order-in teaches=request-body,record,deserialization needs=json,serialization,http-method,body,content-type,handler-method,controller time=40}
+{id=order-in teaches=request-body,record,deserialization needs=json,serialization,http-method,body,content-type,handler-method,controller time=40 code=records}
 
 ::: already
 Can you write a `@PostMapping` method with a record parameter marked `@RequestBody`, and say what Spring does with
@@ -434,7 +434,7 @@ Why POST for an order, not GET? || The data is large and structured, a GET must 
 :::
 
 ## 4.2 When code says no
-{id=failing teaches=exception,try-catch,response-entity needs=status-code,body,request-body,record,handler-method,controller time=40}
+{id=failing teaches=exception,try-catch,response-entity needs=status-code,body,request-body,record,handler-method,controller time=40 code=exceptions,inheritance code_glosses=threads}
 
 ::: already
 Can you say what `throw`, `throws` and `try`/`catch` do, and build a `201 Created` and a `400 Bad Request` with

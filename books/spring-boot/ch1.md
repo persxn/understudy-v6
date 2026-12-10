@@ -76,7 +76,7 @@ Every program in this chapter is a single file run with `java Server.java`. Sinc
 run a one-file program in one step, so there is no separate `javac` step yet.
 
 ## 1.1 A program that waits
-{id=wait teaches=server,client,port needs=class,object,method time=30 glosses=http}
+{id=wait teaches=server,client,port needs=class,object,method time=30 glosses=http code_glosses=exceptions}
 
 ::: already
 Already know client, server and port? Read the [Keep it](#wait-keep) box and [skip to 1.2](#request).

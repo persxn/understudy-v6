@@ -61,7 +61,8 @@ class Book:
         self.cards = []
         self.collect = {}
         self.qhtml = []
-        self.glossed = set()   # terms explained in plain words before their full definition
+        self.glossed = set()
+        self.features_taught = set()   # W14: language features taught so far   # terms explained in plain words before their full definition
         self.questions = []
         self.runs = {}
         rd = self.dir / "runs"
@@ -415,6 +416,7 @@ class Chapter:
         """::: code path [from=otherpath] [title=..] [lines=a-b]  (inner = optional caption markdown)"""
         p = a["_pos"][0]
         src = (self.book.dir / p).read_text(encoding="utf-8")
+        self.check_features(src, p)
         new = set()
         if "from" in a:
             old = (self.book.dir / a["from"]).read_text(encoding="utf-8").split("\n")
@@ -427,7 +429,21 @@ class Chapter:
         legend = '<p class="legend"><span class="new-swatch"></span> new or changed lines</p>' if new else ""
         return code_block(src, lang_of(p), title, new) + legend + cap
 
+    def check_features(self, src, where):
+        """W14: every language feature the shown code uses must be assumed, or taught at or before this section."""
+        feats = self.book.meta.get("features", {})
+        if not feats:
+            return
+        known = set(self.book.meta.get("assumed_features", [])) | self.book.features_taught
+        for name, rx in feats.items():
+            if name not in known and re.search(rx, re.sub(r"//[^\n]*|/\*.*?\*/|\"(?:\\.|[^\"\\])*\"", " ", src, flags=re.S)):
+                problem(f"{self.slug}/{self.cur_section}: code {where} uses '{name}' before any section teaches it "
+                        f"(add code={name} to the section that explains it, or code_glosses={name} where it is only glossed)", "warn")
+                self.book.features_taught.add(name)   # report each feature once
+
     def d_src(self, a, inner):
+        if a["_pos"] and a["_pos"][0] == "java":
+            self.check_features("\n".join(inner), "(listing)")
         """Inline code listing written in the chapter: ::: src java title=..."""
         lang = a["_pos"][0] if a["_pos"] else "text"
         return code_block("\n".join(inner), lang, a.get("title"))
@@ -602,6 +618,7 @@ class Chapter:
             if kind == "lesson":
                 self.book.sections.append({"id": sid, "title": re.sub(r"^\d+(\.\d+)*\s+", "", title), "num": title.split(" ")[0],
                                            "chapter": self.slug, "teaches": teaches, "needs": needs, "time": int(meta.get("time", 20))})
+            self.book.features_taught.update(x for x in (meta.get("code", "") + "," + meta.get("code_glosses", "")).split(",") if x)
             body = self.render_blocks(lines)
             self.book.glossed.update(slug(x) for x in meta.get("glosses", "").split(",") if x)
             body = autolink(self.book, body, sid, self.slug)

@@ -282,7 +282,7 @@ Maven's rule when two versions of a library are wanted? || Nearest to your proje
 :::
 
 ## 2.2 Labels a program can read: annotations
-{id=annotations teaches=annotation,reflection,framework needs=library,route,path time=40}
+{id=annotations teaches=annotation,reflection,framework needs=library,route,path time=40 code=annotations,reflection}
 
 ::: already
 Can you write your own annotation, read it with reflection, and explain "a framework calls you"? Then

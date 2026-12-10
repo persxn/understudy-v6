@@ -5,3 +5,15 @@ assumed = ["class", "object", "method", "loop", "array", "string"]
 colours = ["#ff5c39", "#2b6bff", "#00b37e", "#ffbe0b", "#9b5de5", "#f15bb5", "#00bbf9", "#fb8500"]
 planned = [[5, "Designing the API"], [6, "Remembering things"], [7, "Configuration"], [8, "The middle of a request"], [9, "Security"], [10, "Testing"], [11, "Shipping it"], [12, "Watching it run"], [13, "Many requests at once"], [14, "Talking to other services"], [15, "Capstone"]]
 plain_ok = ["lunchbox", "idli", "dosa", "vada", "samosa", "chai", "garam", "masala", "kulfi", "devanagari", "cloudflare", "wikimedia", "wikitech", "wikipedia", "temurin", "adoptium", "postgresql", "tomcat", "jackson", "logback", "gradle", "maven", "netflix", "devclass", "techblog", "jdk", "jvm", "jit", "ipv", "pid", "rfc", "ascii", "unicode", "docker", "mvc", "curl", "mvnw", "pom", "json", "utf", "http", "https", "html", "javascript", "github", "edge", "springframework", "qos", "slf", "databind", "fowler", "jakarta", "servlet", "lunchbox's", "tomcat's", "asha", "asha's", "orderrequest", "ordercontroller", "apierrors", "problemdetail", "methodargumentnotvalidexception", "validator", "hibernate", "unsupported"]
+assumed_features = ["classes", "loops", "arrays", "strings"]
+
+[features]
+exceptions = '\b(throw|throws|try|catch)\b'
+annotations = '(?m)^\s*@[A-Z]\w*'
+reflection = '\b(getDeclaredMethods|getDeclaredConstructors|getAnnotation|invoke|newInstance)\('
+interfaces = '(?<!@)\binterface\b|\bimplements\b'
+inheritance = '\bextends\b|\bsuper\('
+generics = '\b[A-Z]\w*<[\w?, <>]*>'
+records = '\brecord\s+[A-Z]\w*\s*\('
+lambdas = '->'
+threads = '\b(Thread|AtomicInteger|synchronized|ExecutorService)\b'

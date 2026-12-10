@@ -43,7 +43,9 @@ description: Load before writing or editing any chapter or section of an Underst
 {id=nsh teaches=prefix-length,subnet-mask,host-bits needs=ip-address,octet time=35}
 ```
 `teaches` (≤ 3 term ids, each with a `::: define` in this section), `needs` (term ids taught earlier, or listed in
-`book.toml` `assumed`), `time` in minutes. Then these parts, each a `::: name … :::` block:
+`book.toml` `assumed`), `time` in minutes, and for programming books `code=<features this section teaches>` and
+`code_glosses=<features only glossed here>` (feature names and patterns are in `book.toml` `[features]`; the build
+warns when shown code uses a feature that is neither assumed nor taught yet — rule 12, enforced). Then these parts, each a `::: name … :::` block:
 
 | # | Part | Directive | Notes |
 |---|---|---|---|

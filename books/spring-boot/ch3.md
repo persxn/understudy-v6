@@ -250,7 +250,7 @@ Name three things DI makes possible. || Swapping a version, using a fake in test
 :::
 
 ## 3.2 Interfaces: one socket, many plugs
-{id=interfaces teaches=interface,implementation needs=dependency-injection time=35}
+{id=interfaces teaches=interface,implementation needs=dependency-injection time=35 code=interfaces}
 
 ::: already
 Can you write an interface with two implementations and pass either into one constructor? Then
@@ -425,7 +425,7 @@ Which `priceOf` runs for `Prices p = new ExamWeekPrices(); p.priceOf("Idli")`? |
 :::
 
 ## 3.3 A container you can read
-{id=container teaches=inversion-of-control,container,bean needs=interface,reflection,framework time=40}
+{id=container teaches=inversion-of-control,container,bean needs=interface,reflection,framework time=40 code_glosses=generics}
 
 ::: already
 Can you explain how a container decides the order to create objects, and what "singleton" means here? Then
