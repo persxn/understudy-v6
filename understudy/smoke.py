@@ -82,14 +82,16 @@ with sync_playwright() as p:
     bw.locator("[data-m=chars]").click()
     check("never read" in bw.inner_text(), "bug mode should show unread bytes")
 
-    # 7. the map: progress shows, a station opens, a route plans
+    # 7. the map: progress shows, a section opens its detail, a route plans (phone: list view)
     pg.goto((site / "index.html").as_uri()); pg.wait_for_timeout(400)
-    check(pg.locator(".metro-svg .st.learning, .metro-svg .st.solid").count() > 0, "map should show the progress made above")
-    pg.locator(".metro-row").nth(3).click(); pg.wait_for_timeout(200)
-    check("Needs first" in pg.locator(".sheet-body").inner_text(), "station sheet should list needs")
+    check(pg.locator(".ml-row.st-learning, .ml-row.st-solid").count() > 0, "map should show the progress made above")
+    pg.locator(".ml-row").nth(3).click(); pg.wait_for_timeout(200)
+    check("needs" in pg.locator(".map-detail").inner_text().lower(), "selecting a section should show what it needs")
     pg.locator("[data-route]").click(); pg.wait_for_timeout(300)
-    check("stop" in pg.locator(".route-sum").inner_text(), "route summary expected")
-    check(pg.locator(".metro-row.dim").count() > 0, "route should dim other stations")
+    check("stop" in pg.locator(".map-detail").inner_text(), "route summary expected")
+    check(pg.locator(".ml-row.is-faint").count() > 0, "route should fade other sections")
+    pg.locator("[data-v=graph]").click(); pg.wait_for_timeout(200)
+    check(pg.locator(".map-card").count() > 0 and pg.locator(".map-edges path.edge").count() > 0, "graph view should draw cards and connectors")
 
     # 8. review page offers cards from the sections visited
     pg.goto((site / "review.html").as_uri()); pg.wait_for_timeout(300)

@@ -274,86 +274,123 @@
   }
   US.secState = secState;
 
-  /* ---------- the metro map: one trunk, chapters as coloured segments, dependency arcs ---------- */
+  /* ---------- the map: chapter columns of section cards, routed connectors, a list view, a route planner ---------- */
   function initMetro(box) {
     const G = D.graph, S = G.sections; if (!S.length) { box.textContent = "No sections yet."; return; }
-    const chColour = {}; G.chapters.forEach(c => chColour[c.id] = c.colour);
     const byId = {}; S.forEach(s => byId[s.id] = s);
+    const chap = {}; G.chapters.forEach((c, i) => chap[c.id] = { ...c, i });
     const needsOf = s => [...new Set(s.needs.map(t => G.taught[t]).filter(x => x && x !== s.id))];
-    const unlocks = id => S.filter(s => needsOf(s).includes(id)).map(s => s.id);
-    const crossTargets = id => unlocks(id).some(u => byId[u].chapter !== byId[id].chapter);
-    box.innerHTML = `<div class="metro-tools"><select aria-label="Plan a route to a section"><option value="">Plan a route to…</option>${S.map(s => `<option value="${s.id}">${esc(s.num + " " + s.title)}</option>`).join("")}</select><button class="btn ghost small clear" type="button" hidden>Clear route</button></div>
-      <div class="route-sum" aria-live="polite"></div>
-      <div class="metro-legend"><span><i style="background:var(--card)"></i>not started</span><span><i style="background:#ffd43b"></i>learning</span><span><i style="background:#40c057"></i>solid</span><span><i style="background:#ff922b"></i>due for review</span><span><i style="background:var(--card);box-shadow:0 0 6px #ffd43b"></i>ready for you</span></div>
-      <div class="metro-body"><svg class="metro-svg" aria-hidden="true"></svg></div>`;
-    const body = $(".metro-body", box), svg = $(".metro-svg", box);
-    const GUT = 66, TX = 50;
-    let curCh = null;
-    S.forEach(s => {
-      if (s.chapter !== curCh) {
-        curCh = s.chapter; const c = G.chapters.find(c => c.id === curCh);
-        body.appendChild(el("div", { class: "metro-chhead", style: `padding-left:${GUT}px;color:inherit` }, `<span style="display:inline-block;width:12px;height:12px;border-radius:3px;border:2px solid var(--line);background:${c.colour};margin-right:6px;vertical-align:-1px"></span>Chapter ${c.num} · ${esc(c.title)}`));
-      }
-      const b = el("button", { class: "metro-row", type: "button", "data-id": s.id, style: `padding-left:${GUT}px` },
-        `<span class="lbl">${esc(s.num)} ${esc(s.title)}<small>${s.teaches.map(t => D.terms[t] ? D.terms[t].term : t).join(" · ")} · ${s.time} min</small></span>`);
-      b.addEventListener("click", () => openStation(s.id));
-      body.appendChild(b);
-    });
-    let route = null;
-    function ready(s) { const st = secState(s.id); return st !== "solid" && st !== "due" && needsOf(s).every(n => ["solid", "due"].includes(secState(n))); }
-    function draw() {
-      const rows = $$(".metro-row", body), bb = body.getBoundingClientRect();
-      const Y = {}; rows.forEach(r => { const q = r.getBoundingClientRect(); Y[r.dataset.id] = q.top - bb.top + q.height / 2; });
-      const H = body.scrollHeight; svg.setAttribute("width", GUT); svg.setAttribute("height", H); svg.setAttribute("viewBox", `0 0 ${GUT} ${H}`);
-      let out = "";
-      // trunk segments, coloured by chapter (consecutive stations of a chapter)
-      for (let k = 0; k + 1 < S.length; k++) {
-        const a = S[k], b = S[k + 1], col = a.chapter === b.chapter ? chColour[a.chapter] : "var(--ink)";
-        out += `<path class="ml" stroke="${col}" ${a.chapter === b.chapter ? "" : 'stroke-dasharray="1 10"'} d="M${TX} ${Y[a.id]} L${TX} ${Y[b.id]}"/>`;
-      }
-      // dependency arcs (skip the ones the trunk already shows: the station right before)
-      S.forEach((s, k) => needsOf(s).forEach(n => {
-        if (k > 0 && S[k - 1].id === n) return;
-        const y1 = Y[n], y2 = Y[s.id], bulge = Math.min(TX - 6, 12 + Math.abs(y2 - y1) * 0.06);
-        const hot = route && route.has(s.id) && route.has(n);
-        out += `<path class="mx ${hot ? "hot" : ""}" data-a="${n}" data-b="${s.id}" d="M${TX - 8} ${y1} C${TX - bulge} ${y1}, ${TX - bulge} ${y2}, ${TX - 8} ${y2}"/>`;
-      }));
-      S.forEach(s => {
-        const st = secState(s.id), cls = `st ${st} ${ready(s) ? "ready" : ""} ${route && route.has(s.id) ? "route" : ""}`;
-        out += crossTargets(s.id)
-          ? `<rect class="${cls}" x="${TX - 11}" y="${Y[s.id] - 16}" width="22" height="32" rx="11"/>`
-          : `<circle class="${cls}" cx="${TX}" cy="${Y[s.id]}" r="10"/>`;
+    const unlocksOf = id => S.filter(s => needsOf(s).includes(id)).map(s => s.id);
+    const solidish = id => ["solid", "due"].includes(secState(id));
+    const ready = s => !solidish(s.id) && needsOf(s).every(solidish);
+    const qsOf = sid => D.questions.filter(q => q.section === sid);
+    const squares = sid => qsOf(sid).slice(0, 10).map(q => { const st = P.q[q.id] || {}; return `<i class="${st.solved ? "on" : st.tries ? "half" : ""}"></i>`; }).join("");
+    const wide = () => window.matchMedia("(min-width: 760px)").matches;
+    let view = localStorage.getItem("us:mapview") || (wide() ? "graph" : "list"), sel = null, route = null, zoom = 1;
+
+    box.innerHTML = `<div class="map-bar">
+        <div class="seg" role="tablist" aria-label="Map view"><button type="button" data-v="graph" role="tab">Graph</button><button type="button" data-v="list" role="tab">List</button></div>
+        <select class="map-route" aria-label="Plan a route to a section"><option value="">Plan a route to…</option>${S.map(s => `<option value="${s.id}">${esc(s.num + " " + s.title)}</option>`).join("")}</select>
+        <span class="zoomers"><button type="button" data-z="-1" aria-label="Zoom out">−</button><span class="zpct">100%</span><button type="button" data-z="1" aria-label="Zoom in">+</button><button type="button" data-z="fit">Fit all</button></span>
+      </div>
+      <div class="map-detail" aria-live="polite"><span class="small">Tap a section to see what it needs and what it unlocks.</span></div>
+      <div class="map-graph"><div class="map-canvas"><svg class="map-edges" aria-hidden="true"></svg></div></div>
+      <ol class="map-list"></ol>
+      <div class="map-legend"><span><b class="lg sel"></b>selected</span><span><b class="lg need"></b>needs first</span><span><b class="lg unl"></b>unlocks</span><span><b class="lg rt"></b>your route</span><span><b class="lg st-solid"></b>solid</span><span><b class="lg st-learning"></b>learning</span><span><b class="lg st-due"></b>due</span></div>`;
+    const gbox = $(".map-graph", box), canvas = $(".map-canvas", box), svg = $(".map-edges", box), list = $(".map-list", box), detail = $(".map-detail", box);
+
+    /* layout: one column per chapter, cards stacked in section order (deterministic) */
+    const CW = 236, CH = 118, GAPX = 76, GAPY = 18, HEAD = 78, PAD = 20;
+    const cols = G.chapters.map(c => S.filter(s => s.chapter === c.id));
+    const pos = {};
+    cols.forEach((col, ci) => col.forEach((s, ri) => pos[s.id] = { x: PAD + ci * (CW + GAPX), y: PAD + HEAD + ri * (CH + GAPY) }));
+    const W = PAD * 2 + cols.length * CW + (cols.length - 1) * GAPX, H = PAD * 2 + HEAD + Math.max(...cols.map(c => c.length)) * (CH + GAPY);
+    canvas.style.width = W + "px"; canvas.style.height = H + "px";
+    svg.setAttribute("width", W); svg.setAttribute("height", H); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const heads = G.chapters.map((c, ci) => `<div class="map-head" style="left:${PAD + ci * (CW + GAPX)}px;top:${PAD}px;width:${CW}px;--chc:${c.colour}"><span class="mh-n">CH ${c.num}</span><span class="mh-t">${esc(c.title)}</span></div>`).join("");
+    canvas.insertAdjacentHTML("beforeend", heads + S.map(s => `<button type="button" class="map-card" data-id="${s.id}" style="left:${pos[s.id].x}px;top:${pos[s.id].y}px;width:${CW}px;height:${CH}px;--chc:${chap[s.chapter].colour}">
+        <span class="mc-n">${esc(s.num)}</span><span class="mc-t">${esc(s.title)}</span>
+        <span class="mc-m">${s.time} min · ${s.teaches.length} term${s.teaches.length === 1 ? "" : "s"}</span><span class="mc-q">${squares(s.id)}</span></button>`).join(""));
+
+    /* connectors: out of the right edge, down a channel in the gap, into the left edge; channels spread so lines don't sit on each other */
+    const edges = []; S.forEach(s => needsOf(s).forEach(n => { const a = pos[n], b = pos[s.id]; if (a.x !== b.x || Math.abs(a.y - b.y) > CH + GAPY) edges.push([n, s.id]); }));
+    const lanes = {};
+    function path(a, b) {
+      const A = pos[a], B = pos[b], y1 = A.y + CH / 2, y2 = B.y + CH / 2;
+      if (A.x === B.x) { const x = A.x - 10; return `M${A.x} ${y1} H${x} V${y2} H${B.x}`; }   // same column: a bracket on the left
+      const key = B.x; lanes[key] = (lanes[key] || 0) + 1;
+      const cx = B.x - GAPX + 14 + (lanes[key] * 9) % (GAPX - 26);
+      return `M${A.x + CW} ${y1} H${cx} V${y2} H${B.x - 2}`;
+    }
+    const edgeD = edges.map(([a, b]) => ({ a, b, d: path(a, b) }));
+    function drawEdges() {
+      const hot = e => sel && (e.b === sel ? "need" : e.a === sel ? "unl" : "") || (route && route.has(e.a) && route.has(e.b) ? "rt" : "");
+      svg.innerHTML = `<defs>${["base", "need", "unl", "rt"].map(k => `<marker id="ar-${k}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" class="ah ${k}"/></marker>`).join("")}</defs>` +
+        edgeD.map(e => { const h = hot(e); return `<path class="edge ${h} ${sel && !h ? "faint" : ""}" d="${e.d}" marker-end="url(#ar-${h || "base"})"/>`; }).join("");
+    }
+
+    /* list view: chapters with tree connectors */
+    list.innerHTML = cols.map((col, ci) => { const c = G.chapters[ci], done = col.filter(s => solidish(s.id)).length;
+      return `<li class="ml-ch" style="--chc:${c.colour}"><div class="ml-head"><span class="mh-n">CH ${c.num}</span> <b>${esc(c.title)}</b><span class="ml-count">${done}/${col.length}</span></div><ol>${col.map((s, ri) =>
+        `<li><button type="button" class="ml-row" data-id="${s.id}"><span class="ml-tree" aria-hidden="true">${ri === col.length - 1 ? "└─" : "├─"}</span><span class="mc-n">${esc(s.num)}</span><span class="ml-t">${esc(s.title)}</span><span class="mc-q">${squares(s.id)}</span><span class="ml-min">${s.time}′</span></button></li>`).join("")}</ol></li>`; }).join("");
+
+    function paint() {
+      const need = sel ? new Set(needsOf(byId[sel])) : null, unl = sel ? new Set(unlocksOf(sel)) : null;
+      $$(".map-card, .ml-row", box).forEach(c => {
+        const id = c.dataset.id, st = secState(id);
+        c.className = c.className.replace(/\s?(st-\w+|is-\w+)/g, "");
+        c.classList.add("st-" + st);
+        if (ready(byId[id])) c.classList.add("is-ready");
+        if (sel === id) c.classList.add("is-sel"); else if (need && need.has(id)) c.classList.add("is-need"); else if (unl && unl.has(id)) c.classList.add("is-unl"); else if (sel) c.classList.add("is-faint");
+        if (route && route.has(id)) c.classList.add("is-route"); else if (route && !sel) c.classList.add("is-faint");
       });
-      svg.innerHTML = out;
-      rows.forEach(r => { r.classList.toggle("dim", !!route && !route.has(r.dataset.id)); r.classList.toggle("route", !!route && route.has(r.dataset.id)); });
+      drawEdges();
+      $$("[data-v]", box).forEach(b => b.setAttribute("aria-selected", b.dataset.v === view));
+      gbox.hidden = view !== "graph"; list.hidden = view !== "list"; $(".zoomers", box).hidden = view !== "graph";
+    }
+    function select(id, scroll) {
+      sel = sel === id ? null : id;
+      if (!sel) { detail.innerHTML = '<span class="small">Tap a section to see what it needs and what it unlocks.</span>'; paint(); return; }
+      const s = byId[id], ch = chap[s.chapter], st = secState(id), chip = x => `<button type="button" class="chip" data-go="${x}">${esc(byId[x].num)}</button>`;
+      const n = needsOf(s), u = unlocksOf(id);
+      detail.innerHTML = `<div class="md-main"><span class="mc-n">${esc(s.num)}</span> <b>${esc(s.title)}</b>
+        <span class="small">Chapter ${ch.num} · ${{ new: "not started", learning: "learning", solid: "solid", due: "due for review" }[st]}${ready(s) ? " · ready for you" : ""} · ${s.time} min</span></div>
+        <div class="md-rel"><span class="md-k need">needs</span>${n.length ? n.map(chip).join("") : '<span class="small">only what the book assumes</span>'}
+        <span class="md-k unl">unlocks</span>${u.length ? u.map(chip).join("") : '<span class="small">nothing yet</span>'}</div>
+        <div class="md-act"><a class="btn small" href="${s.chapter}.html#${s.id}">Open section</a><button type="button" class="btn ghost small" data-route="${s.id}">Plan a route here</button><button type="button" class="btn ghost small" data-terms="${s.id}">Its terms</button></div>`;
+      $$("[data-go]", detail).forEach(b => b.onclick = () => { sel = null; select(b.dataset.go, true); });
+      $("[data-route]", detail).onclick = () => { $(".map-route", box).value = id; planRoute(id); };
+      $("[data-terms]", detail).onclick = () => sheet(`<h3>${esc(s.num + " " + s.title)}: terms</h3><div class="chips">${s.teaches.map(t => `<a class="chip t" href="#" data-t="${t}">${esc(D.terms[t] ? D.terms[t].term : t)}</a>`).join("")}</div>`);
+      paint();
+      if (scroll && view === "graph") { const p = pos[id]; gbox.scrollTo({ left: Math.max(0, p.x * zoom - 40), top: Math.max(0, p.y * zoom - 40), behavior: reduced() ? "auto" : "smooth" }); }
     }
     function planRoute(target) {
+      if (!target) { route = null; paint(); return; }
       const need = new Set(), stack = [target];
       while (stack.length) { const id = stack.pop(); if (need.has(id)) continue; need.add(id); needsOf(byId[id]).forEach(n => stack.push(n)); }
-      route = new Set([...need].filter(id => id === target || !["solid", "due"].includes(secState(id))));
+      route = new Set([...need].filter(id => id === target || !solidish(id)));
       const stops = S.filter(s => route.has(s.id)), mins = stops.reduce((a, s) => a + s.time, 0);
-      $(".route-sum", box).innerHTML = `${stops.length} stop${stops.length > 1 ? "s" : ""} · about ${mins} min · start at <a href="${stops[0].chapter}.html#${stops[0].id}">${esc(stops[0].num + " " + stops[0].title)}</a>`;
-      $(".clear", box).hidden = false; draw();
+      detail.innerHTML = `<div class="md-main"><b>Route to ${esc(byId[target].num)}:</b> ${stops.length} stop${stops.length > 1 ? "s" : ""}, about ${mins} min</div>
+        <div class="md-rel">${stops.map(s => `<a class="chip" href="${s.chapter}.html#${s.id}">${esc(s.num)}</a>`).join('<span aria-hidden="true">→</span>')}</div>
+        <div class="md-act"><a class="btn small" href="${stops[0].chapter}.html#${stops[0].id}">Start at ${esc(stops[0].num)}</a><button type="button" class="btn ghost small clear-route">Clear route</button></div>`;
+      $(".clear-route", detail).onclick = () => { $(".map-route", box).value = ""; route = null; detail.innerHTML = '<span class="small">Tap a section to see what it needs and what it unlocks.</span>'; paint(); };
+      sel = null; paint();
     }
-    $("select", box).addEventListener("change", e => { if (e.target.value) planRoute(e.target.value); else clear(); });
-    function clear() { route = null; $(".route-sum", box).innerHTML = ""; $(".clear", box).hidden = true; $("select", box).value = ""; draw(); }
-    $(".clear", box).onclick = clear;
-    function openStation(id) {
-      const s = byId[id], st = secState(id), ns = needsOf(s), us = unlocks(id), ch = G.chapters.find(c => c.id === s.chapter);
-      const chip = x => `<button class="chip" type="button" data-go="${x}">${esc(byId[x].num + " " + byId[x].title)}</button>`;
-      sheet(`<p class="kicker" style="color:inherit">Chapter ${ch.num} · ${esc(ch.title)}</p><h3>${esc(s.num + " " + s.title)}</h3>
-        <p><b>State:</b> ${{ new: "not started", learning: "learning", solid: "solid", due: "solid, cards due for review" }[st]}${ready(s) ? " · <b>ready for you</b>" : ""} · about ${s.time} min</p>
-        <h4>Needs first</h4><div class="chips">${ns.length ? ns.map(chip).join("") : "<span class=small>Nothing in this book: only Class X Java.</span>"}</div>
-        <h4>Unlocks</h4><div class="chips">${us.length ? us.map(chip).join("") : "<span class=small>Nothing yet.</span>"}</div>
-        <h4>Teaches</h4><div class="chips">${s.teaches.map(t => `<a class="chip t" href="#" data-t="${t}">${esc(D.terms[t] ? D.terms[t].term : t)}</a>`).join("")}</div>
-        <p style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="${s.chapter}.html#${s.id}">Open this section</a><button class="btn ghost" type="button" data-route="${s.id}">Plan a route here</button></p>`,
-        b => {
-          $$("[data-go]", b).forEach(x => x.onclick = () => openStation(x.dataset.go));
-          $("[data-route]", b).onclick = () => { closeSheet(); $("select", box).value = id; planRoute(id); box.scrollIntoView({ block: "start", behavior: reduced() ? "auto" : "smooth" }); };
-        });
+    function setZoom(z) {
+      zoom = Math.max(0.35, Math.min(1.4, z));
+      canvas.style.transform = `scale(${zoom})`; canvas.style.transformOrigin = "0 0";
+      $(".map-graph-size", box) || canvas.insertAdjacentHTML("afterend", '<div class="map-graph-size"></div>');
+      const sz = $(".map-graph-size", box); sz.style.width = W * zoom + "px"; sz.style.height = H * zoom + "px";
+      $(".zpct", box).textContent = Math.round(zoom * 100) + "%";
     }
-    new ResizeObserver(draw).observe(body);
-    draw();
+    box.addEventListener("click", e => {
+      const c = e.target.closest(".map-card, .ml-row"); if (c) { select(c.dataset.id); return; }
+      const v = e.target.closest("[data-v]"); if (v) { view = v.dataset.v; localStorage.setItem("us:mapview", view); paint(); return; }
+      const z = e.target.closest("[data-z]"); if (z) setZoom(z.dataset.z === "fit" ? Math.min(gbox.clientWidth / W, 1) : zoom + 0.15 * +z.dataset.z);
+    });
+    $(".map-route", box).addEventListener("change", e => planRoute(e.target.value));
+    setZoom(wide() ? Math.max(0.8, Math.min(1, (gbox.clientWidth || 900) / W)) : 0.8);   // readable first; "Fit all" shows everything
+    paint();
   }
 
   /* ---------- flashcards on a schedule ---------- */

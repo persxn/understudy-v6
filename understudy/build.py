@@ -801,7 +801,7 @@ def build(name):
     home = (f'<div class="hero"><p class="kicker">A book by Understudy</p><h1>{html.escape(book.meta["title"])}</h1><p class="promise">{html.escape(book.meta.get("promise", ""))}</p>'
             f'<p><a class="btn big" href="{chapters[0].slug}.html">Start chapter 1</a> <a class="btn ghost big" href="plan.html">The plan</a></p>'
             f'<p class="booklinks"><a href="mixed.html">Mixed practice</a> · <a href="review.html">Flashcards</a> · <a href="cheatsheet.html">Book cheat sheet</a> · <a href="shortcuts.html">Shortcuts</a> · <a href="glossary.html">Glossary</a></p></div>'
-            f'<section id="map" class="mapsec"><h2>The map</h2><p class="small">Every station is one section. A line is a chapter. Tap a station to see what it needs and what it unlocks.</p><div class="metro" data-metro></div></section>'
+            f'<section id="map" class="mapsec"><h2>The map</h2><p class="small">Each card is one section; each column is a chapter. Tap a card to see what it needs first and what it unlocks; plan a route to any section.</p><div class="metro" data-metro></div></section>'
             f'<section><h2>Chapters</h2><ol class="chlist">{rows}{planned}</ol></section>')
     (out / "index.html").write_text(page(book, book.meta["title"], home, data=common, cls="home"), encoding="utf-8")
     # plan page
