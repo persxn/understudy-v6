@@ -1,0 +1,73 @@
+# Real runs for chapter 10 (Testing). Merged with runs.toml by understudy/run.py.
+# ---------------------------------------------------------------- 10.1 a test runner by hand
+[ch10-hand-bug]
+cwd = "code/ch10/hand"
+steps = ["java CheckHours.java"]
+
+[ch10-hand-fixed]
+cwd = "code/ch10/handfixed"
+steps = ["java CheckHours.java"]
+
+[ch10-hand-few]
+cwd = "code/ch10/handfew"
+steps = ["java CheckHours.java"]
+
+[ch10-hand-assert]
+cwd = "code/ch10/hand"
+steps = ["java JavaAssert.java", "java -ea JavaAssert.java"]
+
+# ---------------------------------------------------------------- 10.2 JUnit
+[ch10-s1a-test]
+cwd = "code/ch10/s1a"
+setup = ["rm -f target/lunchbox.mv.db target/lunchbox.trace.db"]
+steps = ["PAYMENT_KEY=pay_test_FAKE_0000 ./mvnw test"]
+step_timeout = 600
+
+[ch10-s1-test]
+cwd = "code/ch10/s1"
+setup = ["rm -f target/lunchbox.mv.db target/lunchbox.trace.db"]
+steps = ["PAYMENT_KEY=pay_test_FAKE_0000 ./mvnw test"]
+step_timeout = 600
+
+[ch10-s1-junit]
+cwd = "code/ch10/s1"
+steps = ["./mvnw dependency:tree -Dincludes=org.junit.jupiter:junit-jupiter-api,org.springframework:spring-test"]
+step_timeout = 600
+
+[ch10-s1x-test]
+cwd = "code/ch10/s1x"
+setup = ["rm -f target/lunchbox.mv.db target/lunchbox.trace.db"]
+steps = ["PAYMENT_KEY=pay_test_FAKE_0000 ./mvnw test"]
+step_timeout = 600
+
+[ch10-s1-nokey]
+cwd = "code/ch10/s1"
+setup = ["rm -f target/lunchbox.mv.db target/lunchbox.trace.db"]
+steps = ["./mvnw test"]
+step_timeout = 600
+
+# ---------------------------------------------------------------- 10.3 web-layer tests
+[ch10-s2-test]
+cwd = "code/ch10/s2"
+setup = ["rm -f target/lunchbox.mv.db target/lunchbox.trace.db"]
+steps = ["PAYMENT_KEY=pay_test_FAKE_0000 ./mvnw test"]
+step_timeout = 600
+
+[ch10-s2x-test]
+cwd = "code/ch10/s2x"
+setup = ["rm -f target/lunchbox.mv.db target/lunchbox.trace.db"]
+steps = ["PAYMENT_KEY=pay_test_FAKE_0000 ./mvnw test"]
+step_timeout = 600
+
+[ch10-s2y-test]
+cwd = "code/ch10/s2y"
+setup = ["rm -f target/lunchbox.mv.db target/lunchbox.trace.db"]
+steps = ["PAYMENT_KEY=pay_test_FAKE_0000 ./mvnw test"]
+step_timeout = 600
+
+# ---------------------------------------------------------------- lab
+[ch10-lab-test]
+cwd = "code/ch10/lab"
+setup = ["rm -f target/lunchbox.mv.db target/lunchbox.trace.db"]
+steps = ["PAYMENT_KEY=pay_test_FAKE_0000 ./mvnw test"]
+step_timeout = 600

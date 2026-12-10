@@ -1,0 +1,12 @@
+{
+ "id": "ch10-hand-bug",
+ "when": "2026-12-11",
+ "steps": [
+  {
+   "cmd": "java CheckHours.java",
+   "out": "PASS  open at 12:50\nPASS  closed at 12:00\nPASS  closed at 13:30\nFAIL  open at 12:40, the first minute: expected true, got false\nPASS  closed at 13:00, the closing time\n4 passed, 1 failed",
+   "exit": 1
+  }
+ ],
+ "hash": "03c117d765107337"
+}

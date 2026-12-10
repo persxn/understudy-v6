@@ -1,0 +1,17 @@
+{
+ "id": "ch10-hand-assert",
+ "when": "2026-12-11",
+ "steps": [
+  {
+   "cmd": "java JavaAssert.java",
+   "out": "the assert was passed, and price is 70",
+   "exit": 0
+  },
+  {
+   "cmd": "java -ea JavaAssert.java",
+   "out": "Exception in thread \"main\" java.lang.AssertionError: two dishes should cost 75, but cost 70\n\tat JavaAssert.main(JavaAssert.java:5)",
+   "exit": 1
+  }
+ ],
+ "hash": "b651b1cef1c047e9"
+}

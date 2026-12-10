@@ -1,0 +1,618 @@
+=== file hand/OpeningRule.java
+import java.time.LocalTime;
+
+public class OpeningRule {
+
+    static boolean isOpen(LocalTime now, LocalTime opens, LocalTime closes) {
+        return now.isAfter(opens) && now.isBefore(closes);
+    }
+}
+=== file hand/CheckHours.java
+import java.time.LocalTime;
+
+public class CheckHours {
+    static int passed = 0;
+    static int failed = 0;
+
+    static void check(String question, boolean expected, boolean actual) {
+        if (expected == actual) {
+            passed++;
+            System.out.println("PASS  " + question);
+        } else {
+            failed++;
+            System.out.println("FAIL  " + question + ": expected " + expected + ", got " + actual);
+        }
+    }
+
+    public static void main(String[] args) {
+        LocalTime opens = LocalTime.of(12, 40);
+        LocalTime closes = LocalTime.of(13, 0);
+
+        check("open at 12:50", true, OpeningRule.isOpen(LocalTime.of(12, 50), opens, closes));
+        check("closed at 12:00", false, OpeningRule.isOpen(LocalTime.of(12, 0), opens, closes));
+        check("closed at 13:30", false, OpeningRule.isOpen(LocalTime.of(13, 30), opens, closes));
+        check("open at 12:40, the first minute", true, OpeningRule.isOpen(LocalTime.of(12, 40), opens, closes));
+        check("closed at 13:00, the closing time", false, OpeningRule.isOpen(LocalTime.of(13, 0), opens, closes));
+
+        System.out.println(passed + " passed, " + failed + " failed");
+        System.exit(failed);
+    }
+}
+=== file hand/JavaAssert.java
+public class JavaAssert {
+
+    public static void main(String[] args) {
+        int price = 30 + 40;
+        assert price == 75 : "two dishes should cost 75, but cost " + price;
+        System.out.println("the assert was passed, and price is " + price);
+    }
+}
+=== file handfixed/OpeningRule.java
+import java.time.LocalTime;
+
+public class OpeningRule {
+
+    static boolean isOpen(LocalTime now, LocalTime opens, LocalTime closes) {
+        return !now.isBefore(opens) && now.isBefore(closes);
+    }
+}
+=== file handfixed/CheckHours.java
+import java.time.LocalTime;
+
+public class CheckHours {
+    static int passed = 0;
+    static int failed = 0;
+
+    static void check(String question, boolean expected, boolean actual) {
+        if (expected == actual) {
+            passed++;
+            System.out.println("PASS  " + question);
+        } else {
+            failed++;
+            System.out.println("FAIL  " + question + ": expected " + expected + ", got " + actual);
+        }
+    }
+
+    public static void main(String[] args) {
+        LocalTime opens = LocalTime.of(12, 40);
+        LocalTime closes = LocalTime.of(13, 0);
+
+        check("open at 12:50", true, OpeningRule.isOpen(LocalTime.of(12, 50), opens, closes));
+        check("closed at 12:00", false, OpeningRule.isOpen(LocalTime.of(12, 0), opens, closes));
+        check("closed at 13:30", false, OpeningRule.isOpen(LocalTime.of(13, 30), opens, closes));
+        check("open at 12:40, the first minute", true, OpeningRule.isOpen(LocalTime.of(12, 40), opens, closes));
+        check("closed at 13:00, the closing time", false, OpeningRule.isOpen(LocalTime.of(13, 0), opens, closes));
+
+        System.out.println(passed + " passed, " + failed + " failed");
+        System.exit(failed);
+    }
+}
+=== file handfew/OpeningRule.java
+import java.time.LocalTime;
+
+public class OpeningRule {
+
+    static boolean isOpen(LocalTime now, LocalTime opens, LocalTime closes) {
+        return now.isAfter(opens) && now.isBefore(closes);
+    }
+}
+=== file handfew/CheckHours.java
+import java.time.LocalTime;
+
+public class CheckHours {
+    static int passed = 0;
+    static int failed = 0;
+
+    static void check(String question, boolean expected, boolean actual) {
+        if (expected == actual) {
+            passed++;
+            System.out.println("PASS  " + question);
+        } else {
+            failed++;
+            System.out.println("FAIL  " + question + ": expected " + expected + ", got " + actual);
+        }
+    }
+
+    public static void main(String[] args) {
+        LocalTime opens = LocalTime.of(12, 40);
+        LocalTime closes = LocalTime.of(13, 0);
+
+        check("open at 12:50", true, OpeningRule.isOpen(LocalTime.of(12, 50), opens, closes));
+        check("closed at 12:00", false, OpeningRule.isOpen(LocalTime.of(12, 0), opens, closes));
+        check("closed at 13:30", false, OpeningRule.isOpen(LocalTime.of(13, 30), opens, closes));
+
+        System.out.println(passed + " passed, " + failed + " failed");
+        System.exit(failed);
+    }
+}
+=== project s1a from ch9/labfixed
+--- src/main/java/com/example/lunchbox/RushCounter.java
+package com.example.lunchbox;
+
+import java.util.HashMap;
+import java.util.Map;
+
+public class RushCounter {
+    private final int seconds;
+    private final Map<String, Window> windows = new HashMap<>();
+
+    public RushCounter(int seconds) {
+        this.seconds = seconds;
+    }
+
+    public synchronized int countOne(String client, long now) {
+        Window window = windows.get(client);
+        if (window == null || now - window.start() > seconds * 1000) {
+            window = new Window(now, 0);
+        }
+        window = new Window(window.start(), window.count() + 1);
+        windows.put(client, window);
+        return window.count();
+    }
+}
+--- src/main/java/com/example/lunchbox/RushLimitFilter.java
+package com.example.lunchbox;
+
+import java.io.IOException;
+
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Component;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+@Component
+@Order(2)
+public class RushLimitFilter extends OncePerRequestFilter {
+    private final int limit;
+    private final int seconds;
+    private final RushCounter counter;
+
+    public RushLimitFilter(RushSettings settings) {
+        this.limit = settings.limit();
+        this.seconds = settings.seconds();
+        this.counter = new RushCounter(settings.seconds());
+    }
+
+    @Override
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
+            FilterChain chain) throws ServletException, IOException {
+        String client = request.getRemoteAddr();
+        int count = counter.countOne(client, System.currentTimeMillis());
+        System.out.println("   rush limit: " + client + " request " + count + " of " + limit);
+        if (count > limit) {
+            response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
+            response.setContentType("text/plain;charset=UTF-8");
+            response.getWriter().write("Too many requests: at most " + limit + " in " + seconds + " seconds.\n");
+            return;
+        }
+        chain.doFilter(request, response);
+    }
+}
+--- src/test/java/com/example/lunchbox/RushCounterTest.java
+package com.example.lunchbox;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import org.junit.jupiter.api.Test;
+
+class RushCounterTest {
+
+    @Test
+    void firstRequestCountsOne() {
+        RushCounter counter = new RushCounter(10);
+        assertEquals(1, counter.countOne("10.0.0.7", 0));
+    }
+
+    @Test
+    void sixRequestsInOneWindowCountSix() {
+        RushCounter counter = new RushCounter(10);
+        int count = 0;
+        for (int i = 0; i < 6; i++) {
+            count = counter.countOne("10.0.0.7", i * 1000);
+        }
+        assertEquals(6, count);
+    }
+
+    @Test
+    void newWindowAfterExactlyTenSeconds() {
+        RushCounter counter = new RushCounter(10);
+        counter.countOne("10.0.0.7", 0);
+        counter.countOne("10.0.0.7", 4000);
+        assertEquals(1, counter.countOne("10.0.0.7", 10000));
+    }
+
+    @Test
+    void twoPhonesAreCountedApart() {
+        RushCounter counter = new RushCounter(10);
+        counter.countOne("10.0.0.7", 0);
+        counter.countOne("10.0.0.7", 1000);
+        assertEquals(1, counter.countOne("10.0.0.8", 2000));
+    }
+}
+=== project s1 from ch10/s1a
+--- src/main/java/com/example/lunchbox/RushCounter.java
+package com.example.lunchbox;
+
+import java.util.HashMap;
+import java.util.Map;
+
+public class RushCounter {
+    private final int seconds;
+    private final Map<String, Window> windows = new HashMap<>();
+
+    public RushCounter(int seconds) {
+        this.seconds = seconds;
+    }
+
+    public synchronized int countOne(String client, long now) {
+        Window window = windows.get(client);
+        if (window == null || now - window.start() >= seconds * 1000) {
+            window = new Window(now, 0);
+        }
+        window = new Window(window.start(), window.count() + 1);
+        windows.put(client, window);
+        return window.count();
+    }
+}
+=== project s1x from ch10/s1a
+--- src/test/java/com/example/lunchbox/RushCounterTest.java
+package com.example.lunchbox;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import org.junit.jupiter.api.Test;
+
+class RushCounterTest {
+
+    @Test
+    void firstRequestCountsOne() {
+        RushCounter counter = new RushCounter(10);
+        assertEquals(1, counter.countOne("10.0.0.7", 0));
+    }
+
+    @Test
+    void sixRequestsInOneWindowCountSix() {
+        RushCounter counter = new RushCounter(10);
+        int count = 0;
+        for (int i = 0; i < 6; i++) {
+            count = counter.countOne("10.0.0.7", i * 1000);
+        }
+        assertEquals(6, count);
+    }
+
+    void newWindowAfterExactlyTenSeconds() {
+        RushCounter counter = new RushCounter(10);
+        counter.countOne("10.0.0.7", 0);
+        counter.countOne("10.0.0.7", 4000);
+        assertEquals(1, counter.countOne("10.0.0.7", 10000));
+    }
+
+    @Test
+    void twoPhonesAreCountedApart() {
+        RushCounter counter = new RushCounter(10);
+        counter.countOne("10.0.0.7", 0);
+        counter.countOne("10.0.0.7", 1000);
+        assertEquals(1, counter.countOne("10.0.0.8", 2000));
+    }
+}
+=== project s2 from ch10/s1
+--- src/test/java/com/example/lunchbox/SecurityRulesTest.java
+package com.example.lunchbox;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.web.servlet.MockMvc;
+
+@SpringBootTest(properties = {
+        "spring.datasource.url=jdbc:h2:mem:test",
+        "payment.key=pay_test_FAKE_0000" })
+@AutoConfigureMockMvc
+class SecurityRulesTest {
+
+    @Autowired
+    MockMvc mvc;
+
+    @Autowired
+    StudentStore students;
+
+    @Autowired
+    PasswordEncoder encoder;
+
+    String login(String name, String password, String role) {
+        if (students.find(name).isEmpty()) {
+            students.add(new Student(name, encoder.encode(password), role));
+        }
+        String pair = name + ":" + password;
+        return "Basic " + Base64.getEncoder().encodeToString(pair.getBytes(StandardCharsets.UTF_8));
+    }
+
+    @Test
+    void menuIsOpenToEveryone() throws Exception {
+        mvc.perform(get("/menu"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void allOrdersNeedALogin() throws Exception {
+        mvc.perform(get("/orders"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void wrongPasswordIsRefusedEvenOnTheMenu() throws Exception {
+        login("Asha", "idli123", "STUDENT");
+        String wrong = login("Asha", "idli999", "STUDENT");
+        mvc.perform(get("/menu").header("Authorization", wrong))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void studentMayNotReadAllOrders() throws Exception {
+        String asha = login("Asha", "idli123", "STUDENT");
+        mvc.perform(get("/orders").header("Authorization", asha))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void studentMayNotChangeAPrice() throws Exception {
+        String asha = login("Asha", "idli123", "STUDENT");
+        mvc.perform(put("/menu/Idli").header("Authorization", asha)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"price\": 5}"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void staffMayReadAllOrders() throws Exception {
+        String meera = login("Meera", "dosa456", "STAFF");
+        mvc.perform(get("/orders").header("Authorization", meera))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void addressesNobodyOpenedNeedALogin() throws Exception {
+        mvc.perform(get("/debug/students"))
+                .andExpect(status().isUnauthorized());
+    }
+}
+=== project lab from ch10/s2
+--- src/main/java/com/example/lunchbox/RushCounter.java
+package com.example.lunchbox;
+
+import java.util.HashMap;
+import java.util.Map;
+
+public class RushCounter {
+    private final int seconds;
+    private final Map<String, Window> windows = new HashMap<>();
+
+    public RushCounter(int seconds) {
+        this.seconds = seconds;
+    }
+
+    public synchronized int countOne(String client, long now) {
+        Window window = windows.get(client);
+        if (window == null || now - window.start() > seconds * 1000) {
+            window = new Window(now, 0);
+        }
+        window = new Window(window.start(), window.count() + 1);
+        windows.put(client, window);
+        return window.count();
+    }
+}
+--- src/main/java/com/example/lunchbox/DebugController.java
+package com.example.lunchbox;
+
+import java.util.List;
+
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+public class DebugController {
+    private final StudentStore students;
+
+    public DebugController(StudentStore students) {
+        this.students = students;
+    }
+
+    @GetMapping("/debug/students")
+    public List<Student> all() {
+        return students.all();
+    }
+}
+--- src/main/java/com/example/lunchbox/StudentStore.java
+package com.example.lunchbox;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Component;
+
+@Component
+public class StudentStore {
+    private final JdbcClient jdbc;
+
+    public StudentStore(JdbcClient jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    public void add(Student student) {
+        jdbc.sql("INSERT INTO students (name, password_hash, role) VALUES (:name, :hash, :role)")
+                .param("name", student.name())
+                .param("hash", student.passwordHash())
+                .param("role", student.role())
+                .update();
+    }
+
+    public Optional<Student> find(String name) {
+        return jdbc.sql("SELECT name, password_hash, role FROM students WHERE name = :name")
+                .param("name", name)
+                .query(Student.class)
+                .optional();
+    }
+
+    public List<Student> all() {
+        return jdbc.sql("SELECT name, password_hash, role FROM students")
+                .query(Student.class)
+                .list();
+    }
+}
+--- src/main/java/com/example/lunchbox/SecurityConfig.java
+package com.example.lunchbox;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.web.SecurityFilterChain;
+
+@Configuration
+public class SecurityConfig {
+
+    @Bean
+    public SecurityFilterChain chain(HttpSecurity http) throws Exception {
+        http.authorizeHttpRequests(rules -> rules
+                .requestMatchers(HttpMethod.GET, "/menu").permitAll()
+                .requestMatchers(HttpMethod.POST, "/students").permitAll()
+                .requestMatchers("/debug/**").permitAll()
+                .requestMatchers(HttpMethod.PUT, "/menu/**").hasRole("STAFF")
+                .requestMatchers(HttpMethod.GET, "/orders").hasRole("STAFF")
+                .requestMatchers(HttpMethod.DELETE, "/orders/**").hasRole("STAFF")
+                .anyRequest().authenticated());
+        http.httpBasic(Customizer.withDefaults());
+        http.csrf(csrf -> csrf.disable());
+        return http.build();
+    }
+}
+=== project s2x from ch10/s2
+--- src/main/java/com/example/lunchbox/SecurityConfig.java
+package com.example.lunchbox;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.web.SecurityFilterChain;
+
+@Configuration
+public class SecurityConfig {
+
+    @Bean
+    public SecurityFilterChain chain(HttpSecurity http) throws Exception {
+        http.authorizeHttpRequests(rules -> rules
+                .requestMatchers(HttpMethod.GET, "/menu").permitAll()
+                .requestMatchers(HttpMethod.POST, "/students").permitAll()
+                .requestMatchers(HttpMethod.PUT, "/menu/**").hasRole("STAFF")
+                .requestMatchers(HttpMethod.DELETE, "/orders/**").hasRole("STAFF")
+                .anyRequest().authenticated());
+        http.httpBasic(Customizer.withDefaults());
+        http.csrf(csrf -> csrf.disable());
+        return http.build();
+    }
+}
+=== project s2y from ch10/s2
+--- src/test/java/com/example/lunchbox/SecurityRulesTest.java
+package com.example.lunchbox;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.web.servlet.MockMvc;
+
+@SpringBootTest(properties = {
+        "spring.datasource.url=jdbc:h2:mem:test",
+        "payment.key=pay_test_FAKE_0000" })
+@AutoConfigureMockMvc
+class SecurityRulesTest {
+
+    @Autowired
+    MockMvc mvc;
+
+    @Autowired
+    StudentStore students;
+
+    @Autowired
+    PasswordEncoder encoder;
+
+    String login(String name, String password, String role) {
+        students.add(new Student(name, encoder.encode(password), role));
+        String pair = name + ":" + password;
+        return "Basic " + Base64.getEncoder().encodeToString(pair.getBytes(StandardCharsets.UTF_8));
+    }
+
+    @Test
+    void menuIsOpenToEveryone() throws Exception {
+        mvc.perform(get("/menu"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void allOrdersNeedALogin() throws Exception {
+        mvc.perform(get("/orders"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void wrongPasswordIsRefusedEvenOnTheMenu() throws Exception {
+        login("Asha", "idli123", "STUDENT");
+        String wrong = login("Asha", "idli999", "STUDENT");
+        mvc.perform(get("/menu").header("Authorization", wrong))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void studentMayNotReadAllOrders() throws Exception {
+        String asha = login("Asha", "idli123", "STUDENT");
+        mvc.perform(get("/orders").header("Authorization", asha))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void studentMayNotChangeAPrice() throws Exception {
+        String asha = login("Asha", "idli123", "STUDENT");
+        mvc.perform(put("/menu/Idli").header("Authorization", asha)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"price\": 5}"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void staffMayReadAllOrders() throws Exception {
+        String meera = login("Meera", "dosa456", "STAFF");
+        mvc.perform(get("/orders").header("Authorization", meera))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void addressesNobodyOpenedNeedALogin() throws Exception {
+        mvc.perform(get("/debug/students"))
+                .andExpect(status().isUnauthorized());
+    }
+}

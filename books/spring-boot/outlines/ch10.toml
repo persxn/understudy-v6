@@ -1,0 +1,53 @@
+# Chapter 10, Testing. The one picture: a test is a fixed question with a known answer, asked of the code every time it
+# changes. "At 12:40, is the canteen open?" The answer (yes) was decided by people, before the code ran. The code is asked
+# again after every change, and a wrong answer is printed as FAIL.
+# Story: Lunchbox 0.9 (chapter 9's labfixed) has a rate limit, opening hours and security rules, each checked once by hand
+# with curl. Chapter 9's lab ended: "a script ... will not find a hole that nobody wrote a line for. That is why chapter 10
+# adds real tests." Chapter 9's project: "no test checks any of these rules (chapter 10)".
+# Base project: code/ch9/labfixed. Pieces continue from 60.
+# Rule 12 scan of the code, section by section:
+#   10.1 plain Java only: static fields and methods (Class X), `boolean`, `LocalTime.of(12, 40)` (a method that makes a time;
+#        LocalTime met in chapter 8, `of` glossed in one sentence), `isAfter`/`isBefore` (chapter 8), `System.exit(n)` (the exit
+#        code, met in chapter 9's check.sh). Two files in one folder run with `java CheckHours.java` (chapter 9 did this). No lambdas.
+#   10.2 `RushCounter` is chapter 8's counting moved into its own class, with the clock passed in as a parameter; `synchronized`
+#        was glossed in chapter 8 (threads, code_glosses). `Map`, `HashMap`, the record `Window`: chapters 5 and 8. New: `@Test`
+#        (an annotation, ch2), `assertEquals` from JUnit, `import static` (glossed in one sentence: use a static method without
+#        its class name), test methods with no `public` (one sentence). src/test/java and `./mvnw test`.
+#   10.3 `@SpringBootTest(properties = {...})`: an annotation with values (ch7 used `@ConfigurationProperties("...")`), an
+#        array in curly braces (Class X). `@AutoConfigureMockMvc` and `@Autowired` on fields (glossed: Spring fills the field).
+#        `mvc.perform(get("/orders")).andExpect(status().isUnauthorized())`: a chain of method calls (ch8, ch9) with static
+#        imports. `Base64.getEncoder().encodeToString(...)`: the Basic header of chapter 9, made by hand. `throws Exception`
+#        (ch4). No lambdas in the test code.
+# The real database: the web test starts the whole app with H2 in memory and adds students through StudentStore, so the
+# login goes through real SQL. A test against PostgreSQL (Testcontainers) is a fold ("Under the hood"), to keep 4 new things.
+# Words: only the words the plain-word report flags need listing.
+
+[[section]]
+id = "byhand"
+question = "The canteen opens for orders at 12:40 and closes at 13:00. A helper rewrites the opening-hours check in one line. Is 12:40 itself still open? Checking with curl means waiting until 12:40, or restarting Lunchbox with other settings, and doing it again after every change. How can a program ask the question for you?"
+picture = "a test is a fixed question with a known answer: the question (is it open at 12:40?), the answer decided by people (yes), and the code asked again after every change; a tiny runner counts PASS and FAIL"
+teaches = ["test", "assertion", "boundary-value"]
+features = []
+glossed = []
+libraries = []
+words = ["junit"]
+
+[[section]]
+id = "junit"
+question = "Chapter 8's rate limit allows 5 requests in 10 seconds. Its check with curl took a loop of 8 orders and a wait of 11 seconds, and the clock is different on every run. How can a test ask about the 10-second limit in a few milliseconds and get the same answer every time?"
+picture = "the same fixed questions, now asked by a runner someone already wrote: the code under test takes the time as a parameter, so the test can choose the clock; JUnit finds every method marked @Test, runs it and counts"
+teaches = ["unit-test", "test-framework"]
+features = []
+glossed = ["threads"]
+libraries = ["@Test", "assertEquals"]
+words = ["junit's", "surefire", "src", "rushcountertest", "rushcounter", "countone", "assertequals"]
+
+[[section]]
+id = "web"
+question = "Chapter 9 checked its security rules with check.sh, curl and a running server: 401 with no login, 403 for Asha, 200 for Meera. Can the same questions be asked by a test that starts Lunchbox, with its filters and its database, and needs no terminal at all?"
+picture = "a fake request handed straight to Lunchbox: MockMvc builds a request in memory, passes it through every filter of the chain and the controller, and the test checks the status that comes back; each rule of chapter 9 becomes one fixed question"
+teaches = ["integration-test", "regression-test"]
+features = []
+glossed = []
+libraries = ["@SpringBootTest", "MockMvc"]
+words = ["mockmvc", "verifies", "reintroduce", "testcontainers"]
