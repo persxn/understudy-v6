@@ -1,0 +1,28 @@
+{
+ "id": "ch8-s3-rush",
+ "when": "2026-12-11",
+ "steps": [
+  {
+   "cmd": "for i in 1 2 3 4 5 6 7 8; do curl -s -o /dev/null -w \"%{http_code} \" -X POST -H \"Content-Type: application/json\" -d @order.json http://127.0.0.1:8080/orders; done; echo",
+   "out": "201 201 201 201 201 429 429 429",
+   "exit": 0
+  },
+  {
+   "cmd": "curl -sS -i http://127.0.0.1:8080/menu",
+   "out": "HTTP/1.1 429 \nContent-Type: text/plain;charset=UTF-8\nContent-Length: 44\nDate: Thu, 10 Dec 2026 19:51:28 GMT\n\nToo many requests: at most 5 in 10 seconds.",
+   "exit": 0
+  },
+  {
+   "cmd": "sleep 11; curl -s http://127.0.0.1:8080/orders | grep -o '\"id\"' | wc -l",
+   "out": "5",
+   "exit": 0
+  }
+ ],
+ "server": {
+  "cmd": "PAYMENT_KEY=pay_test_FAKE_0000 java -jar target/lunchbox-0.0.1-SNAPSHOT.jar --lunchbox.hours.opens=00:00 --lunchbox.hours.closes=23:59",
+  "out": "\n  .   ____          _            __ _ _\n /\\\\ / ___'_ __ _ _(_)_ __  __ _ \\ \\ \\ \\\n( ( )\\___ | '_ | '_| | '_ \\/ _` | \\ \\ \\ \\\n \\\\/  ___)| |_)| | | | | || (_| |  ) ) ) )\n  '  |____| .__|_| |_|_| |_\\__, | / / / /\n =========|_|==============|___/=/_/_/_/\n\n :: Spring Boot ::                (v4.2.0)\n\nStarting LunchboxApplication v0.0.1-SNAPSHOT using Java 25.0.5.1 with PID 17920 (C:\\Users\\you\\understudy\\books\\spring-boot\\code\\ch8\\s3\\target\\lunchbox-0.0.1-SNAPSHOT.jar started by you in C:\\Users\\you\\understudy\\books\\spring-boot\\code\\ch8\\s3)\nNo active profile set, falling back to 1 default profile: \"default\"\nBootstrapping Spring Data JDBC repositories in DEFAULT mode.\nFinished Spring Data repository scanning in 33 ms. Found 1 JDBC repository interface.\nTomcat initialized with port 8080 (http)\nStarting service [Tomcat]\nStarting Servlet engine: [Apache Tomcat/11.0.27]\nRoot WebApplicationContext: initialization completed in 1220 ms\nHikariPool-1 - Starting...\nHikariPool-1 - Added connection conn0: url=jdbc:h2:file:./target/lunchbox user=SA\nHikariPool-1 - Start completed.\nPayment client ready with PaymentSettings[key=****]\nTomcat started on port 8080 (http) with context path '/'\nStarted LunchboxApplication in 2.917 seconds (process running for 3.307)\nInitializing Spring DispatcherServlet 'dispatcherServlet'\nInitializing Servlet 'dispatcherServlet'\nCompleted initialization in 1 ms\n>> POST /orders\n   rush limit: 127.0.0.1 request 1 of 5\n      hours check for com.example.lunchbox.OrderController#place(OrderRequest)\n<< POST /orders 201 in 184 ms\n>> POST /orders\n   rush limit: 127.0.0.1 request 2 of 5\n      hours check for com.example.lunchbox.OrderController#place(OrderRequest)\n<< POST /orders 201 in 5 ms\n>> POST /orders\n   rush limit: 127.0.0.1 request 3 of 5\n      hours check for com.example.lunchbox.OrderController#place(OrderRequest)\n<< POST /orders 201 in 5 ms\n>> POST /orders\n   rush limit: 127.0.0.1 request 4 of 5\n      hours check for com.example.lunchbox.OrderController#place(OrderRequest)\n<< POST /orders 201 in 4 ms\n>> POST /orders\n   rush limit: 127.0.0.1 request 5 of 5\n      hours check for com.example.lunchbox.OrderController#place(OrderRequest)\n<< POST /orders 201 in 4 ms\n>> POST /orders\n   rush limit: 127.0.0.1 request 6 of 5\n<< POST /orders 429 in 1 ms\n>> POST /orders\n   rush limit: 127.0.0.1 request 7 of 5\n<< POST /orders 429 in 0 ms\n>> POST /orders\n   rush limit: 127.0.0.1 request 8 of 5\n<< POST /orders 429 in 0 ms\n>> GET /menu\n   rush limit: 127.0.0.1 request 9 of 5\n<< GET /menu 429 in 0 ms\n>> GET /orders\n   rush limit: 127.0.0.1 request 1 of 5\n      hours check for com.example.lunchbox.OrderController#all()\n<< GET /orders 200 in 29 ms",
+  "stopped_by_runner": true,
+  "exit": null
+ },
+ "hash": "1de25698ae49cb8a"
+}

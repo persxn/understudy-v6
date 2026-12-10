@@ -1,0 +1,12 @@
+{
+ "id": "ch8-m1-chain",
+ "when": "2026-12-11",
+ "steps": [
+  {
+   "cmd": "java ChainByHand.java",
+   "out": "Canteen open:\n  Timer: request in, POST /orders\n    Hours: open, pass on\n    handler: order stored\n  Timer: answer out, 0 ms\nCanteen closed:\n  Timer: request in, POST /orders\n    Hours: closed, STOP\n  Timer: answer out, 0 ms",
+   "exit": 0
+  }
+ ],
+ "hash": "293ea9a3bfaaf562"
+}

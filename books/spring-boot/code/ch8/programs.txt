@@ -1,0 +1,503 @@
+=== file m1/ChainByHand.java
+import java.util.List;
+
+public class ChainByHand {
+
+    public static void main(String[] args) {
+        System.out.println("Canteen open:");
+        run(true);
+        System.out.println("Canteen closed:");
+        run(false);
+    }
+
+    static void run(boolean open) {
+        List<Layer> layers = List.of(new Timer(), new Hours(open));
+        new Chain(layers, 0).pass("POST /orders");
+    }
+}
+
+interface Layer {
+    void run(String request, Chain chain);
+}
+
+class Chain {
+    private final List<Layer> layers;
+    private final int position;
+
+    Chain(List<Layer> layers, int position) {
+        this.layers = layers;
+        this.position = position;
+    }
+
+    void pass(String request) {
+        if (position == layers.size()) {
+            System.out.println("    handler: order stored");
+        } else {
+            layers.get(position).run(request, new Chain(layers, position + 1));
+        }
+    }
+}
+
+class Timer implements Layer {
+    public void run(String request, Chain chain) {
+        long start = System.currentTimeMillis();
+        System.out.println("  Timer: request in, " + request);
+        chain.pass(request);
+        long took = System.currentTimeMillis() - start;
+        System.out.println("  Timer: answer out, " + took + " ms");
+    }
+}
+
+class Hours implements Layer {
+    private final boolean open;
+
+    Hours(boolean open) {
+        this.open = open;
+    }
+
+    public void run(String request, Chain chain) {
+        if (!open) {
+            System.out.println("    Hours: closed, STOP");
+            return;
+        }
+        System.out.println("    Hours: open, pass on");
+        chain.pass(request);
+    }
+}
+=== project s1 from ch7/s5
+--- src/main/java/com/example/lunchbox/TimingFilter.java
+package com.example.lunchbox;
+
+import java.io.IOException;
+
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.stereotype.Component;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+@Component
+public class TimingFilter extends OncePerRequestFilter {
+
+    @Override
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
+            FilterChain chain) throws ServletException, IOException {
+        long start = System.currentTimeMillis();
+        System.out.println(">> " + request.getMethod() + " " + request.getRequestURI());
+        chain.doFilter(request, response);
+        long took = System.currentTimeMillis() - start;
+        System.out.println("<< " + request.getMethod() + " " + request.getRequestURI()
+                + " " + response.getStatus() + " in " + took + " ms");
+    }
+}
+=== project s1b from ch8/s1
+--- src/main/java/com/example/lunchbox/TimingFilter.java
+package com.example.lunchbox;
+
+import java.io.IOException;
+
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.stereotype.Component;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+@Component
+public class TimingFilter extends OncePerRequestFilter {
+
+    @Override
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
+            FilterChain chain) throws ServletException, IOException {
+        long start = System.currentTimeMillis();
+        System.out.println(">> " + request.getMethod() + " " + request.getRequestURI());
+        long took = System.currentTimeMillis() - start;
+        System.out.println("<< " + request.getMethod() + " " + request.getRequestURI()
+                + " " + response.getStatus() + " in " + took + " ms");
+    }
+}
+=== project s2 from ch8/s1
+--- src/main/resources/application.properties
+spring.application.name=lunchbox
+spring.datasource.url=jdbc:h2:file:./target/lunchbox
+spring.datasource.username=sa
+spring.sql.init.mode=always
+logging.pattern.console=%msg%n
+lunchbox.discount=0
+lunchbox.hours.opens=12:40
+lunchbox.hours.closes=13:00
+--- order.json
+{"student":"Ravi","lines":[{"dish":"Vada","quantity":1}]}
+--- src/main/java/com/example/lunchbox/HoursSettings.java
+package com.example.lunchbox;
+
+import jakarta.validation.constraints.NotBlank;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.validation.annotation.Validated;
+
+@ConfigurationProperties("lunchbox.hours")
+@Validated
+public record HoursSettings(@NotBlank String opens, @NotBlank String closes) {
+}
+--- src/main/java/com/example/lunchbox/CanteenClosedException.java
+package com.example.lunchbox;
+
+import java.time.LocalTime;
+
+public class CanteenClosedException extends RuntimeException {
+
+    public CanteenClosedException(LocalTime opens, LocalTime closes) {
+        super("Orders are taken from " + opens + " to " + closes + ".");
+    }
+}
+--- src/main/java/com/example/lunchbox/HoursInterceptor.java
+package com.example.lunchbox;
+
+import java.time.LocalTime;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.stereotype.Component;
+import org.springframework.web.servlet.HandlerInterceptor;
+
+@Component
+public class HoursInterceptor implements HandlerInterceptor {
+    private final LocalTime opens;
+    private final LocalTime closes;
+
+    public HoursInterceptor(HoursSettings settings) {
+        this.opens = LocalTime.parse(settings.opens());
+        this.closes = LocalTime.parse(settings.closes());
+    }
+
+    @Override
+    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
+        System.out.println("      hours check for " + handler);
+        if (!request.getMethod().equals("POST")) {
+            return true;
+        }
+        LocalTime now = LocalTime.now();
+        if (now.isBefore(opens) || !now.isBefore(closes)) {
+            throw new CanteenClosedException(opens, closes);
+        }
+        return true;
+    }
+}
+--- src/main/java/com/example/lunchbox/WebConfig.java
+package com.example.lunchbox;
+
+import org.springframework.stereotype.Component;
+import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
+@Component
+public class WebConfig implements WebMvcConfigurer {
+    private final HoursInterceptor hours;
+
+    public WebConfig(HoursInterceptor hours) {
+        this.hours = hours;
+    }
+
+    @Override
+    public void addInterceptors(InterceptorRegistry registry) {
+        registry.addInterceptor(hours).addPathPatterns("/orders/**");
+    }
+}
+--- src/main/java/com/example/lunchbox/ApiErrors.java
+package com.example.lunchbox;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+@RestControllerAdvice
+public class ApiErrors {
+
+    @ExceptionHandler(UnknownDishException.class)
+    public ProblemDetail unknownDish(UnknownDishException e) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.getMessage());
+        problem.setTitle("Unknown dish");
+        return problem;
+    }
+
+    @ExceptionHandler(OrderNotFoundException.class)
+    public ProblemDetail orderNotFound(OrderNotFoundException e) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
+        problem.setTitle("No such order");
+        return problem;
+    }
+
+    @ExceptionHandler(CanteenClosedException.class)
+    public ProblemDetail canteenClosed(CanteenClosedException e) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, e.getMessage());
+        problem.setTitle("Canteen closed");
+        return problem;
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ProblemDetail invalidOrder(MethodArgumentNotValidException e) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,
+                "The order breaks " + e.getFieldErrorCount() + " rule(s).");
+        problem.setTitle("Invalid order");
+        String[] broken = new String[e.getFieldErrorCount()];
+        int i = 0;
+        for (FieldError error : e.getFieldErrors()) {
+            broken[i] = error.getField() + ": " + error.getDefaultMessage();
+            i++;
+        }
+        problem.setProperty("broken", broken);
+        return problem;
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ProblemDetail unreadable(HttpMessageNotReadableException e) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,
+                "The body is missing or is not JSON in the shape of an order.");
+        problem.setTitle("Unreadable order");
+        return problem;
+    }
+}
+=== project s2b from ch8/s2
+--- src/main/java/com/example/lunchbox/HoursFilter.java
+package com.example.lunchbox;
+
+import java.io.IOException;
+import java.time.LocalTime;
+
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.stereotype.Component;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+@Component
+public class HoursFilter extends OncePerRequestFilter {
+
+    @Override
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
+            FilterChain chain) throws ServletException, IOException {
+        if (request.getMethod().equals("POST")) {
+            throw new CanteenClosedException(LocalTime.of(12, 40), LocalTime.of(13, 0));
+        }
+        chain.doFilter(request, response);
+    }
+}
+=== project s2c from ch8/s2
+--- src/main/java/com/example/lunchbox/WebConfig.java
+package com.example.lunchbox;
+
+import org.springframework.stereotype.Component;
+import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
+@Component
+public class WebConfig implements WebMvcConfigurer {
+    private final HoursInterceptor hours;
+
+    public WebConfig(HoursInterceptor hours) {
+        this.hours = hours;
+    }
+
+    @Override
+    public void addInterceptors(InterceptorRegistry registry) {
+    }
+}
+=== project s3 from ch8/s2
+--- src/main/resources/application.properties
+spring.application.name=lunchbox
+spring.datasource.url=jdbc:h2:file:./target/lunchbox
+spring.datasource.username=sa
+spring.sql.init.mode=always
+logging.pattern.console=%msg%n
+lunchbox.discount=0
+lunchbox.hours.opens=12:40
+lunchbox.hours.closes=13:00
+lunchbox.rush.limit=5
+lunchbox.rush.seconds=10
+--- src/main/java/com/example/lunchbox/RushSettings.java
+package com.example.lunchbox;
+
+import jakarta.validation.constraints.Min;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.validation.annotation.Validated;
+
+@ConfigurationProperties("lunchbox.rush")
+@Validated
+public record RushSettings(@Min(1) int limit, @Min(1) int seconds) {
+}
+--- src/main/java/com/example/lunchbox/Window.java
+package com.example.lunchbox;
+
+public record Window(long start, int count) {
+}
+--- src/main/java/com/example/lunchbox/RushLimitFilter.java
+package com.example.lunchbox;
+
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.Map;
+
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Component;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+@Component
+@Order(2)
+public class RushLimitFilter extends OncePerRequestFilter {
+    private final int limit;
+    private final int seconds;
+    private final Map<String, Window> windows = new HashMap<>();
+
+    public RushLimitFilter(RushSettings settings) {
+        this.limit = settings.limit();
+        this.seconds = settings.seconds();
+    }
+
+    @Override
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
+            FilterChain chain) throws ServletException, IOException {
+        String client = request.getRemoteAddr();
+        int count = countOne(client);
+        System.out.println("   rush limit: " + client + " request " + count + " of " + limit);
+        if (count > limit) {
+            response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
+            response.setContentType("text/plain;charset=UTF-8");
+            response.getWriter().write("Too many requests: at most " + limit + " in " + seconds + " seconds.\n");
+            return;
+        }
+        chain.doFilter(request, response);
+    }
+
+    private synchronized int countOne(String client) {
+        long now = System.currentTimeMillis();
+        Window window = windows.get(client);
+        if (window == null || now - window.start() >= seconds * 1000) {
+            window = new Window(now, 0);
+        }
+        window = new Window(window.start(), window.count() + 1);
+        windows.put(client, window);
+        return window.count();
+    }
+}
+--- src/main/java/com/example/lunchbox/TimingFilter.java
+package com.example.lunchbox;
+
+import java.io.IOException;
+
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.core.annotation.Order;
+import org.springframework.stereotype.Component;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+@Component
+@Order(1)
+public class TimingFilter extends OncePerRequestFilter {
+
+    @Override
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
+            FilterChain chain) throws ServletException, IOException {
+        long start = System.currentTimeMillis();
+        System.out.println(">> " + request.getMethod() + " " + request.getRequestURI());
+        chain.doFilter(request, response);
+        long took = System.currentTimeMillis() - start;
+        System.out.println("<< " + request.getMethod() + " " + request.getRequestURI()
+                + " " + response.getStatus() + " in " + took + " ms");
+    }
+}
+=== project s4 from ch8/s3
+--- src/main/java/com/example/lunchbox/RushLimitFilter.java
+package com.example.lunchbox;
+
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.Map;
+
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Component;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+@Component
+@Order(1)
+public class RushLimitFilter extends OncePerRequestFilter {
+    private final int limit;
+    private final int seconds;
+    private final Map<String, Window> windows = new HashMap<>();
+
+    public RushLimitFilter(RushSettings settings) {
+        this.limit = settings.limit();
+        this.seconds = settings.seconds();
+    }
+
+    @Override
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
+            FilterChain chain) throws ServletException, IOException {
+        String client = request.getRemoteAddr();
+        int count = countOne(client);
+        System.out.println("   rush limit: " + client + " request " + count + " of " + limit);
+        if (count > limit) {
+            response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
+            response.setContentType("text/plain;charset=UTF-8");
+            response.getWriter().write("Too many requests: at most " + limit + " in " + seconds + " seconds.\n");
+            return;
+        }
+        chain.doFilter(request, response);
+    }
+
+    private synchronized int countOne(String client) {
+        long now = System.currentTimeMillis();
+        Window window = windows.get(client);
+        if (window == null || now - window.start() >= seconds * 1000) {
+            window = new Window(now, 0);
+        }
+        window = new Window(window.start(), window.count() + 1);
+        windows.put(client, window);
+        return window.count();
+    }
+}
+--- src/main/java/com/example/lunchbox/TimingFilter.java
+package com.example.lunchbox;
+
+import java.io.IOException;
+
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.core.annotation.Order;
+import org.springframework.stereotype.Component;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+@Component
+@Order(2)
+public class TimingFilter extends OncePerRequestFilter {
+
+    @Override
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
+            FilterChain chain) throws ServletException, IOException {
+        long start = System.currentTimeMillis();
+        System.out.println(">> " + request.getMethod() + " " + request.getRequestURI());
+        chain.doFilter(request, response);
+        long took = System.currentTimeMillis() - start;
+        System.out.println("<< " + request.getMethod() + " " + request.getRequestURI()
+                + " " + response.getStatus() + " in " + took + " ms");
+    }
+}

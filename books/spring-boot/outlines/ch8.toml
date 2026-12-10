@@ -1,0 +1,53 @@
+# Chapter 8, The middle of a request. The one picture: layers one inside the next, like a security line you walk in through
+# and out through. A request passes the layers from the outside to the middle (the controller), the answer comes back out
+# through the same layers in the opposite order, and any layer may stop the request, so the layers inside it never see it.
+# Story: Lunchbox 0.7 has no record of how long a request takes, no opening hours for orders, and no protection from a client
+# that sends the same order again and again. The canteen's break is 12:40 to 13:00 and 600 students use it.
+# Rule 12 scan of the code, section by section:
+#   8.1 plain Java first: an interface (ch3) `Layer` with one method, a class `Chain` that holds a List<Layer> (ch5) and a number,
+#       two classes that `implements Layer` (ch3). Nothing else new: `static void run(boolean)` is an ordinary method (Class X).
+#       Spring: `extends OncePerRequestFilter` (inheritance, ch4) and `@Override` (ch7), `protected` (glossed in plain words,
+#       a third access word beside public and private), `throws ServletException, IOException` (exceptions, ch4),
+#       `System.currentTimeMillis()` (a long, a number of milliseconds), `chain.doFilter(request, response)` (a method call).
+#       The filter is a `@Component` (ch3): that is all the registration Boot needs (shown by a real log line).
+#   8.2 `implements HandlerInterceptor`: an interface with three methods that have a body already (a `default` method, glossed in plain
+#       words: a method an interface fills in, so that the class overrides only the ones it needs). `LocalTime` (java.time, a time of
+#       day, `parse`, `now`, `isBefore`). `throw new CanteenClosedException(...)` (exceptions, ch4). `extends RuntimeException` (ch4).
+#       `WebMvcConfigurer`: an interface (ch3) with default methods too; `registry.addInterceptor(x).addPathPatterns("/orders/**")`
+#       is two method calls in a row (one dot after the other). A settings record `HoursSettings` (ch7) with the prefix `lunchbox.hours`.
+#   8.3 `Map<String, Window>` and `HashMap` (ch5), a record `Window` (ch4), `@Order(2)` (annotation with a number, ch2),
+#       `synchronized` on a method (threads: glossed in plain words, as in ch4 4.4: one request thread at a time inside the method).
+#       `response.setStatus(...)`, `response.getWriter().write(...)` (method calls). `HttpStatus.TOO_MANY_REQUESTS.value()` (ch4 HttpStatus).
+# No lambdas, no generics beyond List and Map, no streams, no varargs in the new code.
+# Aspects are not taught here: a fold in 8.2 names them as the third kind of hook and says chapter 12 returns to them.
+# Words: only the words the plain-word report flags need listing; the others are common English or taught terms.
+
+[[section]]
+id = "chain"
+question = "The canteen wants a line in the log for every request: the method, the address, the status and the milliseconds it took. Lunchbox has six handler methods. How can that code be written once, so that the seventh method, written next month, has it too?"
+picture = "a chain of layers: the request goes in through each layer to the middle, the answer comes out through the same layers, and a layer may pass the request on or stop it"
+teaches = ["filter-chain", "filter"]
+features = []
+glossed = []
+libraries = ["OncePerRequestFilter"]
+words = ["interceptor", "timingfilter", "dofilter"]
+
+[[section]]
+id = "hours"
+question = "Orders are packed only from 12:40 to 13:00. An order that arrives at 09:15 would wait unpacked for hours, so Lunchbox must refuse it with a clear 503, while the menu stays open all day. Can a filter do it? Where does a check belong that only matters for the order controller?"
+picture = "the same chain, one layer further in: the router has found the controller method, and an interceptor stands in front of it, only for the addresses we choose"
+teaches = ["interceptor"]
+features = []
+glossed = []
+libraries = ["HandlerInterceptor", "WebMvcConfigurer", "LocalTime"]
+words = ["hoursinterceptor", "prehandle", "canteenclosed"]
+
+[[section]]
+id = "rush"
+question = "At 12:40 about 600 students open Lunchbox at once, and one phone with a bug sends the same order again and again. How can Lunchbox answer 429 to a client that sends too many requests, and where in the chain must that layer stand so that the log still shows the refused requests?"
+picture = "a counter per client that starts at its first request and resets after a window of seconds; and the order of the layers: the layer that logs must stand outside the layer that refuses"
+teaches = ["rate-limit", "fixed-window"]
+features = []
+glossed = ["threads"]
+libraries = ["@Order"]
+words = ["rushlimitfilter"]

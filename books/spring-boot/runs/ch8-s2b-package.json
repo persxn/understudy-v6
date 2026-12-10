@@ -1,0 +1,12 @@
+{
+ "id": "ch8-s2b-package",
+ "when": "2026-12-11",
+ "steps": [
+  {
+   "cmd": "./mvnw -q package -DskipTests",
+   "out": "",
+   "exit": 0
+  }
+ ],
+ "hash": "37eb5503f19043cd"
+}
