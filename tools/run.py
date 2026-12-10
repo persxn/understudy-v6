@@ -33,7 +33,7 @@ def digest(book: Path, spec: dict) -> str:
     h = hashlib.sha256(json.dumps(spec, sort_keys=True).encode())
     cwd = book / spec["cwd"]
     for p in sorted(cwd.rglob("*")):
-        if p.is_file() and not (SKIP & set(p.relative_to(cwd).parts)) and p.name != "mvnw.cmd":
+        if p.is_file() and not (SKIP & set(p.relative_to(cwd).parts)) and p.name != "mvnw.cmd" and p.suffix != ".jar":
             h.update(str(p.relative_to(cwd)).encode()); h.update(p.read_bytes())
     return h.hexdigest()[:16]
 
@@ -67,13 +67,21 @@ def scrub(text: str, spec: dict) -> str:
         out.append(line)
     if dropped:
         out.append(f"({dropped} long or private lines removed by the author)")
-    return "\n".join(out)
+    text = "\n".join(out)
+    home = os.path.expanduser("~")  # never publish the author's user name or folders
+    user = os.path.basename(home)
+    for h, rep in ((home, "C:\\Users\\you"), (home.replace("\\", "/"), "C:/Users/you"), ("/c/Users/" + user, "/home/you")):
+        text = text.replace(h, rep)
+    text = text.replace("started by " + user + " ", "started by you ")
+    return text
 
 
 def run_one(book: Path, rid: str, spec: dict) -> dict:
     cwd = book / spec["cwd"]
     res = {"id": rid, "when": dt.date.today().isoformat(), "steps": []}
     server, lines = None, []
+    for cmd in spec.get("setup", []):          # not shown to the reader: cleaning up before a run
+        subprocess.run([BASH, "-c", cmd], cwd=cwd, env=env(), capture_output=True)
     if "start" in spec:
         server = bash(spec["start"], cwd)
         def pump():

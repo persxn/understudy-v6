@@ -1,0 +1,12 @@
+{
+ "id": "ch2-scan-noret",
+ "when": "2026-12-10",
+ "steps": [
+  {
+   "cmd": "java Scan.java",
+   "out": "(no label)  home()\n(no label)  secretRecipe()\n(no label)  menu()",
+   "exit": 0
+  }
+ ],
+ "hash": "88bf44fa053a7903"
+}

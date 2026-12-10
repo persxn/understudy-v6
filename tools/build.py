@@ -64,6 +64,16 @@ class Book:
         rd = self.dir / "runs"
         for f in rd.glob("*.json") if rd.exists() else []:
             self.runs[f.stem] = json.loads(f.read_text(encoding="utf-8"))
+        # numbers taken from real runs: {= out("ch2-b1-tree").count(":jar:") =}
+        def out(rid, step=0):
+            r = self.runs[rid]
+            return r["server"]["out"] if step == "server" else r["steps"][step]["out"]
+        SAFE["out"] = out
+        def grab(rid, rx, step="server"):
+            m = re.search(rx, out(rid, step))
+            if not m: problem(f"grab({rid!r}, {rx!r}) found nothing in the real output")
+            return m.group(1) if m else "?"
+        SAFE["grab"] = grab
         self.run_specs = tomllib.loads((self.dir / "runs.toml").read_text(encoding="utf-8")) \
             if (self.dir / "runs.toml").exists() else {}
 
@@ -376,7 +386,7 @@ class Chapter:
         cut = int(a["cut"]) if "cut" in a else None
         blocks = []
         def term(label, cmd_lines, cls=""):
-            return f'<figure class="term {cls}"><figcaption>{label}</figcaption><pre tabindex="0">{cmd_lines}</pre></figure>'
+            return f'<figure class="term {cls}"><figcaption><span>{label}</span><button class="wrap-btn" type="button" aria-label="Wrap long lines">wrap</button></figcaption><pre tabindex="0">{cmd_lines}</pre></figure>'
         def fmt(cmd, out):
             o = out
             if cut and o.count("\n") > cut:
@@ -612,6 +622,12 @@ self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>e.respondWith(caches.match(e.request,{{ignoreSearch:true}}).then(r=>r||fetch(e.request))));
 """, encoding="utf-8")
+    # every script the reader runs must at least parse (a broken widget file once slipped through)
+    if shutil.which("node"):
+        import subprocess
+        for js in [RUNTIME / "us.js"] + ([book.dir / "widgets.js"] if (book.dir / "widgets.js").exists() else []):
+            r = subprocess.run(["node", "--check", str(js)], capture_output=True, text=True)
+            if r.returncode: problem(f"{js.name} does not parse: {r.stderr.strip().splitlines()[-1] if r.stderr.strip() else '?'}")
     errs = [m for s, m in problems if s == "error"]
     warns = [m for s, m in problems if s == "warn"]
     (ROOT / "build-report.txt").write_text("\n".join(f"{s.upper()}: {m}" for s, m in problems) or "clean", encoding="utf-8")

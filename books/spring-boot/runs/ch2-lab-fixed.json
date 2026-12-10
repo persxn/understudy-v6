@@ -1,0 +1,18 @@
+{
+ "id": "ch2-lab-fixed",
+ "when": "2026-12-10",
+ "steps": [
+  {
+   "cmd": "curl -sS http://localhost:8081/menu",
+   "out": "Idli ₹30\nDosa ₹40\nVada ₹25",
+   "exit": 0
+  }
+ ],
+ "server": {
+  "cmd": "java -jar target/lunchbox-0.0.1-SNAPSHOT.jar --server.port=8081",
+  "out": "\n  .   ____          _            __ _ _\n /\\\\ / ___'_ __ _ _(_)_ __  __ _ \\ \\ \\ \\\n( ( )\\___ | '_ | '_| | '_ \\/ _` | \\ \\ \\ \\\n \\\\/  ___)| |_)| | | | | || (_| |  ) ) ) )\n  '  |____| .__|_| |_|_| |_\\__, | / / / /\n =========|_|==============|___/=/_/_/_/\n\n :: Spring Boot ::                (v4.2.0)\n\n2026-12-10T11:44:15.673+05:30  INFO 11640 --- [lunchbox] [           main] c.example.lunchbox.LunchboxApplication   : Starting LunchboxApplication v0.0.1-SNAPSHOT using Java 25.0.5.1 with PID 11640 (C:\\Users\\you\\understudy\\books\\spring-boot\\code\\ch2\\boot2\\target\\lunchbox-0.0.1-SNAPSHOT.jar started by you in C:\\Users\\you\\understudy\\books\\spring-boot\\code\\ch2\\boot2)\n2026-12-10T11:44:15.682+05:30  INFO 11640 --- [lunchbox] [           main] c.example.lunchbox.LunchboxApplication   : No active profile set, falling back to 1 default profile: \"default\"\n2026-12-10T11:44:16.544+05:30  INFO 11640 --- [lunchbox] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8081 (http)\n2026-12-10T11:44:16.559+05:30  INFO 11640 --- [lunchbox] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]\n2026-12-10T11:44:16.559+05:30  INFO 11640 --- [lunchbox] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]\n2026-12-10T11:44:16.597+05:30  INFO 11640 --- [lunchbox] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 863 ms\n2026-12-10T11:44:16.937+05:30  INFO 11640 --- [lunchbox] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8081 (http) with context path '/'\n2026-12-10T11:44:16.960+05:30  INFO 11640 --- [lunchbox] [           main] c.example.lunchbox.LunchboxApplication   : Started LunchboxApplication in 1.627 seconds (process running for 2.0)\n2026-12-10T11:44:17.128+05:30  INFO 11640 --- [lunchbox] [nio-8081-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'\n2026-12-10T11:44:17.128+05:30  INFO 11640 --- [lunchbox] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'\n2026-12-10T11:44:17.129+05:30  INFO 11640 --- [lunchbox] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms",
+  "stopped_by_runner": true,
+  "exit": null
+ },
+ "hash": "60a146679892306d"
+}

@@ -1,0 +1,12 @@
+{
+ "id": "ch2-noget-package",
+ "when": "2026-12-10",
+ "steps": [
+  {
+   "cmd": "./mvnw -q package -DskipTests",
+   "out": "",
+   "exit": 0
+  }
+ ],
+ "hash": "ee48058615ff5877"
+}

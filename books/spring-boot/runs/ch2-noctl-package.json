@@ -1,0 +1,12 @@
+{
+ "id": "ch2-noctl-package",
+ "when": "2026-12-10",
+ "steps": [
+  {
+   "cmd": "./mvnw -q package -DskipTests",
+   "out": "",
+   "exit": 0
+  }
+ ],
+ "hash": "aa2e960cb3a58c2d"
+}

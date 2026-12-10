@@ -1,0 +1,28 @@
+{
+ "id": "ch2-b2-run",
+ "when": "2026-12-10",
+ "steps": [
+  {
+   "cmd": "curl -sS -i http://localhost:8080/menu",
+   "out": "HTTP/1.1 200 \nContent-Type: text/plain;charset=UTF-8\nContent-Length: 33\nDate: Thu, 10 Dec 2026 06:13:50 GMT\n\nIdli ₹30\nDosa ₹40\nVada ₹25",
+   "exit": 0
+  },
+  {
+   "cmd": "curl -sS -i http://localhost:8080/pizza",
+   "out": "HTTP/1.1 404 \nContent-Type: application/json\nTransfer-Encoding: chunked\nDate: Thu, 10 Dec 2026 06:13:50 GMT\n\n{\"timestamp\":\"2026-12-10T06:13:50.456Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/pizza\"}",
+   "exit": 0
+  },
+  {
+   "cmd": "curl -sS -i -X POST http://localhost:8080/menu",
+   "out": "HTTP/1.1 405 \nAllow: GET\nContent-Type: application/json\nTransfer-Encoding: chunked\nDate: Thu, 10 Dec 2026 06:13:50 GMT\n\n{\"timestamp\":\"2026-12-10T06:13:50.731Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"path\":\"/menu\"}",
+   "exit": 0
+  }
+ ],
+ "server": {
+  "cmd": "java -jar target/lunchbox-0.0.1-SNAPSHOT.jar",
+  "out": "\n  .   ____          _            __ _ _\n /\\\\ / ___'_ __ _ _(_)_ __  __ _ \\ \\ \\ \\\n( ( )\\___ | '_ | '_| | '_ \\/ _` | \\ \\ \\ \\\n \\\\/  ___)| |_)| | | | | || (_| |  ) ) ) )\n  '  |____| .__|_| |_|_| |_\\__, | / / / /\n =========|_|==============|___/=/_/_/_/\n\n :: Spring Boot ::                (v4.2.0)\n\n2026-12-10T11:43:48.646+05:30  INFO 18288 --- [lunchbox] [           main] c.example.lunchbox.LunchboxApplication   : Starting LunchboxApplication v0.0.1-SNAPSHOT using Java 25.0.5.1 with PID 18288 (C:\\Users\\you\\understudy\\books\\spring-boot\\code\\ch2\\boot2\\target\\lunchbox-0.0.1-SNAPSHOT.jar started by you in C:\\Users\\you\\understudy\\books\\spring-boot\\code\\ch2\\boot2)\n2026-12-10T11:43:48.650+05:30  INFO 18288 --- [lunchbox] [           main] c.example.lunchbox.LunchboxApplication   : No active profile set, falling back to 1 default profile: \"default\"\n2026-12-10T11:43:49.533+05:30  INFO 18288 --- [lunchbox] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8080 (http)\n2026-12-10T11:43:49.549+05:30  INFO 18288 --- [lunchbox] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]\n2026-12-10T11:43:49.550+05:30  INFO 18288 --- [lunchbox] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]\n2026-12-10T11:43:49.583+05:30  INFO 18288 --- [lunchbox] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 883 ms\n2026-12-10T11:43:49.950+05:30  INFO 18288 --- [lunchbox] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'\n2026-12-10T11:43:49.976+05:30  INFO 18288 --- [lunchbox] [           main] c.example.lunchbox.LunchboxApplication   : Started LunchboxApplication in 1.689 seconds (process running for 2.077)\n2026-12-10T11:43:50.158+05:30  INFO 18288 --- [lunchbox] [nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'\n2026-12-10T11:43:50.158+05:30  INFO 18288 --- [lunchbox] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'\n2026-12-10T11:43:50.159+05:30  INFO 18288 --- [lunchbox] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms\n2026-12-10T11:43:50.730+05:30  WARN 18288 --- [lunchbox] [nio-8080-exec-3] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' is not supported]",
+  "stopped_by_runner": true,
+  "exit": null
+ },
+ "hash": "ab705b7fdd21392c"
+}

@@ -4,7 +4,7 @@
  "steps": [
   {
    "cmd": "curl -sS -I https://en.wikipedia.org/wiki/Canteen",
-   "out": "HTTP/1.1 200 OK\ndate: Thu, 10 Dec 2026 05:58:36 GMT\nserver: mw-web.eqiad.main-548864f644-98p8w\nx-content-type-options: nosniff\ncontent-language: en\nlast-modified: Thu, 26 Nov 2026 05:58:36 GMT\ncontent-type: text/html; charset=UTF-8\nage: 2\naccept-ranges: bytes\nx-cache: cp5019 miss, cp5019 miss\nx-cache-status: miss\nstrict-transport-security: max-age=106384710; includeSubDomains; preload\nx-client-ip: (hidden: personal data of the machine that ran this)\ncache-control: private, s-maxage=0, max-age=0, must-revalidate, no-transform\nvary: Accept-Encoding,X-Subdomain,Cookie,Authorization,User-Agent\nx-request-id: (hidden: personal data of the machine that ran this)\n(14 long or private lines removed by the author)",
+   "out": "HTTP/1.1 200 OK\ndate: Wed, 09 Dec 2026 23:54:02 GMT\nserver: mw-web.eqiad.main-548864f644-k2m7x\nx-content-type-options: nosniff\ncontent-language: en\nlast-modified: Wed, 25 Nov 2026 23:54:02 GMT\ncontent-type: text/html; charset=UTF-8\nage: 22756\naccept-ranges: bytes\nx-cache: cp5025 hit, cp5025 hit/1\nx-cache-status: hit-front\nstrict-transport-security: max-age=106384710; includeSubDomains; preload\nx-client-ip: (hidden: personal data of the machine that ran this)\ncache-control: private, s-maxage=0, max-age=0, must-revalidate, no-transform\nvary: Accept-Encoding,X-Subdomain,Cookie,Authorization,User-Agent\ncontent-length: 64572\nx-request-id: (hidden: personal data of the machine that ran this)\n(14 long or private lines removed by the author)",
    "exit": 0
   }
  ],

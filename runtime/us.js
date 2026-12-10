@@ -56,7 +56,7 @@
 
   /* ---------- small page helpers ---------- */
   function wrapTables() { $$("main table").forEach(t => { if (!t.parentElement.classList.contains("tablewrap")) { const w = el("div", { class: "tablewrap", tabindex: "0" }); t.parentNode.insertBefore(w, t); w.appendChild(t); } }); }
-  function codeWrap() { document.addEventListener("click", e => { const b = e.target.closest(".wrap-btn"); if (!b) return; const f = b.closest(".code"); f.classList.toggle("wrapped"); b.setAttribute("aria-pressed", f.classList.contains("wrapped")); }); }
+  function codeWrap() { document.addEventListener("click", e => { const b = e.target.closest(".wrap-btn"); if (!b) return; const f = b.closest(".code, .term"); f.classList.toggle("wrapped"); b.setAttribute("aria-pressed", f.classList.contains("wrapped")); }); }
 
   /* ---------- terms: tap a term, read its card in a sheet ---------- */
   function termCard(key) {
@@ -132,11 +132,19 @@
     const ctl = el("div", { class: "seq-ctl" }, `<button class="btn ghost prev" type="button" aria-label="Previous step">◀</button><span class="count"></span><button class="btn ghost play" type="button">▶ Play</button><button class="btn next" type="button" aria-label="Next step">▶</button>`);
     box.appendChild(cap); box.appendChild(ctl);
     let i = 0, timer = null, anim = null;
+    function laneLabel(name, x, bw) {
+      const fit = n => Math.max(12, Math.min(15, (bw - 10) / (n * 0.62)));
+      const fs1 = fit(name.length);
+      if (fs1 * name.length * 0.62 <= bw - 8) return `<text class="lane-name" x="${x}" y="32" text-anchor="middle" style="font-size:${fs1}px">${esc(name)}</text>`;
+      const parts = name.replace(/([a-z])([A-Z])/g, "$1 $2").split(" "), half = Math.ceil(parts.length / 2);
+      const a = parts.slice(0, half).join(" "), b = parts.slice(half).join(" ") || "", fs = fit(Math.max(a.length, b.length));
+      return `<text class="lane-name" x="${x}" y="25" text-anchor="middle" style="font-size:${fs}px">${esc(a)}</text><text class="lane-name" x="${x}" y="${25 + fs}" text-anchor="middle" style="font-size:${fs}px">${esc(b)}</text>`;
+    }
     function draw(animate) {
       const W = Math.max(280, stage.clientWidth || box.clientWidth), L = spec.lanes.length;
       const pad = Math.min(70, W / (L * 2)), gap = (W - 2 * pad) / Math.max(1, L - 1);
       const X = k => L === 1 ? W / 2 : pad + k * gap, top = 56, row = 50, H = top + 20 + n * row;
-      const lanes = spec.lanes.map((name, k) => `<line class="lifeline" x1="${X(k)}" y1="${top}" x2="${X(k)}" y2="${H}"/><rect class="lane-box l${k}" x="${X(k) - Math.min(62, gap / 2 - 4, pad + 50)}" y="8" width="${2 * Math.min(62, gap / 2 - 4, pad + 50)}" height="38" rx="8"/><text class="lane-name" x="${X(k)}" y="33" text-anchor="middle">${esc(name)}</text>`).join("");
+      const lanes = spec.lanes.map((name, k) => `<line class="lifeline" x1="${X(k)}" y1="${top}" x2="${X(k)}" y2="${H}"/><rect class="lane-box l${k}" x="${X(k) - Math.min(62, gap / 2 - 4, pad + 50)}" y="8" width="${2 * Math.min(62, gap / 2 - 4, pad + 50)}" height="38" rx="8"/>${laneLabel(name, X(k), 2 * Math.min(62, gap / 2 - 4, pad + 50))}`).join("");
       let msgs = "";
       spec.steps.forEach((s, k) => {
         if (k > i) return;

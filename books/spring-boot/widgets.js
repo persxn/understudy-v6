@@ -107,4 +107,22 @@
     };
     inp.addEventListener("input", run); run();
   });
+
+  /* 2.4 what piece 9 (Spring) answers: same mappings, Spring's real reply shapes */
+  widget("springroute", w => {
+    const maps = { "/": ["GET", "Welcome to Lunchbox! Try /menu\n"], "/menu": ["GET", "Idli ₹30\nDosa ₹40\nVada ₹25\n"] };
+    w.innerHTML = `<h4><span class="tag tag-why">Try it</span> Piece 9's mappings: GET / and GET /menu</h4>
+      <label for="sr-m">Method</label><select id="sr-m">${["GET", "POST", "PUT", "DELETE"].map(m => `<option>${m}</option>`).join("")}</select>
+      <label for="sr-p">Path</label><input id="sr-p" type="text" value="/menu" autocapitalize="off" spellcheck="false"><div class="out" aria-live="polite"></div>`;
+    const q = s => w.querySelector(s), out = q(".out");
+    const run = () => {
+      const m = q("#sr-m").value, p = q("#sr-p").value, hit = maps[p];
+      let head, body, why;
+      if (hit && hit[0] === m) { body = hit[1]; head = `HTTP/1.1 200 \nContent-Type: text/plain;charset=UTF-8\nContent-Length: ${enc.encode(body).length}`; why = "Path and method both match a mapping: Spring calls the handler method."; }
+      else if (hit) { body = `{"timestamp":"…","status":405,"error":"Method Not Allowed","path":"${p}"}`; head = "HTTP/1.1 405 \nAllow: GET\nContent-Type: application/json\nTransfer-Encoding: chunked"; why = "The path is mapped, but not for " + m + ": 405, and Allow lists what would work."; }
+      else { body = `{"timestamp":"…","status":404,"error":"Not Found","path":"${p}"}`; head = "HTTP/1.1 404 \nContent-Type: application/json\nTransfer-Encoding: chunked"; why = "No mapping has this path, for any method: 404."; }
+      out.innerHTML = `<p>${esc(why)}</p><figure class="term"><figcaption>Spring's reply</figcaption><pre>${esc(head)}\n\n${esc(body)}</pre></figure>`;
+    };
+    w.addEventListener("input", run); w.addEventListener("change", run); run();
+  });
 })();

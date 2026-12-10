@@ -1,7 +1,7 @@
 # State (update before every stop)
 
 **Status:** WORKING on Deliverable 1 (three Spring Boot chapters).
-**Next step:** write the one-page guide plan, then chapter 1. Include the Metro map (D5) built from the three chapters' needs/teaches, with its viewport tests.
+**Next step:** chapter 3 (dependency injection): code in code/ch3, runs, ch3.md, widgets; then print edition PDF of ch1, REVIEW-1.md, Deliverable 2.
 
 ## Environment
 - Repo: C:\Users\Calamity\understudy. JDK: C:\Users\Calamity\understudy-tools\jdk-25.0.5.1+2 (Temurin 25 LTS, portable).
@@ -17,3 +17,4 @@
 
 ## Log
 - 2026-12-10: repo created, JDK installed, usage checker written.
+- 2026-12-10: tools (run/build/check_view/shot), runtime, ch1 and ch2 written, built, checked at 4 widths x 2 themes: 0 problems.

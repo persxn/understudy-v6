@@ -1,0 +1,27 @@
+{
+ "id": "ch2-jar",
+ "when": "2026-12-10",
+ "steps": [
+  {
+   "cmd": "curl -sSO https://repo1.maven.org/maven2/tools/jackson/core/jackson-databind/3.1.8/jackson-databind-3.1.8.jar && ls *.jar",
+   "out": "jackson-databind-3.1.8.jar",
+   "exit": 0
+  },
+  {
+   "cmd": "java -cp jackson-databind-3.1.8.jar ToJson.java",
+   "out": "ToJson.java:7: error: cannot access TreeCodec\n        String json = mapper.writeValueAsString(idli);\n                            ^\n  class file for tools.jackson.core.TreeCodec not found\n1 error\nerror: compilation failed",
+   "exit": 1
+  },
+  {
+   "cmd": "curl -sSO https://repo1.maven.org/maven2/tools/jackson/core/jackson-core/3.1.8/jackson-core-3.1.8.jar && curl -sSO https://repo1.maven.org/maven2/com/fasterxml/jackson/core/jackson-annotations/2.21/jackson-annotations-2.21.jar && ls *.jar",
+   "out": "jackson-annotations-2.21.jar\njackson-core-3.1.8.jar\njackson-databind-3.1.8.jar",
+   "exit": 0
+  },
+  {
+   "cmd": "java -cp \"jackson-databind-3.1.8.jar;jackson-core-3.1.8.jar;jackson-annotations-2.21.jar\" ToJson.java",
+   "out": "{\"name\":\"Idli\",\"price\":30,\"veg\":true}",
+   "exit": 0
+  }
+ ],
+ "hash": "810dff3b079aaee8"
+}

@@ -1,0 +1,17 @@
+{
+ "id": "ch2-b1-package",
+ "when": "2026-12-10",
+ "steps": [
+  {
+   "cmd": "./mvnw -q package -DskipTests",
+   "out": "",
+   "exit": 0
+  },
+  {
+   "cmd": "ls target/*.jar",
+   "out": "target/lunchbox-0.0.1-SNAPSHOT.jar",
+   "exit": 0
+  }
+ ],
+ "hash": "9bb81b6ea707674b"
+}

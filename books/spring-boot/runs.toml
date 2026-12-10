@@ -84,3 +84,99 @@ cwd = "code/ch1/p6"
 start = "java Server.java"
 ready = "waiting at port"
 steps = ["python ../../../../../tools/browse.py http://localhost:8080/menu"]
+
+# ---------------- chapter 2
+[ch2-jar]
+cwd = "code/ch2/jar"
+setup = ["rm -f *.jar"]
+steps = ["curl -sSO https://repo1.maven.org/maven2/tools/jackson/core/jackson-databind/3.1.8/jackson-databind-3.1.8.jar && ls *.jar",
+         "java -cp jackson-databind-3.1.8.jar ToJson.java",
+         "curl -sSO https://repo1.maven.org/maven2/tools/jackson/core/jackson-core/3.1.8/jackson-core-3.1.8.jar && curl -sSO https://repo1.maven.org/maven2/com/fasterxml/jackson/core/jackson-annotations/2.21/jackson-annotations-2.21.jar && ls *.jar",
+         "java -cp \"jackson-databind-3.1.8.jar;jackson-core-3.1.8.jar;jackson-annotations-2.21.jar\" ToJson.java"]
+
+[ch2-scan]
+cwd = "code/ch2/annot1"
+steps = ["java Scan.java"]
+
+[ch2-scan-noret]
+cwd = "code/ch2/annot1-noret"
+steps = ["java Scan.java"]
+
+[ch2-annot]
+cwd = "code/ch2/annot2"
+start = "java Server.java"
+ready = "waiting at port"
+steps = ["curl -sS http://localhost:8080/menu", "curl -sS http://localhost:8080/hours", "curl -sS -i http://localhost:8080/pizza"]
+
+[ch2-b1-package]
+cwd = "code/ch2/boot1"
+steps = ["./mvnw -q package -DskipTests", "ls target/*.jar"]
+step_timeout = 600
+
+[ch2-b1-tree]
+cwd = "code/ch2/boot1"
+steps = ["./mvnw -q dependency:tree -Dscope=runtime -DoutputFile=target/tree.txt && cat target/tree.txt"]
+step_timeout = 600
+
+[ch2-b1-run]
+cwd = "code/ch2/boot1"
+start = "java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
+ready = "Started LunchboxApplication"
+steps = ["curl -sS -i http://localhost:8080/"]
+
+[ch2-b2-package]
+cwd = "code/ch2/boot2"
+steps = ["./mvnw -q package -DskipTests"]
+step_timeout = 600
+
+[ch2-b2-run]
+cwd = "code/ch2/boot2"
+start = "java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
+ready = "Started LunchboxApplication"
+steps = ["curl -sS -i http://localhost:8080/menu", "curl -sS -i http://localhost:8080/pizza", "curl -sS -i -X POST http://localhost:8080/menu"]
+
+[ch2-noctl-package]
+cwd = "code/ch2/boot2-noctl"
+steps = ["./mvnw -q package -DskipTests"]
+step_timeout = 600
+
+[ch2-noctl-run]
+cwd = "code/ch2/boot2-noctl"
+start = "java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
+ready = "Started LunchboxApplication"
+steps = ["curl -sS -i http://localhost:8080/menu"]
+
+[ch2-b3-package]
+cwd = "code/ch2/boot3"
+steps = ["./mvnw -q package -DskipTests"]
+step_timeout = 600
+
+[ch2-b3-run]
+cwd = "code/ch2/boot3"
+start = "java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
+ready = "Started LunchboxApplication"
+steps = ["curl -sS http://localhost:8080/menu", "curl -sS -i http://localhost:8080/menu"]
+
+[ch2-lab-busy]
+cwd = "code/ch2/boot2"
+start = "java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
+ready = "Started LunchboxApplication"
+steps = ["java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"]
+step_timeout = 120
+
+[ch2-lab-fixed]
+cwd = "code/ch2/boot2"
+start = "java -jar target/lunchbox-0.0.1-SNAPSHOT.jar --server.port=8081"
+ready = "Started LunchboxApplication"
+steps = ["curl -sS http://localhost:8081/menu"]
+
+[ch2-noget-package]
+cwd = "code/ch2/boot3-noget"
+steps = ["./mvnw -q package -DskipTests"]
+step_timeout = 600
+
+[ch2-noget-run]
+cwd = "code/ch2/boot3-noget"
+start = "java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
+ready = "Started LunchboxApplication"
+steps = ["curl -sS http://localhost:8080/menu"]
