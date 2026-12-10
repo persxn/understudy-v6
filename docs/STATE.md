@@ -23,7 +23,7 @@ book + final exam when budget allows. Weekly stop at 98%. Waiting on the owner: 
 - 2026-12-10: ch3; print PDFs with answers; smoke, offline tests; term autolinks + early-use check; REVIEW-1.md. Deliverable 1 complete.
 
 ## Published preview
-- Private artifact: https://claude.ai/artifact/Qt3CGzceDboHJc1M3x7G6w (slug c162794b-20b8-45ea-ba98-afd449862714, version 1796917506-47f1; spring-boot ch1-7 + networks pilot, UI v2). Republish with publish_files + base_version from get_artifact.
+- Private artifact: https://claude.ai/artifact/Qt3CGzceDboHJc1M3x7G6w (slug c162794b-20b8-45ea-ba98-afd449862714, version 1796918356-5790; spring-boot ch1-7 + networks pilot, UI v2, map v2). Republish with publish_files + base_version from get_artifact.
 - 2026-12-10: W1 (package, `us` CLI, tests); studies of JojoCode + v5.3 folded into PRODUCT-PLAN; Class X attack on ch1 fixed (39 edits).
 - 2026-12-10: W2 (uxl ported, Python/JS parity 582 cases) and W3 core (`::: example` re-solvable worked examples + regenerating practice questions).
 - 2026-12-10: W5 (`us cost`), W8 networks pilot (books/networks/ch4.md, bar widget): 9 window points on Opus.
