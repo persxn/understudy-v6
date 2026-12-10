@@ -39,12 +39,16 @@ For each chapter, in order:
    `=== file name/X.java`; see `understudy/chapter.py`), and its runs in `runs.toml`. Then **`us chapter <book> chN`**:
    one call writes the programs, runs what changed, builds, and prints every run's exit codes and first output line,
    this chapter's warnings and its uncommon words. Use `us showrun <book> <ids>` only for outputs you will quote.
-3. Write `chN.md` with the **write-section** skill (load it: it holds the standard and the syntax). Scan the code for
-   unmet language features first (rule 12).
-4. `us chapter <book> chN --view` until it reports 0 errors, 0 warnings, no unexplained words and 0 view problems;
+3. **Outline before prose.** Write `books/<book>/outlines/chN.toml` (format in `understudy/outline.py`): for each
+   section its real question, its one picture, the ≤ 3 terms it teaches, the language features it teaches or only
+   glosses (scan the code: rule 12), and the uncommon words it will introduce. This is the cheapest place to catch a
+   jump: if a section needs four new ideas, split it now. `us chapter` checks the prose against the outline.
+4. Write `chN.md` with the **write-section** skill (load it: it holds the standard and the syntax), following the
+   outline.
+5. `us chapter <book> chN --view` until it reports 0 errors, 0 warnings, no unexplained words and 0 view problems;
    then `us all <book>` once.
-5. Run the **attack** skill on the chapter, apply its fixes, rebuild.
-6. `us cost stop <book>`; commit; tell the person in two lines what the chapter now lets them do, and the link.
+6. Run the **attack** skill on the chapter, apply its fixes, rebuild.
+7. `us cost stop <book>`; commit; tell the person in two lines what the chapter now lets them do, and the link.
 
 ## 4. Budget
 

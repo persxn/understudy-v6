@@ -1,9 +1,9 @@
 # State (update before every stop)
 
 **Status:** WORKING on the build phase. Deliverable 1 done (docs/REVIEW-1.md); Deliverable 2 done (docs/PRODUCT-PLAN.md); W1, W2, W3-core, W4, W5, W8 pilot done.
-**Next step:** the outline-before-prose step: a `::: outline` (or outline.toml) per chapter listing each section's new
-words and language features and where each is introduced; `us chapter` checks the prose against it; add it to the
-learn/write-section skills; then measure on spring-boot ch6 (Sonnet). Waiting on the owner: GitHub repo for Pages?
+**Next step:** measure the outline step: a Sonnet sub-agent writes spring-boot ch6 ("Remembering things": SQL by
+hand, then Spring Data, transactions) at 60-90 minutes, outline first; log cost (`us cost`), then a reader-attack score;
+compare with ch4/ch5 (plan section 1). Start it in a fresh 5-hour window. Waiting on the owner: GitHub repo for Pages?
 
 ## Environment
 - Repo: C:\Users\Calamity\understudy. JDK: C:\Users\Calamity\understudy-tools\jdk-25.0.5.1+2 (Temurin 25 LTS, portable).
@@ -23,7 +23,7 @@ learn/write-section skills; then measure on spring-boot ch6 (Sonnet). Waiting on
 - 2026-12-10: ch3; print PDFs with answers; smoke, offline tests; term autolinks + early-use check; REVIEW-1.md. Deliverable 1 complete.
 
 ## Published preview
-- Private artifact: https://claude.ai/artifact/Qt3CGzceDboHJc1M3x7G6w (slug c162794b-20b8-45ea-ba98-afd449862714, version 1796897647-d91f; both books, spring-boot ch1-4). Republish with publish_files + base_version from get_artifact.
+- Private artifact: https://claude.ai/artifact/Qt3CGzceDboHJc1M3x7G6w (slug c162794b-20b8-45ea-ba98-afd449862714, version 1796899195-a661; spring-boot ch1-5 + networks pilot). Republish with publish_files + base_version from get_artifact.
 - 2026-12-10: W1 (package, `us` CLI, tests); studies of JojoCode + v5.3 folded into PRODUCT-PLAN; Class X attack on ch1 fixed (39 edits).
 - 2026-12-10: W2 (uxl ported, Python/JS parity 582 cases) and W3 core (`::: example` re-solvable worked examples + regenerating practice questions).
 - 2026-12-10: W5 (`us cost`), W8 networks pilot (books/networks/ch4.md, bar widget): 9 window points on Opus.
@@ -38,3 +38,4 @@ learn/write-section skills; then measure on spring-boot ch6 (Sonnet). Waiting on
 - 2026-12-10 17:10: RUNNING: Sonnet sub-agent writes spring-boot ch5 (skills v2 + us chapter); `us cost` open ("ch5 by a Sonnet sub-agent"). When it reports: us cost stop spring-boot (needs a fresh snapshot), reader-attack score, compare with ch4 (15 write / 5 of 10 first score).
 - 2026-12-10 18:00: ch5 first draft 6/10 (ch4 was 5/10) at 11 points; fix pass RUNNING (us cost open "ch5 fix pass"). Next after it: us cost stop, us all, commit, then the outline-before-prose step (plan section 1) as the next lever.
 - 2026-12-10 18:10: ch5 fix pass done (3 points); whole ch5 ≈17 points vs ch4 ≈29. Next: outline-before-prose step (plan section 1).
+- 2026-12-10 18:25: outline-before-prose step built (`us outline`, checked by `us chapter`; learn skill step 3). ch5 outline drafted.

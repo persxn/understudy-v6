@@ -88,6 +88,9 @@ def main():
         sh(["understudy.plainword", book])
         words = [l for l in (ROOT / "plainword-report.txt").read_text(encoding="utf-8").splitlines() if f" {ch} · " in l]
         print(f"plain words first used in {ch}: {len(words)}" + ("".join("\n  " + w for w in words[:25])))
+    from understudy import outline
+    ops = outline.check(book, ch)
+    print(f"outline: {len(ops)} problem(s)" + "".join("\n  " + p for p in ops[:20]))
     if "--view" in sys.argv:
         v = sh(["understudy.view", book, "--pages", f"{ch}.html,index.html"]); print(v.stdout.strip())
 

@@ -1,0 +1,26 @@
+[[section]]
+id = "lists"
+question = ""
+picture = ""
+teaches = ["list", "generics"]
+features = ["generics"]
+glossed = ["threads"]
+words = []
+
+[[section]]
+id = "maps"
+question = ""
+picture = ""
+teaches = ["map", "path-variable"]
+features = []
+glossed = []
+words = []
+
+[[section]]
+id = "design"
+question = ""
+picture = ""
+teaches = ["resource", "idempotent"]
+features = []
+glossed = []
+words = []

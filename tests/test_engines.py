@@ -57,3 +57,14 @@ def test_plainword_ignores_code_and_keys():
     assert plainword.words("keys: idempotent => x") == []
     assert "idempotent" not in [w.lower() for w in plainword.words("Use `idempotent` here")]
     assert "Hypertext" in plainword.words("**H**ypertext")
+
+
+def test_outline_sections_and_mismatch(tmp_path, monkeypatch):
+    from understudy import outline
+    book = tmp_path / "books" / "b"
+    (book / "outlines").mkdir(parents=True)
+    (book / "ch1.md").write_text("## 1.1 A\n{id=a teaches=x,y code=records time=10}\ntext\n## End\n{id=e kind=end}\n", encoding="utf-8")
+    (book / "outlines" / "ch1.toml").write_text('[[section]]\nid = "a"\nteaches = ["x"]\nfeatures = ["records"]\n', encoding="utf-8")
+    monkeypatch.setattr(outline, "ROOT", tmp_path)
+    ps = outline.check("b", "ch1")
+    assert any("teaches" in p for p in ps) and not any("records" in p and "features" in p for p in ps)

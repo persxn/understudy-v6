@@ -80,7 +80,7 @@ point. Most of what remains is the text itself (≈ 75 KB per chapter): at the 6
 for, a chapter is roughly half that. The remaining first-draft faults are the same kind as before (features in
 one-line table rows, a few names before their definition), so the next lever is a **pre-writing outline step**: the
 writer lists each section's new words and features and where each is introduced, and the build checks the outline
-against the text before the prose is written.
+against the text before the prose is written. (**Built** 2026-12-10: `us outline`, checked inside `us chapter`.)
 
 ## 2. The product
 

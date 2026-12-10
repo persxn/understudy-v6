@@ -7,12 +7,13 @@
   us cost start|stop|report <book> [what]   what writing cost (W5)
   us zip <book>          one zip that works offline from a folder
   us chapter <book> <chN> [--view]   write programs, run, build, report this chapter (W13)
+  us outline <book> <chN> [--draft]  check the prose against the chapter outline, or draft one
   us shot …  us showrun …  us usage
 """
 import runpy, sys
 
 COMMANDS = {"all": "all", "run": "run", "build": "build", "view": "view", "smoke": "smoke", "pdf": "pdf",
-            "words": "plainword", "shot": "shot", "showrun": "showrun", "usage": "usage", "cost": "cost", "zip": "pack", "chapter": "chapter"}
+            "words": "plainword", "shot": "shot", "showrun": "showrun", "usage": "usage", "cost": "cost", "zip": "pack", "chapter": "chapter", "outline": "outline"}
 
 
 def main():
