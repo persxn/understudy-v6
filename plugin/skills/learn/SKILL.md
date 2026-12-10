@@ -45,7 +45,8 @@ For each chapter, in order:
    flagged by `us words` is listed; explaining it at first use is still your job). This is the cheapest place to catch a
    jump: if a section needs four new ideas, split it now. `us chapter` checks the prose against the outline.
 4. Write `chN.md` with the **write-section** skill (load it: it holds the standard and the syntax), following the
-   outline.
+   outline, **one section at a time**: after each section, run its self-check (write-section) and fix it before the next.
+   In the outline, list a section's new library names under `libraries`; the check caps terms + features + libraries at 4.
 5. `us chapter <book> chN --view` until it reports 0 errors, 0 warnings, no unexplained words and 0 view problems;
    then `us all <book>` once.
 6. Run the **attack** skill on the chapter, apply its fixes, rebuild.

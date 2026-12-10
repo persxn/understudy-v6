@@ -1,9 +1,9 @@
 # State (update before every stop)
 
 **Status:** WORKING on the build phase. Deliverable 1 done (docs/REVIEW-1.md); Deliverable 2 done (docs/PRODUCT-PLAN.md); W1, W2, W3-core, W4, W5, W8 pilot done.
-**Next step:** after the ch6 fix pass: (1) build check: at most 4 new things per section (terms + language features +
-new library names from the outline); (2) learn skill: attack each section as it is written; (3) measure on ch7 in a fresh
-window. Waiting on the owner: GitHub repo for Pages?
+**Next step:** measure ch7 ("Configuration") written by a Sonnet sub-agent with the per-section self-check and the
+4-new-things cap; first-draft score vs 6/10 baseline; then engines W6 (code-trace stepper), W7, W9 rest, W11 Manim.
+Waiting on the owner: GitHub repo for Pages?
 
 ## Environment
 - Repo: C:\Users\Calamity\understudy. JDK: C:\Users\Calamity\understudy-tools\jdk-25.0.5.1+2 (Temurin 25 LTS, portable).
@@ -46,3 +46,4 @@ window. Waiting on the owner: GitHub repo for Pages?
 - 2026-12-10 19:56: resumed. Heartbeat recreated. RUNNING: Sonnet sub-agent writes spring-boot ch6 outline-first; `us cost` open ("ch6 by a Sonnet sub-agent"). After: us cost stop (fresh snapshot), reader-attack score, compare with ch4/ch5.
 - 2026-12-10 20:30: ch6 written outline-first (29 window points, 64 calls, 86 KB); tooling friction fixed (project refresh, no-chapter guard, honest stop label, needs= hint). Reader-attack score running.
 - 2026-12-10 20:40: ch6 first draft 6/10 (outline step did not raise it). Fix pass RUNNING (us cost open "ch6 fix pass"). Next: per-section attack while writing + a build cap of 4 new things per section (plan section 1).
+- 2026-12-10 21:10: ch6 fix pass 13 points (whole ch6 ~46). Build + outline cap: 4 new things per section. Skills: per-section self-check list from the faults found in ch4-6.

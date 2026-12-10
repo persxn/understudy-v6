@@ -137,6 +137,23 @@ book computes).
 **Terms in text:** defined terms are linked automatically on first use in each later section. If a term must appear
 before its section, explain it in plain words there and add `glosses=<term-id>` to that section's `{…}` line.
 
+## Self-check after EVERY section (before writing the next)
+
+These are the faults reviewers found in every Sonnet-written chapter so far (4, 5, 6). Reread the section you just
+wrote against this list and fix what you find, before the next section builds on it:
+
+1. **Counts.** Every "three writes", "four statements", "two ways" matches what the code and the run actually show.
+2. **Forward references.** Nothing is used that a *later* section or chapter introduces (tables, classes, exceptions,
+   settings). If it must appear, say "(section X explains it)".
+3. **Features in one row.** Any new Java or library feature explained in a single `::: steps` row or table cell
+   gets a short plain-words explanation of its own (rule 12).
+4. **Overclaims.** "Always", "never", "works in both", "the compiler will…", "Spring lists…": true *exactly*, for
+   this version, as the run shows? Narrow it or prove it with a run.
+5. **Claims about changes.** "The controller does not change": check the diffs you show.
+6. **Shown, not only told.** Every setting, property or command the text mentions is shown, with its real output.
+7. **Idioms and one-meaning words** (rules 13–14).
+8. **New things.** At most 4 per section (terms + language features + new library names); the build warns past that.
+
 ## Before you finish a section
 
 `us build <book>`: 0 errors. Read the warnings and `plainword-report.txt`. Every part present; every number from a

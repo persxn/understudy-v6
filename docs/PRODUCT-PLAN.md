@@ -95,6 +95,10 @@ repository, entity, `Optional`, derived queries, JPA), forward references, count
 builds on it; (2) a hard cap the build enforces: at most **4 new things per section** counting terms *and* language
 features *and* new library names, so 6.3-style overload is caught by a program.
 
+Chapter 6's fix pass cost **13 points** (73 tool calls: section 6.3 had to be restructured, not just reworded), so the
+whole chapter came to **≈ 46 points**, against ≈ 17 for chapter 5. The cost of a chapter is dominated by how much the
+first draft has to be restructured; that is what the 4-new-things cap and per-section review are meant to prevent.
+
 ## 2. The product
 
 ```

@@ -614,6 +614,11 @@ class Chapter:
             teaches = [slug(x) for x in meta.get("teaches", "").split(",") if x]
             needs = [slug(x) for x in meta.get("needs", "").split(",") if x]
             if len(teaches) > 3: problem(f"{self.slug}/{sid}: teaches {len(teaches)} terms (max 3)")
+            new_feats = [x for x in meta.get("code", "").split(",") if x
+                         and not any(x.rstrip("s") in t for t in teaches)]   # "annotations" taught as the term "annotation" is one idea
+            if len(teaches) + len(new_feats) > 4:   # measured: overloaded sections are what costly fix passes restructure
+                problem(f"{self.slug}/{sid}: {len(teaches)} terms + {len(new_feats)} language features = "
+                        f"{len(teaches) + len(new_feats)} new things (max 4): split the section", "warn")
             kind = meta.get("kind", "lesson")
             if kind == "lesson":
                 self.book.sections.append({"id": sid, "title": re.sub(r"^\d+(\.\d+)*\s+", "", title), "num": title.split(" ")[0],

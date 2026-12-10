@@ -48,6 +48,10 @@ def check(book, ch):
         if sid not in planned_ids:
             problems.append(f"section {sid} is not in the outline")
     for p in plan:
+        feats = [f for f in p.get("features", []) if not any(f.rstrip("s") in t for t in p.get("teaches", []))]
+        n_new = len(p.get("teaches", [])) + len(feats) + len(p.get("libraries", []))
+        if n_new > 4:
+            problems.append(f"{p['id']}: plans {n_new} new things (terms + features + libraries; max 4): split it before writing")
         s = lessons.get(p["id"])
         if not s:
             problems.append(f"outline section {p['id']} is missing from {ch}.md"); continue
