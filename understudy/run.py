@@ -115,11 +115,20 @@ def run_one(book: Path, rid: str, spec: dict) -> dict:
     return res
 
 
+def load_specs(book):
+    """runs.toml plus every runs.d/*.toml (one per chapter, so parallel writers never edit the same file)."""
+    main_file = book / "runs.toml"
+    specs = tomllib.loads(main_file.read_text(encoding="utf-8")) if main_file.exists() else {}
+    for f in sorted((book / "runs.d").glob("*.toml")) if (book / "runs.d").exists() else []:
+        specs.update(tomllib.loads(f.read_text(encoding="utf-8")))
+    return specs
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     force = "--force" in sys.argv
     book = ROOT / "books" / args[0]
-    specs = tomllib.loads((book / "runs.toml").read_text(encoding="utf-8"))
+    specs = load_specs(book)
     want = args[1:] or list(specs)
     outdir = book / "runs"; outdir.mkdir(exist_ok=True)
     done, kept, failed = [], 0, []
@@ -130,7 +139,13 @@ def main():
         if not force and f.exists() and json.loads(f.read_text(encoding="utf-8")).get("hash") == h:
             kept += 1; continue
         try:
-            r = run_one(book, rid, spec); r["hash"] = h
+            if "start" in spec:          # one server on port 8080 at a time, across parallel writers
+                from understudy.lock import Lock
+                with Lock("port-8080"):
+                    r = run_one(book, rid, spec)
+            else:
+                r = run_one(book, rid, spec)
+            r["hash"] = h
             f.write_text(json.dumps(r, indent=1, ensure_ascii=False), encoding="utf-8"); done.append(rid)
         except Exception as e:
             failed.append(f"{rid} ({e})")

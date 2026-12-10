@@ -78,8 +78,8 @@ class Book:
             if not m: problem(f"grab({rid!r}, {rx!r}) found nothing in the real output")
             return m.group(1) if m else "?"
         SAFE["grab"] = grab
-        self.run_specs = tomllib.loads((self.dir / "runs.toml").read_text(encoding="utf-8")) \
-            if (self.dir / "runs.toml").exists() else {}
+        from understudy.run import load_specs
+        self.run_specs = load_specs(self.dir)
 
 
 # ---------------------------------------------------------------- java highlighting
@@ -868,4 +868,7 @@ self.addEventListener('fetch',e=>e.respondWith(caches.match(e.request,{{ignoreSe
 
 
 if __name__ == "__main__":
-    sys.exit(build(sys.argv[1]))
+    from understudy.lock import Lock
+    with Lock("site"):               # no build while another process reads or writes site/
+        code = build(sys.argv[1])
+    sys.exit(code)

@@ -73,4 +73,7 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    from understudy.lock import Lock
+    with Lock("site"):
+        code = main()
+    sys.exit(code)
