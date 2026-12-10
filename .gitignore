@@ -10,3 +10,4 @@ build-report.txt
 __pycache__/
 site/*.zip
 plainword-report.txt
+.locks/
