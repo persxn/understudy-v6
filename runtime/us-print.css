@@ -54,4 +54,20 @@
   body.chapter main > .toc { display: none !important; }
   .ch-head { column-span: all; }
 }
-@media print { .seq .msg.past, .seq .note.past { opacity: 1 !important; } .seq .msg text { fill: #000 !important; } .seq .msg line { stroke: #000 !important; } .seq .dot { display: none; } }
+@media print { .seq .msg.past, .seq .note.past { opacity: 1 !important; } .seq .msg text { fill: #000 !important; stroke: #fff !important; } .seq .msg line { stroke: #000 !important; } .seq .dot { display: none; } }
+
+/* Long sections (print bug, 2026-12-11): code and terminal text was cut off at the column edge (overflow hidden in a
+   340px print column), and boxes taller than a page were told never to break. Now: every line wraps and stays visible,
+   big containers may break between their parts, and only small atomic things (one step, one card, one line) stay whole. */
+@media print {
+  .code, .term, figure.code, pre.expect, .code pre, .term pre { overflow: visible !important; max-height: none !important; }
+  .code pre, .term pre, pre.expect, .code code { white-space: pre-wrap !important; overflow-wrap: anywhere; word-break: normal; }
+  .code pre span[data-n], .term pre > * { break-inside: avoid; }
+  .code, .term, figure.code, .part-worked, .steps, .q, .fig, .part-question, .part-breath, .part-turn, .part-lab, .part-hood,
+  .seq.live .seq-stage, .seq-fallback, .widget, details { break-inside: auto !important; }
+  .steps li, .defcard, .q .opts > *, .fc, tr, .seq-fallback li { break-inside: avoid; }
+  .code-title, .term-title, figcaption, h2, h3, h4, .tag, .part-worked > h4, summary { break-after: avoid; }
+  .wrap-btn, .copy-btn { display: none !important; }
+  textarea { overflow: visible !important; height: auto !important; }
+  img, svg { max-width: 100% !important; height: auto; }
+}

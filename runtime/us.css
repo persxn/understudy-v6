@@ -208,7 +208,7 @@ textarea.ans { font-family: var(--font); resize: vertical; }
 .seq .lane-name { font: 800 15px var(--font); fill: #141414; }
 .seq .lifeline { stroke: var(--line); stroke-width: 2; stroke-dasharray: 6 6; }
 .seq .msg line { stroke: var(--line); stroke-width: 3; }
-.seq .msg text { font: 600 13px var(--mono); fill: var(--ink); }
+.seq .msg text { font: 600 13px var(--mono); fill: var(--ink); paint-order: stroke; stroke: var(--card); stroke-width: 5px; stroke-linejoin: round; }
 .seq .msg.past { opacity: .35; }
 .seq .msg.lost line { stroke: var(--bad); stroke-dasharray: 8 6; }
 .seq .dot { fill: var(--c-turn); stroke: var(--line); stroke-width: 3; }
