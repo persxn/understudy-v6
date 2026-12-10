@@ -51,3 +51,4 @@ book + final exam when budget allows. Weekly stop at 98%. Waiting on the owner: 
 - 2026-12-10 22:00: ch7 written with per-section self-check (16 window points, 65 calls, ~16 self-catches). Reader score running. Owner asked: UI upgrade (fonts, desktop + phone layout) with preview; engines status; remaining chapters plan.
 - 2026-12-10 22:30: UI v2 (bundled fonts Atkinson Hyperlegible Next / Space Grotesk / JetBrains Mono; desktop sticky contents sidebar; progress bar; phone Contents button; two-column home). ch7 first draft 6/10. View 0 problems, smoke 11/11.
 - 2026-12-10 23:20: map v2 (chapter columns of section cards, routed connectors, list view, detail strip; inspired by the old reader frontend only). view 0 problems, smoke 11/11.
+- 2026-12-10 21:50: GitHub repo persxn/understudy-v6 (public), Pages live: https://persxn.github.io/understudy-v6/ (deploys on every push to main via .github/workflows/pages.yml).
