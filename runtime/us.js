@@ -423,6 +423,13 @@
     const mb = $("#menu-btn"); if (mb) mb.onclick = menu;
     $$(".q").forEach(initQ);
     $$("details.own").forEach(initOwn);
+    if (typeof EXPLORE !== "undefined") $$("figure[data-explore]").forEach(fig => {
+      try {
+        const spec = EXPLORE.parse(fig.dataset.explore);
+        const store = { get: k => (P.ex || {})[k], set: (k, v) => { P.ex = P.ex || {}; P.ex[k] = v; save(); } };
+        EXPLORE.mount(fig, spec, store);
+      } catch (e) { /* the static chart stays */ }
+    });
     $$(".seq").forEach(initSeq);
     $$(".frames").forEach(initFrames);
     $$("[data-metro]").forEach(initMetro);

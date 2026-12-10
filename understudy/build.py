@@ -525,6 +525,34 @@ class Chapter:
         cap = a.get("caption", "")
         return f'<figure class="fig">{svg}{("<figcaption>" + self.inline(html.escape(cap)) + "</figcaption>") if cap else ""}</figure>'
 
+    def d_explore(self, a, inner):
+        """W3 follow-up: sliders, live outputs and a chart (runtime/explore.js). The static chart for print is drawn by
+        the same JS at build time; every value is computed again by the Python maths engine and must agree."""
+        import subprocess
+        from understudy import uxl
+        text = "explore: " + " ".join(f'{k}="{v}"' if " " in v else f"{k}={v}" for k, v in a.items() if k != "_pos") + "\n" + "\n".join(inner)
+        r = subprocess.run(["node", str(Path(__file__).parent / "explore_run.js")], input=json.dumps([{"text": text}]),
+                           capture_output=True, text=True, encoding="utf-8")
+        if r.returncode:
+            problem(f"{self.slug}/{self.cur_section}: explore failed: {r.stderr.strip()[:200]}"); return ""
+        res = json.loads(r.stdout)[0]
+        if "fatal" in res:
+            problem(f"{self.slug}/{self.cur_section}: explore: {res['fatal']}"); return ""
+        for e in res["errors"]:
+            problem(f"{self.slug}/{self.cur_section}: explore {a.get('id')}: {e}")
+        env = {i["name"]: i["def"] for i in res["spec"]["ins"]}
+        for s in res["spec"]["lets"] + [o for o in res["spec"]["outs"] if o.get("expr")]:
+            try:
+                env[s["name"]] = v = uxl.calc(s["expr"], env)
+            except uxl.UxlError as e:
+                problem(f"explore {a.get('id')}: {s['name']}: {e}"); continue
+            js = res["env"].get(s["name"])
+            same = (isinstance(v, list) and isinstance(js, list) and len(v) == len(js) and all(abs(x - y) <= 1e-9 * max(1, abs(x)) for x, y in zip(v, js))) \
+                or (not isinstance(v, list) and js is not None and abs(v - js) <= 1e-9 * max(1, abs(v)))
+            if not same: problem(f"explore {a.get('id')}: {s['name']}: the page computes {js}, the book {v}")
+        return (f'<figure class="fig explore-fig" data-explore="{html.escape(text)}">{res["svg"]}'
+                f'<figcaption>{html.escape(res["caption"])}</figcaption></figure>')
+
     def d_svg(self, a, inner):
         cap = a.get("caption", "")
         return f'<figure class="fig">{chr(10).join(inner)}{("<figcaption>" + self.inline(html.escape(cap)) + "</figcaption>") if cap else ""}</figure>'
@@ -667,7 +695,7 @@ def page(book, title, body, rel="", extra_head="", cls="", data=None):
 <button class="btn ghost" id="menu-btn" type="button" aria-label="Settings and progress">⋯</button></nav></header>
 <main id="main">{body}</main>
 <div id="sheet" class="sheet" hidden><div class="sheet-card" role="dialog" aria-modal="true"><button class="sheet-x" type="button" aria-label="Close">×</button><div class="sheet-body"></div></div></div>
-{data_tag}<script src="{rel}../assets/uxl.js"></script><script src="{rel}../assets/us.js"></script>{'<script src="widgets.js"></script>' if (book.dir / "widgets.js").exists() else ""}
+{data_tag}<script src="{rel}../assets/uxl.js"></script><script src="{rel}../assets/plot.js"></script><script src="{rel}../assets/explore.js"></script><script src="{rel}../assets/us.js"></script>{'<script src="widgets.js"></script>' if (book.dir / "widgets.js").exists() else ""}
 </body></html>"""
 
 

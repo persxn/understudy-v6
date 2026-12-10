@@ -486,7 +486,17 @@ solution: Of all the patterns of the host bits, exactly two are reserved: all 0s
 ::: change
 **Borrow one more bit.** From S = 3 to S = 4: subnets double (8 → 16), and each subnet's addresses halve
 (32 → 16), so hosts drop from 30 to 14. Every borrowed bit is a trade: twice the subnets, half the hosts. Try it
-in the widget.
+in the widget, or slide S here and watch the hosts fall:
+
+::: explore id=trade title="Each borrowed bit: twice the subnets, half the hosts"
+in: S = 3 [0..6 step 1] "borrowed bits S"
+let: H = 8 - S
+out: subnets = 2^S "subnets"; hosts = 2^H - 2 "hosts per subnet"
+plot: line seq(0,6,1) 2^(8-seq(0,6,1))-2 label="hosts per subnet"
+plot: vline S label="S = {S}"
+axis: xlabel="borrowed bits S" ylabel="hosts per subnet" zero=yes
+check: hosts
+:::
 :::
 
 ::: wrong
