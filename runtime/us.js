@@ -382,6 +382,20 @@
     show();
   }
 
+  /* ---------- mixed practice: questions from every section reached, shuffled, a few at a time ---------- */
+  function initMixed(root) {
+    const all = $$(".q", root), reached = new Set(Object.keys(P.seen));
+    D.questions.forEach(q => { if (P.q[q.id] && P.q[q.id].tries) reached.add(q.section); });
+    const pool = all.filter(q => reached.has((D.questions.find(x => x.id === q.id) || {}).section));
+    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    const pick = new Set(pool.slice(0, 8));
+    all.forEach(q => { q.hidden = !pick.has(q); });
+    pick.forEach(q => root.appendChild(q));
+    $("#mixed-note").textContent = pool.length
+      ? `${Math.min(8, pool.length)} questions, mixed from ${reached.size} section${reached.size === 1 ? "" : "s"} you have reached. Reload for a new mix. Each is checked exactly as in its chapter.`
+      : "Read a section (or try one of its questions) and its questions will join the mix.";
+  }
+
   /* ---------- seen sections, lost-me-here, menu ---------- */
   function trackSeen() {
     if (!("IntersectionObserver" in window)) return;
@@ -435,6 +449,7 @@
     $$("[data-metro]").forEach(initMetro);
     $$(".widget").forEach(w => { const f = widgets[w.dataset.widget]; if (f) { w.innerHTML = ""; try { f(w, JSON.parse(w.dataset.cfg || "{}")); } catch (err) { w.innerHTML = "<p>This widget failed to start: " + esc(err.message) + "</p>"; } } });
     const r = $("#review"); if (r) initReview(r);
+    const mx = $("#mixed"); if (mx) initMixed(mx);
     const gf = $("#gl-filter"); if (gf) gf.addEventListener("input", () => { const v = gf.value.toLowerCase(); $$(".glossary .defcard").forEach(c => c.hidden = v && !c.textContent.toLowerCase().includes(v)); });
     if (location.protocol.startsWith("http") && "serviceWorker" in navigator) navigator.serviceWorker.register(new URL("../sw.js", document.querySelector('script[src$="us.js"]').src)).catch(() => { });
   });

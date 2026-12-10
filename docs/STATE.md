@@ -28,3 +28,4 @@ where a layout fits. Pipelines: `us all spring-boot`, `us build networks && us v
 - 2026-12-10: W2 (uxl ported, Python/JS parity 582 cases) and W3 core (`::: example` re-solvable worked examples + regenerating practice questions).
 - 2026-12-10: W5 (`us cost`), W8 networks pilot (books/networks/ch4.md, bar widget): 9 window points on Opus.
 - 2026-12-10 14:55: W4 figure engine (Sonnet port of v5.3 us_draw, 2564 lines, tests pass) wired as `::: figure`.
+- 2026-12-10 15:20: W9 part: cheatsheet.html, shortcuts.html, mixed.html per book (smoke 11/11).

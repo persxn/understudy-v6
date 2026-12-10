@@ -402,3 +402,9 @@ figure.has-explore { display: none; }
 .ex-verdict .ok { color: var(--ok); font-weight: 800; } .ex-verdict .no { color: var(--bad); font-weight: 800; }
 .ex-row input[type=range] { min-height: 44px; }
 .ex-work summary { min-height: 44px; display: flex; align-items: center; font-weight: 800; cursor: pointer; }
+
+/* W9 book pages */
+.booklinks a { display: inline-block; padding: 10px 2px; font-weight: 800; }
+.sheet-item { margin: 18px 0; }
+.sheetpage .sheet-item .part-cheat { break-inside: avoid; }
+@media print { .sheetpage main { columns: 2; } }

@@ -111,11 +111,16 @@ with sync_playwright() as p:
     pg.locator(".lost").first.click(); pg.locator(".sheet-body textarea").fill("the word 'socket' confused me")
     pg.locator(".sheet-body .btn").click(); pg.wait_for_timeout(100)
     check("Saved" in pg.locator(".lost").first.inner_text(), "lost-me-here should confirm")
+    # 11. mixed practice offers questions from the sections reached, and they check as in their chapter
+    pg.goto((site / "mixed.html").as_uri()); pg.wait_for_timeout(300)
+    vis = pg.locator("#mixed .q:visible")
+    check(vis.count() > 0, "mixed practice should show questions from sections already reached")
+    check("mixed from" in pg.locator("#mixed-note").inner_text(), "mixed practice note expected")
     b.close()
 
 for f in fails:
     print("FAIL:", f)
 for e in set(errors):
     print("JS ERROR:", e)
-print(f"smoke {book}: {10 - len(set(f.split(':')[0] for f in fails))}/10 areas ok, {len(fails)} failures, {len(set(errors))} js errors")
+print(f"smoke {book}: {11 - len(set(f.split(':')[0] for f in fails))}/11 areas ok, {len(fails)} failures, {len(set(errors))} js errors")
 sys.exit(1 if fails or errors else 0)

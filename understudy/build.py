@@ -59,6 +59,8 @@ class Book:
         self.terms = {}        # id -> {term, plain, textbook, letters, confused, read, chapter, section}
         self.sections = []     # dicts: id, title, chapter, needs, teaches, time
         self.cards = []
+        self.collect = {}
+        self.qhtml = []
         self.glossed = set()   # terms explained in plain words before their full definition
         self.questions = []
         self.runs = {}
@@ -257,7 +259,10 @@ class Chapter:
                 t = " ".join(a["_pos"]) or ("Under the hood" if name == "hood" else "More")
                 lab = '<span class="tag tag-hood">Under the hood</span> ' if name == "hood" else ""
                 return f'<details class="part part-{name}"><summary>{lab}{html.escape(t if name == "fold" else (" ".join(a["_pos"]) or "the design, the real code, an edge case"))}</summary>{self.render_blocks(inner)}</details>'
-            return self.part(name, a, self.render_blocks(inner))
+            out = self.part(name, a, self.render_blocks(inner))
+            if name in ("cheat", "fast"):
+                self.book.collect.setdefault(name, []).append((self.slug, self.cur_section, getattr(self, "cur_title", ""), out))
+            return out
         problem(f"{self.slug}: unknown directive ::: {name}")
         return self.render_blocks(inner)
 
@@ -320,7 +325,7 @@ class Chapter:
                 "mistakes": [], "choices": [], "keys": [], "q": strip_tags(q), "gen": gen}
         self.book.questions.append({"id": qid, "section": self.cur_section, "chapter": self.slug})
         self.answers.append((qlabel, sol))
-        return (f'<div class="q gen" id="{qid}" data-q="{html.escape(json.dumps(data, ensure_ascii=False))}">'
+        qhtml = (f'<div class="q gen" id="{qid}" data-q="{html.escape(json.dumps(data, ensure_ascii=False))}">'
                 f'<div class="q-text"><span class="qnum">{qlabel}</span>{q}</div>'
                 f'<div class="ansrow"><input class="ans" type="text" inputmode="decimal" aria-label="Your answer"></div>'
                 f'<div class="q-btns"><button class="btn check" type="button">Check</button>'
@@ -328,6 +333,8 @@ class Chapter:
                 f'<button class="btn ghost newnums" type="button">New numbers</button>'
                 f'<button class="btn ghost askai" type="button" title="Copy a ready prompt for any chatbot">Ask any AI</button></div>'
                 f'<div class="q-fb" aria-live="polite"></div></div>')
+        self.book.qhtml.append(qhtml)
+        return qhtml
 
     def d_steps(self, a, inner):
         """One operation per row: 'what | why' lines."""
@@ -384,11 +391,13 @@ class Chapter:
             unit = f'<span class="unit">{html.escape(spec["unit"])}</span>' if spec["unit"] else ""
             field = f'<div class="ansrow"><input class="ans" type="text" {im} aria-label="Your answer">{unit}</div>'
         data = html.escape(json.dumps(spec, ensure_ascii=False))
-        return (f'<div class="q" id="{qid}" data-q="{data}"><div class="q-text"><span class="qnum">{qlabel}</span>{self.md(qtext)}</div>{field}'
+        qhtml = (f'<div class="q" id="{qid}" data-q="{data}"><div class="q-text"><span class="qnum">{qlabel}</span>{self.md(qtext)}</div>{field}'
                 f'<div class="q-btns"><button class="btn check" type="button">Check</button>'
                 f'<button class="btn ghost reveal" type="button">Show solution</button>'
                 f'<button class="btn ghost askai" type="button" title="Copy a ready prompt for any chatbot">Ask any AI</button></div>'
                 f'<div class="q-fb" aria-live="polite"></div></div>')
+        self.book.qhtml.append(qhtml)
+        return qhtml
 
     # -- flashcards inside keep
     def d_cards(self, a, inner):
@@ -585,6 +594,7 @@ class Chapter:
             self.cur_num = title.split(" ")[0] if re.match(r"^\d+(\.\d+)+$", title.split(" ")[0]) else ""
             self.sec_q = 0
             self.cur_section = sid
+            self.cur_title = title
             teaches = [slug(x) for x in meta.get("teaches", "").split(",") if x]
             needs = [slug(x) for x in meta.get("needs", "").split(",") if x]
             if len(teaches) > 3: problem(f"{self.slug}/{sid}: teaches {len(teaches)} terms (max 3)")
@@ -763,7 +773,8 @@ def build(name):
     planned = "".join(f'<li class="chcard planned"><span class="n">{i}</span><span><b>{html.escape(t)}</b><br><small>Planned</small></span></li>'
                       for i, t in book.meta.get("planned", []))
     home = (f'<div class="hero"><p class="kicker">A book by Understudy</p><h1>{html.escape(book.meta["title"])}</h1><p class="promise">{html.escape(book.meta.get("promise", ""))}</p>'
-            f'<p><a class="btn big" href="{chapters[0].slug}.html">Start chapter 1</a> <a class="btn ghost big" href="plan.html">The plan</a></p></div>'
+            f'<p><a class="btn big" href="{chapters[0].slug}.html">Start chapter 1</a> <a class="btn ghost big" href="plan.html">The plan</a></p>'
+            f'<p class="booklinks"><a href="mixed.html">Mixed practice</a> · <a href="review.html">Flashcards</a> · <a href="cheatsheet.html">Book cheat sheet</a> · <a href="shortcuts.html">Shortcuts</a> · <a href="glossary.html">Glossary</a></p></div>'
             f'<section id="map" class="mapsec"><h2>The map</h2><p class="small">Every station is one section. A line is a chapter. Tap a station to see what it needs and what it unlocks.</p><div class="metro" data-metro></div></section>'
             f'<section><h2>Chapters</h2><ol class="chlist">{rows}{planned}</ol></section>')
     (out / "index.html").write_text(page(book, book.meta["title"], home, data=common, cls="home"), encoding="utf-8")
@@ -776,6 +787,13 @@ def build(name):
                  f'<dl>{"".join(f"<div class=def-row><dt>{lab}</dt><dd>{markdown.markdown(t[f])}</dd></div>" for f, lab in (("plain", "In plain words"), ("textbook", "Textbook definition"), ("letters", "The letters"), ("confused", "Often confused with")) if f in t)}</dl></article>'
                  for k, t in sorted(book.terms.items(), key=lambda kv: kv[1]["term"].lower()))
     (out / "glossary.html").write_text(page(book, "Glossary", f'<h1>Glossary</h1><p>Every official term in the book, A to Z. <input id="gl-filter" type="search" placeholder="Filter…" aria-label="Filter terms"></p><div class="glossary">{gl}</div>', data=common), encoding="utf-8")
+    def collected(name, heading, intro):
+        items = "".join(f'<section class="sheet-item"><p class="small"><a href="{c}.html#{sid}">{html.escape(t)}</a></p>{h}</section>'
+                        for c, sid, t, h in book.collect.get(name, []))
+        return f'<h1>{heading}</h1><p>{intro}</p>{items or "<p>None yet.</p>"}'
+    (out / "cheatsheet.html").write_text(page(book, "Book cheat sheet", collected("cheat", "Book cheat sheet", "Every chapter's cheat sheet on one page; print it for revision (two columns, black and white)."), data=common, cls="chapter sheetpage"), encoding="utf-8")
+    (out / "shortcuts.html").write_text(page(book, "Shortcuts", collected("fast", "Every shortcut, with why it works and when it fails", "Each one is checked against the main method in its section: follow the link to see it worked."), data=common, cls="chapter"), encoding="utf-8")
+    (out / "mixed.html").write_text(page(book, "Mixed practice", '<h1>Mixed practice</h1><p id="mixed-note" class="small"></p><div id="mixed">' + "".join(book.qhtml) + '</div>', data=common, cls="chapter mixedpage"), encoding="utf-8")
     (out / "review.html").write_text(page(book, "Review", '<h1>Review</h1><div id="review" class="review"></div>', data=common, cls="reviewpage"), encoding="utf-8")
     # shelf, manifest, service worker
     shelf_books = sorted(p.name for p in SITE.iterdir() if p.is_dir() and (p / "index.html").exists() and p.name != "assets")
