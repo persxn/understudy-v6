@@ -1,9 +1,9 @@
 # State (update before every stop)
 
 **Status:** WORKING on the build phase. Deliverable 1 done (docs/REVIEW-1.md); Deliverable 2 done (docs/PRODUCT-PLAN.md); W1, W2, W3-core, W4, W5, W8 pilot done.
-**Next step:** W3 follow-up (port v5.3 reader/src/explore.js + plot.js + scripts/us_explore.py: sliders and charts),
-then W9 sheets, W10 publish (GitHub Pages workflow), W6 code-trace stepper. Replace hand-written SVGs with `::: figure`
-where a layout fits. Pipelines: `us all spring-boot`, `us build networks && us view networks`.
+**Next step:** W14 (feature-before-taught check for code), then W13 (`us chapter`: create/run/check a chapter's
+programs in one call), then the next Sonnet chapter (spring-boot ch5) to test whether the improved skills cut the
+attack-fix cost. Waiting on the owner: create a GitHub repo for Pages (public or private)?
 
 ## Environment
 - Repo: C:\Users\Calamity\understudy. JDK: C:\Users\Calamity\understudy-tools\jdk-25.0.5.1+2 (Temurin 25 LTS, portable).
@@ -32,3 +32,4 @@ where a layout fits. Pipelines: `us all spring-boot`, `us build networks && us v
 - 2026-12-10 15:30: W10 ready: Pages workflow (builds from committed sources + cached runs) and `us zip <book>` (tested offline from a folder). Pushing to GitHub waits for the owner (outward-facing).
 - 2026-12-10 15:40: writer skills added (plugin/). RUNNING: a Sonnet sub-agent writes spring-boot ch4 from the skills only; `us cost` is open for it (stop it with `us cost stop spring-boot` when the agent reports). Then: review its chapter (attack), commit, record the Sonnet cost in PRODUCT-PLAN section 1, improve the skills from its report.
 - 2026-12-10 16:05: Sonnet sub-agent wrote spring-boot ch4 from the skills: all checks pass; cost 15 window points, 2 week points (PRODUCT-PLAN section 1). Reader-attack on ch4 running.
+- 2026-12-10 16:40: ch4 reader-attack 5/10 -> fix pass -> 6/10 -> third pass (11 edits). Full chapter cost ~29 window points. Plan section 1 updated; next features W13 (one-call chapter build), W14 (feature-before-taught check).

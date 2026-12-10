@@ -353,8 +353,8 @@ have worked.
 ::: run ch4-s1-wrong show=server from="Cannot map" cut=2
 :::
 
-This is Spring Boot 4, with Jackson 3: a missing `int` is refused. Spring Boot 3, with Jackson 2, silently used 0
-instead.
+A missing `int` is refused with 400. (Older versions, Spring Boot 3 with Jackson 2, silently used 0 instead: a
+good reason to know which version you are on.)
 :::
 
 ::: trap
@@ -498,7 +498,7 @@ the `for` loop goes on | After the `catch` block the program carries on normally
 ::: run ch4-e1-caught
 :::
 
-Same program, one change, and now `Pizza` costs one skipped line instead of the whole run, and `Vada: 25` prints.
+Same program, one change, and now only the Pizza line is skipped, instead of the whole program stopping, and `Vada: 25` prints.
 
 **Step 3: `throws`, which chapter 1 promised.** Throw a plain `Exception` instead, and Java refuses to compile:
 
@@ -508,18 +508,26 @@ Same program, one change, and now `Pizza` costs one skipped line instead of the 
 ::: run ch4-e1-nothrows
 :::
 
-**A small idea first: kinds of kinds.** Every dosa is a dish. Imagine a made-up class `Dish` and a class `Dosa`
-(Lunchbox's real `Dish` is a record, so it stays as it is). In Java we write `class Dosa extends Dish`, and
-`extends` means "is a kind of". Whatever a `Dish` can do, a `Dosa` can do too, and a `Dosa` fits wherever a `Dish` is
-asked for. We say `Dosa` is *below* `Dish` (Java calls this *inheritance*). Exceptions are arranged the same way:
-`IllegalArgumentException` is a kind of `RuntimeException`, and `RuntimeException` is a kind of `Exception`. A `catch`
+**A small idea first: kinds of kinds.** Every dog is an animal. In Java we can write `class Animal { }` and
+`class Dog extends Animal { }`: `extends` means "is a kind of". Whatever an `Animal` can do, a `Dog` can do too,
+and a `Dog` fits wherever an `Animal` is asked for. We say `Dog` is *below* `Animal` (Java calls this
+*inheritance*). Exceptions form exactly such a family tree:
+
+```
+Exception
+└── RuntimeException
+    └── IllegalArgumentException
+```
+ Exceptions are arranged the same way:
+Reading it downwards: `IllegalArgumentException` is a kind of `RuntimeException`, which is a kind of `Exception`. A `catch`
 for a kind also catches every kind below it, so `catch (Exception e)` catches nearly everything. That is all of this
 idea that the chapter needs.
 
 Java sorts exceptions into two groups. `IllegalArgumentException` is **unchecked**, like every kind below
 `RuntimeException`: you may throw it from anywhere.
 `Exception` itself is **checked**: the compiler makes every method that can throw it either catch it or *announce* it
-with `throws`:
+with `throws` (write `throws Exception` after the method's brackets). The rule of thumb: a kind below
+`RuntimeException` needs no `throws`; any other `Exception` does:
 
 ::: code code/ch4/e1/Declared.java title=Declared.java from=code/ch4/e1/NoThrows.java
 :::
@@ -563,7 +571,7 @@ to do: answer 400. And now the good order can answer 201:
 ::: steps
 `ResponseEntity<?>` | A response we build ourselves: status, headers and body in one object. Write it exactly like this for now. The `<?>` lets the body be either record: a `Receipt` when it works, an `ErrorReply` when it does not. The angle brackets are explained in chapter 5.
 `try { … } catch (IllegalArgumentException e)` | Everything that can fail (pricing) is inside the `try`.
-`ResponseEntity.created(where).body(receipt)` | Status **201 Created**, a `Location` header with the new order's address, and the receipt as the body.
+`ResponseEntity.created(where).body(receipt)` | Status **201 Created**, a `Location` header with the new order's address (`where`, built just above, is the address `/orders/` plus the new order's number), and the receipt as the body.
 `ResponseEntity.badRequest().body(new ErrorReply(e.getMessage()))` | Status **400 Bad Request**, with our own message as the body.
 `lastNumber.incrementAndGet()` | Order numbers 101, 102, …: one more than the last. An `AtomicInteger` is a counter that stays correct when many requests add to it at the same moment. (Why a plain `int` is not enough: see "Why it is what it is" below.)
 :::
@@ -887,12 +895,12 @@ no `try`, no `catch` | The controller is short again: it only handles an order t
 
 ::: steps
 `class UnknownDishException extends RuntimeException` | `extends` means "is a kind of" (see "kinds of kinds" in 4.2). Ours is a kind of `RuntimeException`, so it is unchecked, and Java and Spring treat it as an exception.
-`super("No such dish: " + dish)` | `super(…)` calls the constructor of the kind above (here `RuntimeException`) and hands it the message, so that `getMessage()` returns it.
+`super("No such dish: " + dish)` | Our class is a kind of `RuntimeException`, and `super(…)` passes the message up to `RuntimeException`'s own constructor, just as `new` passes values to a constructor. That is how `getMessage()` later returns it.
 `@RestControllerAdvice` | "The methods of this class speak for every controller."
 `@ExceptionHandler(UnknownDishException.class)` | "Call this method when that kind of exception comes out of any controller." Its return value is the reply.
 `ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, …)` | A problem detail with status 400 and a `detail` sentence.
 `problem.setTitle(…)` and `problem.setProperty("broken", broken)` | A short `title`, and our own extra member, the list of broken rules.
-`for (FieldError error : e.getFieldErrors())` | Spring's exception holds one `FieldError` per broken rule; we turn each into one line of text.
+`for (FieldError error : e.getFieldErrors())` | `e` is the exception Spring throws when `@Valid` finds broken rules (its kind is `MethodArgumentNotValidException`). It holds one `FieldError` (one broken rule on one field) per problem; we turn each into one line of text in our `broken` list.
 :::
 :::
 
@@ -1023,8 +1031,7 @@ The real run confirms the count:
 :::
 
 (Look at the order of this `broken` list: `lines[1].dish` is first, and `student`, the first field in the JSON, is
-second. In the earlier reply for three broken rules (the second request of the first run in this section) the list
-happened to follow the JSON. The **order of the list is not promised**: the checker reports the rules in no fixed
+second. In the reply to the order with three problems, above, the list happened to follow the JSON. The **order of the list is not promised**: the checker reports the rules in no fixed
 order, so do not write code that depends on it.)
 
 ::: turn
@@ -1068,9 +1075,8 @@ Validator, the checking library that the starter brings.)
 ::: run ch4-s3-run show=server from="HV000271" cut=2
 :::
 
-The rules worked (the run listed `lines[0].quantity`), but the library prefers `@Valid` *inside* a container's angle brackets `< >`,
-as in `List<@Valid OrderLine>`. Arrays have no angle brackets, and lists arrive in chapter 5, so for now we
-keep the array and the warning, and we will use the list spelling then.
+The rules worked (the run listed `lines[0].quantity`); the warning is about a newer way of writing the same rule.
+Ignore it for now: chapter 5 switches from arrays to lists, and the warning goes away then.
 :::
 
 ::: trap
@@ -1116,7 +1122,7 @@ What does `@Valid` on a `@RequestBody` parameter do? || Runs the record's constr
 What does `@RestControllerAdvice` do? || Makes the class's `@ExceptionHandler` methods answer exceptions from every controller.
 Name the members of a problem detail. || `type`, `title`, `status`, `detail`, `instance`, plus extra members (ours: `broken`).
 What media type does a problem detail use? || `application/problem+json`.
-Does `@Min(1)` reject `null`? || No: rules other than `@NotNull`, `@NotBlank` and `@NotEmpty` accept `null`.
+Does `@Min(1)` reject `null`? || No: `@Min`, `@Max` and `@Size` accept `null`; use `@NotNull` (or `@NotBlank`, `@NotEmpty`) to forbid it.
 Why is a custom exception class better than throwing `IllegalArgumentException` for this? || A handler matches by kind. Other code throws `IllegalArgumentException` too; a kind of our own means exactly one problem.
 :::
 :::
