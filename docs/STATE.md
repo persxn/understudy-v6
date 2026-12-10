@@ -71,3 +71,17 @@
 - 2026-12-11 02:15 IST(local): ch8 reader attack 6/10 (20 findings; #8 2^31 invalid, renders 2147483647). RUNNING: ch8 verified fix pass + ch9 writer. Next: commit ch8 fix; ch9 attack + fix.
 - 2026-12-11 (night): OWNER: finish up to ch9, commit, call it a night. ch8 fixed + committed (2^31 now 2**31; prose {= =} is Python, ^ is XOR there). ch9 draft committed (4 sections, 54 runs, base ch8/s3). Heartbeat cron deleted. ch9 reader attack running -> findings to docs/attack-ch9.md; one-shot cron 05:55 does the ch9 fix pass, commits, schedules nothing more. After that: chapters 10-15 in a new session after weekly reset (Sun 13 Dec 01:30), two writers at once.
 - 2026-12-11 03:20: OWNER: upgrade skills, trial one chapter on Opus 5.5 medium, review it, harden skills, then generate chapters with the new skills. DONE: us lint + traps.md + skills (lint per section, re-score, rule of three, two-writer rules), docs/findings-log.md; usage reader now trusts raw % (status line showed 1% as 100%). Usage had reset (week 1%). RUNNING: ch9 fix (Sonnet, findings docs/attack-ch9.md) + ch10 writer (Opus 5.5 medium). Next: ch9 re-score; ch10 attack (same Sonnet reader) -> compare Opus draft vs Sonnet drafts (6, 6, 6.5) and token cost -> harden skills from what ch10 shows -> pick writer model -> ch11, ch12 two at once.
+
+## 2026-12-11 04:45 — NEW PIPELINE (owner: every book >= 8/10 layman-friendly AND coverage; production-ready skills; token-efficient)
+Built: `us text` (page as seen) · `us brief` (fixed review prompts) · `us score` (computed reader score, scale.toml anchored on
+Think Python 2e = 7) · `us vocab` · `us recap` · `us printcheck` (in `us all`) · lint POINTER/LONGSENT/LIST/SYNONYM ·
+review skill (beginner per section + expert per chapter vs coverage.toml, verified findings) · subject packs · coverage.toml.
+Print: long code/output no longer clipped; tall boxes break; seq labels haloed. 32 print pages, 0 problems.
+Calibrated (docs/findings-log.md): ch10.1 7.4 (Opus draft), ch9.1 7.0, ch8.1 6.4; anchor 7.0.
+RUNNING: proof of loop on ch10.1 (fixed 8 verified stops -> fresh read round2 -> verify -> score).
+NEXT, in order:
+1. Finish the proof; if ch10.1 >= 8, record; if not, find what blocks it and fix the skill.
+2. Finish ch10 (end parts) with the new per-section loop; expert read vs coverage.toml ch10.
+3. Add 1-2 anchors (e.g. MDN "An overview of HTTP", CC-BY-SA) to narrow scale variance (9.5 vs 2.9 per 1,000 now).
+4. Rework ch1-ch9 section by section with the page-read loop until each section >= 8 (budget across windows).
+5. Then ch11+ with the new loop; two writers at once allowed.
