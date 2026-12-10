@@ -137,28 +137,34 @@ book computes).
 **Terms in text:** defined terms are linked automatically on first use in each later section. If a term must appear
 before its section, explain it in plain words there and add `glosses=<term-id>` to that section's `{…}` line.
 
-## Self-check after EVERY section (before writing the next)
+## The loop for EVERY section (before writing the next)
 
-Before the first section, read `traps.md` (beside this file): the faults independent readers found in chapters 4–9.
+Before the first section: read `traps.md` (beside this file) and the subject packs book.toml names (`packs`, in
+`packs/`), `us recap <book> <previous chapter>`, and the outline. Before using any word the reader may not have met,
+ask `us vocab <book> <word>`: if it says NEVER EXPLAINED or never used, explain it at this first use.
 
-After each section, two steps, in this order:
+After each section, four steps, in this order. Each is cheaper than the fault it prevents.
 
-**A. The machine (free).** `us lint <book> chN` and look only at items in the lines you just wrote. Fix each, or
-leave it knowing why (an ABSOLUTE that is exactly true stays). It catches: unexplained capital-letter names and
-everyday words used technically, "N things:" lists of another length, absolutes, `^` in `{= =}`, questions using a
-term taught later, pointers to later sections, Bash-only commands, inline code too wide for a phone, crowded
-paragraphs.
+**1. Build.** `us chapter <book> chN`: 0 errors, 0 warnings.
 
-**B. Your judgement**, on what no program can see. Reread the section once against:
+**2. The machine (free).** `us lint <book> chN`, items in the lines you just wrote. Fix each, or leave it knowing
+why (an ABSOLUTE that is exactly true stays; a long sentence that is a list becomes a list).
+
+**3. The page, read as the reader (the step that moves the score).** `us text <book> chN <section-id>` renders
+the section as the reader sees it. Then `us brief <book> chN <section-id> beginner` prints the fixed reader brief:
+give it to a fresh sub-agent if you can start one (fresh eyes find more); otherwise follow it yourself, reading the
+text file top to bottom as that reader, not as the writer. Every finding: fix it, or note why it is wrong.
+
+**4. Your judgement**, on what neither can see:
 1. **Claims.** Every technical statement true *exactly*, for this version, as a run or a dated source shows. Name the
    condition ("with the default settings", "in practice", "Spring's rule, not HTTP's").
-2. **Counts the lint cannot see.** "the other six", "the ninth request", "two mistakes": count from the run.
+2. **Show, do not point.** The reader sees this page only: show the line you talk about; name a piece by what it
+   holds, not only its number.
 3. **Each question answerable** from what is above it, with every value in its own text.
-4. **Features in one row.** A new Java or library feature explained in a single `::: steps` row gets its own sentence.
-5. **Claims about changes.** "The controller does not change": check the diffs you show.
-6. **Shown, not only told.** Every setting, property or command the text mentions is shown, with its real output.
-7. **One meaning per word**, and no idioms (rules 13–14). Our own UI words ("fold") named as the page shows them.
-8. **New things.** At most 4 per section (terms + language features + new library names); the build warns past that.
+4. **One name per idea.** Choose it in the outline (`synonyms = [["known answer", "expected value", "expected"]]`)
+   and the lint holds you to it. No idioms (rule 13).
+5. **Shown, not only told.** Every setting, property or command the text mentions is shown, with its real output.
+6. **New things.** At most 4 per section (terms + language features + new library names); the build warns past that.
 
 ## Before you finish a section
 

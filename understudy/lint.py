@@ -11,6 +11,10 @@ Each item: line, code, message. Codes (see plugin/skills/write-section/traps.md 
   SHELL     a command that only works in Git Bash, in a section that never says "Git Bash"
   WIDE      inline code longer than 38 characters: it overflows a phone
   DENSE     one paragraph brings in more than 4 new code names
+  POINTER   "Piece 58", "chapter 8's line": a pointer to code the reader cannot see here; name it and show the line
+  LONGSENT  a sentence of more than 30 words (one idea per sentence, rule 11)
+  LIST      five or more items packed into one sentence: make it a list
+  SYNONYM   a word the outline bans in this chapter because another word names the same idea (outline `synonyms`)
 An item is a question to the writer, not always a fault: fix it, or leave it and know why.
 """
 import re, sys, tomllib
@@ -106,6 +110,12 @@ def lint(book, only=None):
         for m in re.finditer(r"^::: define (\S+)\s*\nterm: (.+)", text, re.M):
             defined_here[m.group(2).strip().lower()] = text[:m.start()].count("\n") + 1
         para, para_new, para_start, prev_count = [], set(), 0, None
+        banned = {}
+        op = bdir / "outlines" / f"{ch}.toml"
+        if op.exists():
+            for group in tomllib.loads(op.read_text(encoding="utf-8")).get("synonyms", []):
+                for b in group[1:]:
+                    banned[b.lower()] = group[0]
         for n, line, stack, sec, head, fence in walk(text):
             top = set(stack)
             is_end = head.startswith(END_KINDS)
@@ -186,6 +196,23 @@ def lint(book, only=None):
                 for m2 in re.finditer(rf"\b(?:as (?:in|seen in|shown in)|like in|see|the \w+ (?:in|of)|from) {num}\.(\d)\b", prose):
                     if int(m2.group(1)) > sec:
                         out.append((n, "FORWARD", f"points ahead to {num}.{m2.group(1)} from section {num}.{sec}"))
+            # POINTER, LONGSENT, LIST, SYNONYM
+            for m3 in re.finditer(r"\b(?:the rules of |in |from |see )?Piece (\d+)\b(?!\s*[:,]?\s*`)", body):
+                around = body[max(0, m3.start() - 40):m3.end() + 40]
+                if "`" not in around and not body.lstrip().startswith("::: "):
+                    out.append((n, "POINTER", f"'{m3.group(0).strip()}' alone: say what it holds (its class or file name), not only its number"))
+            for m3 in re.finditer(r"\bchapter \d+'s (?:line|code|loop|method|check|class|file|test|rule)s?\b", prose, re.I):
+                out.append((n, "POINTER", f"'{m3.group(0)}': show the line here, do not point at it"))
+            if not top & {"q", "cards", "cheat", "reference", "paper"} and not line.lstrip().startswith("|"):
+                for sent in re.split(r"(?<=[.!?])\s+", prose):
+                    words_ = sent.split()
+                    if len(words_) > 30:
+                        out.append((n, "LONGSENT", f"{len(words_)} words: {sent.strip()[:70]}…"))
+                    if sent.count(",") >= 5 and not re.search(r"\d,\d", sent):
+                        out.append((n, "LIST", f"{sent.count(',') + 1} items in one sentence: {sent.strip()[:60]}…"))
+            for b, chosen in banned.items():
+                if re.search(rf"\b{re.escape(b)}s?\b", low):
+                    out.append((n, "SYNONYM", f"'{b}': this chapter calls it '{chosen}'"))
             # WIDE
             for c in re.findall(r"`([^`]+)`", body):
                 if len(c) > 38 and " " not in c[:38]:

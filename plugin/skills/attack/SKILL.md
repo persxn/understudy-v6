@@ -5,6 +5,9 @@ description: Use after writing or changing an Understudy chapter, or when the pe
 
 # Attack: read the chapter as the people who will use it
 
+The measured part of this (beginner and expert reads, verified findings, computed scores) is now the **review**
+skill: use it for scores. This skill keeps the quick human-eye passes (step 4) and the rule of three (step 7).
+
 1. Run `us chapter <book> chN` and `us lint <book> chN` first: fix what the programs already found, so the reader
    spends its tokens only on what needs judgement.
 2. Launch **one cheap sub-agent** (Sonnet, or Haiku for short chapters) with only the chapter file, and this brief:

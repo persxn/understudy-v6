@@ -10,12 +10,18 @@
   us outline <book> <chN> [--draft]  check the prose against the chapter outline, or draft one
   us gif <book>/<page> "<selector>" <out.gif>   a stepper as a shareable GIF
   us lint <book> [chN]   mechanical faults reader attacks keep finding (free)
+  us text <book> <chN> [sec]   the page as plain text, for reviewers (code, real output, folds open)
+  us score <book> <findings>   computed reader score from verified findings (8 = 1 weighted stop per 1,000 words)
+  us vocab <book> <word…>      where the reader first met a word, and whether it was explained
+  us brief <book> <chN> <sec> beginner|expert   the review prompt, filled the same way every time
+  us printcheck <book>   what the browser would print: clipped code, unbreakable boxes, too-wide pages
+  us recap <book> <chN>  what a chapter left the reader with (terms, code names, story, final project): the next writer reads this
   us shot …  us showrun …  us usage
 """
 import runpy, sys
 
 COMMANDS = {"all": "all", "run": "run", "build": "build", "view": "view", "smoke": "smoke", "pdf": "pdf",
-            "words": "plainword", "shot": "shot", "showrun": "showrun", "usage": "usage", "cost": "cost", "zip": "pack", "chapter": "chapter", "outline": "outline", "gif": "gif", "lint": "lint"}
+            "words": "plainword", "shot": "shot", "showrun": "showrun", "usage": "usage", "cost": "cost", "zip": "pack", "chapter": "chapter", "outline": "outline", "gif": "gif", "lint": "lint", "text": "text", "score": "score", "vocab": "vocab", "brief": "brief", "printcheck": "printcheck", "recap": "recap"}
 
 
 def main():

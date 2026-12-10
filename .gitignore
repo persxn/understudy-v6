@@ -11,3 +11,4 @@ __pycache__/
 site/*.zip
 plainword-report.txt
 .locks/
+build-text/

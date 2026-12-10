@@ -495,7 +495,7 @@ class Chapter:
         hints = "".join(f'<details class="hint"><summary>Hint {i}</summary>{self.md(h)}</details>' for i, h in enumerate(d.get("hint", []), 1))
         exp = f'<p class="small">Expected output:</p><pre class="expect">{html.escape(d["expect"][0])}</pre>' if "expect" in d else ""
         if len(d.get("hint", [])) < 3: problem(f"{self.slug}/{self.cur_section}: try-it-first needs a three-step hint ladder")
-        return self.part("box", a, f'<p><span class="tag tag-try">Try it first</span> {self.md(d.get("goal", [""])[0])}</p>{exp}<div class="ladder">{hints}</div>')
+        return self.part("box", a, f'<p><span class="tag tag-try">Try it first</span> {self.md(d.get("goal", [""])[0])}</p><p class="small try-note">The finished code comes right after this box: try before you scroll.</p>{exp}<div class="ladder">{hints}</div>')
 
     # -- sequence animation (stepper)
     def d_seq(self, a, inner):

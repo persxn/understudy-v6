@@ -28,6 +28,12 @@ knows, `planned` = later chapters). The plan has:
   from scratch in small pieces → use the real tools → break and fix → remember (see UNDERSTUDY.md §3.3 for what
   depth means per subject);
 - the systems the reader can't build yet but will study (case files, outage files, reverse-engineering).
+Also write, once, before chapter 1 (they make every chapter measurable, and cost a few thousand tokens in all):
+- `books/<book>/coverage.toml`: for each chapter id, 6–12 items a good course on that topic must cover (from the
+  official documentation and standard syllabi; link them in plan.md). The expert review scores against it.
+- `packs = [...]` in book.toml: the subject packs in `write-section/packs/` that apply (create a pack for a new
+  subject: its usual misconceptions and exact-claim traps, one page, from official sources).
+- `reader = "..."` in book.toml: one sentence, the reader the reviews will play.
 Show the plan and its metro map (`us build <book>`, then `site/<book>/index.html`) before writing chapter 1.
 
 ## 3. The chapter loop
@@ -44,13 +50,15 @@ For each chapter, in order:
    glosses (scan the code: rule 12), and the uncommon words it will introduce (the check only tests that each word
    flagged by `us words` is listed; explaining it at first use is still your job). This is the cheapest place to catch a
    jump: if a section needs four new ideas, split it now. `us chapter` checks the prose against the outline.
-4. Write `chN.md` with the **write-section** skill (load it: it holds the standard and the syntax; read its
-   `traps.md` once), following the outline, **one section at a time**: after each section, run `us lint <book> chN`
-   and the judgement self-check (write-section), and fix before the next.
+4. Write `chN.md` with the **write-section** skill (load it: it holds the standard, the syntax and the
+   per-section loop), following the outline, **one section at a time**. Read `us recap <book> <chN-1>` instead of
+   the previous chapter. After each section run its four-step loop (build, lint, page read, judgement).
    In the outline, list a section's new library names under `libraries`; the check caps terms + features + libraries at 4.
 5. `us chapter <book> chN --view` until it reports 0 errors, 0 warnings, no unexplained words, 0 view problems, and
-   every lint item handled; then `us all <book>` once.
-6. Run the **attack** skill: independent reader → verified fix → re-score (target 8.5).
+   every lint item handled; then `us all <book>` once (it includes `us printcheck`: nothing cut off on paper).
+6. Run the **review** skill: a fresh beginner read per section and one expert read, findings verified, scores
+   computed (`us score`). **The chapter is done when both are ≥ 8.** Otherwise fix the verified findings and
+   re-read only the sections below 8.
 7. `us cost stop <book>`; commit; tell the person in two lines what the chapter now lets them do, and the link.
 
 ## 3a. Two writers at once (when the person asks for speed)

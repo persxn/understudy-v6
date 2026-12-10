@@ -17,5 +17,6 @@ for ch in tomllib.loads((ROOT / "books" / book / "book.toml").read_text(encoding
     if (ROOT / "books" / book / f"{ch}.md").exists():
         bad |= stage(["-m", "understudy.pdf", f"{book}/print-{ch}.html", f"site/{book}/print/{ch}.pdf"])
 bad |= stage(["-m", "understudy.view", book])
+bad |= stage(["-m", "understudy.printcheck", book])
 bad |= stage(["-m", "understudy.smoke", book])
 sys.exit(1 if bad else 0)
