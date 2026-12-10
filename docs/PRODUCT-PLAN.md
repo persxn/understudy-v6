@@ -72,6 +72,8 @@ What follows for the product:
 | Writer's tool calls | 136 | **35** |
 | Writing cost (Max 5x window points) | 15 | **11** |
 | First-draft Class X score | 5/10 | **6/10** |
+| Fix pass (points) | 7 | **3** (all 20 findings real; 2 texts corrected to match real output) |
+| Whole chapter: write + attack + fix | ≈ 29 | **≈ 17** |
 
 The changes cut writing cost by about a quarter and tool calls by three-quarters, and raised the first draft by a
 point. Most of what remains is the text itself (≈ 75 KB per chapter): at the 60–90 minute size the `learn` skill asks

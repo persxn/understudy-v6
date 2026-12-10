@@ -121,7 +121,7 @@ It matters in the next line: `names.get(0)` gives back a `String`, so `first.len
 ::: steps
 `List<String> names` | A list whose items are all `String`.
 `String first = names.get(0);` | `get` returns a `String`, so it goes straight into a `String` variable. Nothing to convert.
-`List<Integer> prices` | A list of whole numbers. The angle brackets take an object type, not `int`. A list keeps *objects* inside, and `int` is not an object (Class X: `int`, `double` and `char` are plain values). Each plain type has an object twin: `Integer` for `int`, `Double` for `double`.
+`List<Integer> prices` | A list of whole numbers. The angle brackets take an object type, not `int`. A list keeps *objects* inside, and `int` is not an object (from your school Java: `int`, `double` and `char` are plain values). Each plain type has an object twin: `Integer` for `int`, `Double` for `double`.
 `prices.add(30);` | Java turns the plain `30` into an `Integer` for us when it goes in, and back into an `int` when it comes out (`for (int price : prices)`).
 :::
 :::
@@ -131,7 +131,8 @@ It matters in the next line: `names.get(0)` gives back a `String`, so `first.len
 
 **Step 3: Lunchbox keeps its orders.** Now the real thing. Orders are `Receipt` records (4.1), so the store holds
 `List<Receipt>`. The same change turns the array in `OrderRequest` into a list, and the same loop in `OrderService` keeps
-working.
+working. Six files change below. `OrderStore` is new, and `OrderController` uses it. The menu changes only to match: like
+the orders, it can grow, so it is a list too. Its JSON stays the same.
 
 ::: piece Piece 26: Lunchbox remembers orders
 ::: try
@@ -157,13 +158,14 @@ hint: In `place`, call `orderStore.save(receipt)` just before returning the `201
 
 ::: steps
 `private final List<Receipt> orders = new ArrayList<>();` | The orders, in the order they arrived. `final` means the variable always points at this one list; the items in the list still change. The empty `<>` means "the same type as on the left", so `Receipt` is not written twice.
-`public synchronized void save(Receipt receipt)` | `synchronized` means: only one request may be inside this method at a time. Tomcat runs each request on its own worker (4.2). Two workers that `add` at the same moment can damage a list. `AtomicInteger` solved the same trouble for one number. Chapter 13 shows the damage happening.
-`return new ArrayList<>(orders);` | Return a *copy*. While one request writes its reply, another may add to `orders`. A list that changes while it is being read can fail. A copy cannot change.
+`public synchronized void save(Receipt receipt)` | `synchronized` is a word in front of a method. It means: only one request at a time may run any `synchronized` method of this object. A second request waits until the first one has finished. `all()` is `synchronized` too.
+`orders.add(receipt);` | Why wait? Tomcat runs each request on its own worker (4.2). Two workers that `add` at the same moment can damage a list. `AtomicInteger` solved the same trouble for one number. Chapter 13 shows the damage happening.
+`return new ArrayList<>(orders);` | `new ArrayList<>(orders)` builds a new list with the same items: a *copy*. While one request writes its reply, another may add to `orders`, and a list that changes while it is being read can fail. `all()` is `synchronized`, so no `save` runs while the copy is made. After that, only this request holds the copy, so it cannot change.
 `@GetMapping("/orders") public List<Receipt> all()` | The new `GET /orders`. Jackson writes a `List` as a JSON array, as it did for an array.
 `orderStore.save(receipt);` | The one new line in `place`: keep the receipt before answering.
-`@NotEmpty List<@Valid OrderLine> lines` | `lines` is now a list. `@Valid` sits *inside* the angle brackets: it applies to each `OrderLine` in the list.
+`@NotEmpty List<@Valid OrderLine> lines` | `lines` is now a list. Before (chapter 4): `@NotEmpty @Valid OrderLine[] lines`. After: `@Valid` moves *inside* the angle brackets, in front of `OrderLine`. It means: the rules are checked for every `OrderLine` in the list.
 `total(List<OrderLine> lines)` | Only the type changed. The `for` loop is the same as for the array.
-`List<Dish> menu()` | The menu is a list too. It builds the list with `add`, since the number of dishes is no longer fixed in the code.
+`List<Dish> menu()` | Only to match the orders: a menu can grow, so it is a list too. It builds the list with `add`, so there is no length to count. The JSON is the same.
 :::
 :::
 
@@ -247,12 +249,13 @@ later. With `List<Receipt>` the compiler checks every `add` and every `get`. The
 compile, before any user. (See "When it goes wrong" for the real messages.)
 
 **Why does `all()` return a copy?** Jackson reads the list slowly, item by item, while it writes the reply. If another
-request adds an order during that time, the list changes under Jackson's feet and the reply can fail. A copy cannot
-change. It costs one copying pass, which is cheap for a canteen.
+request adds an order during that time, the list changes while Jackson reads it, and the reply can fail. A copy cannot
+change, because only this request holds it. `all()` is `synchronized`, so the copy is made while no `save` runs. It costs
+one copying pass, which is cheap for a canteen.
 
 **Why `synchronized`?** Without it two requests could `add` at the same moment. A list updates several internal
-fields to add one item, and two overlapping updates can leave them inconsistent. `synchronized` lets one request in
-at a time. The price: requests wait for each other here. For a store this small that is fine.
+fields to add one item, and two overlapping updates can leave them inconsistent. `synchronized` lets only one
+request at a time run a `synchronized` method of the store. The price: requests wait for each other here. For a store this small that is fine.
 :::
 
 ::: example id=ex-copies kind=array-copies title="How much copying does an array cost?"
@@ -305,7 +308,7 @@ solution: First 4 are copied, then 5: together 9.
 :::
 
 An empty list is written `[]`, and the status is `200`. The collection of orders exists; it holds no items yet. (5.3
-asks why this is not a `404`.)
+says why this is not a `404`.)
 :::
 
 ::: wrong
@@ -315,8 +318,8 @@ asks why this is not a `404`.)
 ::: run ch5-c1-wrong show=steps step=1
 :::
 
-Java refuses to *compile* the program. The message says what it tried: `add(String)` does not fit an `int`. No
-`Receipt` list can be given a `Dish` by mistake either.
+Java refuses to *compile* the program. The message says `no suitable method found for add(int)`: the list has an
+`add(String)`, and `int cannot be converted to String`. A `List<Receipt>` cannot be given a `Dish` by mistake either.
 :::
 
 ::: trap
@@ -326,8 +329,8 @@ every item as an `Object`:
 ::: run ch5-c1-wrong show=steps step=2
 :::
 
-The warning says the list is a *raw type*: the type has no angle brackets. `Object cannot be converted to String` is
-the real error. Always write the brackets.
+The warning talks about the *raw type* `List`: a list written without angle brackets. The real error is
+`incompatible types: Object cannot be converted to String`. Always write the brackets.
 :::
 
 ::: trap
@@ -392,7 +395,7 @@ reach a Java method?
 :::
 
 ::: breath
-A `Map` stores pairs: a **map key** (the order number) and the **value** it leads to (the receipt). Give it a key and
+A `Map` stores pairs: a **map key** (the order number; we also say just *key*) and the **value** it leads to (the receipt). Give it a key and
 you get the value back at once, without looping. A `{id}` in an address is a hole that `@PathVariable` fills into a
 method parameter.
 :::
@@ -406,6 +409,7 @@ method parameter.
 
 ::: steps
 `Map<String, Integer> prices` | Two types in the angle brackets. The first is the type of the **map key** (`String`: the dish name). The second is the type of the **value** (`Integer`: the price).
+`new HashMap<>()` | `HashMap` is the class we build. `Map` is the type we talk to, as `List` and `ArrayList` in 5.1 (3.2: we name the interface, not the class).
 `prices.put("Idli", 30);` | Store a pair. The map key goes first.
 `prices.get("Dosa")` | Give the map key, get its value. No loop.
 `prices.get("Pizza")` | There is no such map key, so the answer is `null`: "nothing here".
@@ -442,8 +446,9 @@ The list needed **{= grab("ch5-c2-lookup", r"after (\d+) comparisons", 0) =}** c
 no loop. Why can a map jump straight to the answer?
 
 **The picture: shelves.** A map keeps its pairs on numbered shelves. The map key decides the shelf. The same map key
-always gives the same shelf. So to find a key you look at one shelf only, whatever the number of pairs. For an
-`Integer` key in a new `HashMap`, the shelf is "the key divided by 16, remainder" (there are 16 shelves at the start):
+always gives the same shelf. So to find a key you look at one shelf only, whatever the number of pairs. To choose the shelf, Java first turns any
+key into a number. For an `Integer` key, that number is the value itself (a `String` key gets a number worked out from
+its letters). A new `HashMap` has 16 shelves, and the shelf is "that number divided by 16, remainder":
 
 ::: example id=ex-shelf kind=shelf title="Which shelf holds an order?"
 var: id = 101 | 100..999
@@ -461,7 +466,7 @@ hint: Divide the map key by 16 and keep only the remainder.
 hint: The remainder of {id} divided by 16: first find the biggest multiple of 16 that is not above {id}.
 :::
 
-**Step 3: a list in the worst case.** For a list we count comparisons instead:
+**Step 3: counting a list's comparisons.** A list has no shelves, so we count comparisons:
 
 ::: example id=ex-compare kind=list-lookup title="How many comparisons does a list need?"
 var: n = 600 | 10..1000
@@ -482,8 +487,8 @@ hint: How many receipts are there to look at?
 :::
 
 **Step 4: Lunchbox finds one order.** The store changes from a list to a map. The order number is the map key. A new
-method `find` looks it up, and a missing order becomes an exception of its own kind, which `ApiErrors` (4.3) turns into
-a `404`:
+method `find` looks it up. For a missing order, `find` throws `OrderNotFoundException`, a class we write ourselves,
+and `ApiErrors` (4.3) turns it into a `404`:
 
 ::: piece Piece 29: Lunchbox finds one order
 ::: try
@@ -506,9 +511,9 @@ hint: In the controller, `@GetMapping("/orders/{id}")` and a parameter `@PathVar
 ::: steps
 `Map<Integer, Receipt> orders = new LinkedHashMap<>();` | The map. A `LinkedHashMap` is a `HashMap` that also remembers the order in which pairs were put in. We want `GET /orders` to list orders as they arrived.
 `orders.put(receipt.id(), receipt);` | The receipt's own number is its map key.
-`new ArrayList<>(orders.values())` | `values()` gives all the values as a group. A new `ArrayList` copies them into a list, which is what `all()` returns.
+`new ArrayList<>(orders.values())` | `values()` gives all the receipts, without their keys. A new `ArrayList` copies them into a list, which is what `all()` returns.
 `Receipt found = orders.get(id);` | `id` is an `int`; Java turns it into an `Integer` for `get`. The result is `null` when there is no such order.
-`throw new OrderNotFoundException(id);` | The missing order is reported by an exception of our own kind (4.2), so the controller stays free of `if` and error text.
+`throw new OrderNotFoundException(id);` | The missing order is reported by throwing `OrderNotFoundException`, the class we wrote (4.2), so the controller stays free of `if` and error text.
 `@ExceptionHandler(OrderNotFoundException.class)` | In `ApiErrors`: this kind of exception becomes a `404` problem detail with the title "No such order".
 `@GetMapping("/orders/{id}")` | The curly braces mark a changing part of the address. `/orders/101` and `/orders/102` both match this one method.
 `one(@PathVariable int id)` | **`@PathVariable`** fills the parameter with the part of the address at `{id}`. The names must be the same (`id`). Spring also converts the text `101` into the `int` 101.
@@ -569,21 +574,20 @@ OrderController -> curl: 200 + one receipt as JSON // Through Router and Jackson
 curl -> Router: GET /orders/999 // A number that was never used.
 Router -> OrderController: one(999) // Same route.
 @ OrderStore: orders.get(999) gives null // No such map key.
-OrderStore -> ApiErrors: throws OrderNotFoundException // It climbs the call stack (4.2) and the advice catches it.
+OrderStore -> ApiErrors: throws OrderNotFoundException // It climbs the call stack (4.2) and `ApiErrors` catches it.
 ApiErrors -> curl: 404 + problem detail // Same shape as every other error.
 :::
 :::
 
 ::: why
 **Why is a map fast?** `get` does not look at the pairs one by one. It works out the shelf from the map key, goes to
-that shelf, and compares keys there. A shelf holds very few pairs, because the map makes more shelves when it is
-more than three-quarters full: it doubles the shelves and moves each pair to its new shelf. So the cost does not grow
+that shelf, and compares keys there. A shelf holds very few pairs, because the map makes more shelves when it holds
+more pairs than three-quarters of the number of shelves (over 12 pairs on 16 shelves): it doubles the shelves and moves
+each pair to its new shelf. So the cost does not grow
 with the number of orders. The list's cost does: {= grab("ch5-c2-lookup", r"after (\d+) comparisons", 0) =} comparisons for the last of the same 600 receipts.
 
 **Why `id % 16` for the shelf, and why does it always find the order again?** The calculation depends only on the key, so
-the same key always gives the same shelf. That is the whole trick. (Real `HashMap` code mixes the key's bits first,
-and it uses the `Integer`'s own value as the starting number. For the small keys of Lunchbox the result is this same
-remainder.)
+the same key always gives the same shelf. That is the whole trick.
 
 **Why `LinkedHashMap`?** A plain `HashMap` prints its pairs in an order of its own (see the first line of the run of
 `Maps`). `GET /orders` should show orders as they came, so we use the variant that remembers the order.
@@ -654,14 +658,14 @@ solution: The map keys are Idli, Dosa and Vada: three. The second Idli replaced 
 
 ::: wrong
 ::: trap
-**A `null` where a number is expected.** Putting the result of `get` straight into an `int` makes Java turn an
-`Integer` that does not exist into an `int`:
+**A `null` where a number is expected.** `get` answers `null` for a missing map key, and `null` cannot go into an `int`,
+so Java crashes:
 
 ::: run ch5-c2-nullprice show=steps
 :::
 
-The first line worked (the map key "Idli" is there). The second crashed with a `NullPointerException`; the message names
-the culprit: `Map.get(Object)` returned `null`. The cure is to keep the answer in an `Integer`, and test it for `null` before using it.
+The first line worked (the map key "Idli" is there). The second crashed with a `NullPointerException`; the message says
+which call gave the `null`: `Map.get(Object)`. The cure is to keep the answer in an `Integer`, and test it for `null` before using it.
 :::
 
 ::: trap
@@ -692,6 +696,9 @@ shelf is almost always nearly empty.
 This only works if a map key's shelf never changes. For `String` and `Integer` that is guaranteed. If you used an
 object whose fields change as a map key, it could move to another shelf while sitting on the old one, and `get` would
 look in the wrong place. Keys should not change. That is also why records are good map keys.
+
+**The real calculation.** `HashMap` also mixes the bits of the key's number before it takes the remainder. For the small
+order numbers of Lunchbox the mixing changes nothing, so the shelf is still `id % 16`.
 :::
 
 ::: keep
@@ -732,7 +739,7 @@ Put the **thing** in the address as a noun, and the **action** in the HTTP metho
 **Step 1: two bad designs, and what goes wrong.** Both proposals put the *action* in the address (`cancelOrder`, `delete`).
 Two problems follow.
 
-First, the `GET` one. 4.1 said that a `GET` must be safe to repeat: browsers retry it, and caches and programs fetch
+First, the `GET` one. 4.1 said that a `GET` must change nothing, which makes it safe to repeat: browsers retry it, and caches and programs fetch
 it on their own. A program that follows every link on a page would cancel every order it can reach. Anything behind a
 `GET` address must never change anything.
 
@@ -820,9 +827,11 @@ lanes: Phone | Lunchbox
 Phone -> Lunchbox: POST /orders (Asha) // The first try.
 @ Lunchbox: stores receipt 101 // The order arrived.
 Lunchbox --x Phone: 201 + receipt 101 // The reply is lost.
-@ Phone: no answer, so it asks again // It cannot tell what happened.
+@ Phone: no answer, so it asks again // It cannot tell what happened, and it never saw the number 101.
 Phone -> Lunchbox: POST /orders (Asha) // The same request.
 Lunchbox -> Phone: 201 + receipt 102 // A second order. POST is not idempotent.
+Phone -> Lunchbox: GET /orders // Did the first try arrive too? The phone looks.
+Lunchbox -> Phone: 200 + receipts 101 and 102 // Both are Asha's. Now the phone knows the number 101.
 Phone -> Lunchbox: DELETE /orders/101 // Cancel the extra one.
 @ Lunchbox: order 101 is removed // The state changed.
 Lunchbox --x Phone: 204 // This reply is lost too.
@@ -833,7 +842,7 @@ Lunchbox -> Phone: 404 // The reply differs, but the state is the same: no order
 
 ::: why
 **Why nouns in the address and the action in the HTTP method?** The address says *what*, the HTTP method says *which
-action*. Four HTTP methods then serve every resource. A client that has never seen Lunchbox can guess that `GET /orders`
+action*. A few HTTP methods then serve every resource. A client that has never seen Lunchbox can guess that `GET /orders`
 reads and `POST /orders` creates. When the action is inside the address, nobody can guess.
 
 **Why plural nouns, `/orders` and `/orders/101`?** One rule for both addresses: `/orders` is the group, and what follows
@@ -852,6 +861,10 @@ Choose one, write it down, and keep it the same everywhere.
 
 **Why is `DELETE /orders` (the whole collection) not offered?** One address typed wrongly (the number forgotten) would then
 delete every order. A grey `405` cell is a deliberate choice: do not offer what you do not want to happen by accident.
+
+**Why does an empty `GET /orders` answer `200` and not `404` (5.1)?** The address `/orders` names the collection, and the
+collection exists even when it holds no orders, so the reply is `200` with `[]`. A `404` is for an address that names
+nothing, such as `/orders/999`.
 
 **Why a status code for each outcome?** The phone's code reads the first digit (4.2): 2 worked, 4 the sender must
 change something, 5 the server failed. The exact code tells it more: `201` has a `Location`, `204` has no body to read,
@@ -1248,18 +1261,25 @@ array. The angle brackets say the item type; use `Integer` for `int`. A wrong it
 end: `IndexOutOfBoundsException`.
 
 **Maps:** `Map<Integer, Receipt> m = new LinkedHashMap<>();` · `put(k, v)` · `get(k)` (`null` if absent) · `remove(k)`
-· `containsKey` · `values()`. A map key appears once. Lookup does not slow down as the map grows; a list search does.
+· `containsKey` · `values()`. `Map` is the type to talk to; `HashMap` and `LinkedHashMap` are classes to build. A map key
+appears once. Lookup does not slow down as the map grows; a list search does.
+
+**The store:** Every store method is `synchronized`: one request at a time runs any of them. `new ArrayList<>(orders)`
+builds a new list with the same items, a copy. `all()` returns the copy, so the reply cannot change while it is written.
 
 **Addresses:** `@GetMapping("/orders/{id}")` + `@PathVariable int id` (names must match). Noun in the address, action in the
-HTTP method: `GET /orders`, `GET /orders/{id}`, `POST /orders`, `DELETE /orders/{id}`.
+HTTP method: `GET /orders`, `GET /orders/{id}`, `POST /orders`, `DELETE /orders/{id}`. `@DeleteMapping("/orders/{id}")`
+answers `DELETE`. Its method returns `ResponseEntity.noContent().build()`: `204`, no body (the type is `ResponseEntity<Void>`).
 
 **Codes:** `200` read · `201` created + `Location` · `204` done, no body · `400` bad value · `404` no such thing · `405` not offered (`Allow` says what is).
 
 **Idempotent** = same state after one or many. `GET`, `PUT`, `DELETE` yes; `POST` no (a retry makes a duplicate).
 
-**Never:** an action in the address; change data on a `GET`; offer `DELETE` on a whole collection by accident; use
-`int` inside angle brackets; use the result of `get` as a number without a `null` test.
+**Never:** Put an action in the address. Change data on a `GET`. Offer `DELETE` on a whole collection by accident. Use
+`int` inside angle brackets. Use the result of `get` as a number without a `null` test.
 
-**Traps seen:** `List<String>.add(42)` · raw `List` (`Object cannot be converted`) · `get(3)` of three ·
-`int p = map.get(missing)` · `/orders/abc` → Spring's own 400 shape · second `DELETE` → 404 (not a bug).
+**Traps seen:** Adding `42` to a `List<String>` does not compile. A list with no angle brackets gives
+`Object cannot be converted`. `get(3)` on a list of three throws `IndexOutOfBoundsException`. `int p = map.get(missing)`
+crashes, because `null` cannot go into an `int`. `/orders/abc` gets Spring's own `400` shape. The second `DELETE`
+answers `404`, and that is not a bug.
 :::

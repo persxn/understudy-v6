@@ -1,8 +1,9 @@
 # State (update before every stop)
 
 **Status:** WORKING on the build phase. Deliverable 1 done (docs/REVIEW-1.md); Deliverable 2 done (docs/PRODUCT-PLAN.md); W1, W2, W3-core, W4, W5, W8 pilot done.
-**Next step:** the next Sonnet chapter (spring-boot ch5) to test whether the improved skills cut the
-attack-fix cost. Waiting on the owner: create a GitHub repo for Pages (public or private)?
+**Next step:** the outline-before-prose step: a `::: outline` (or outline.toml) per chapter listing each section's new
+words and language features and where each is introduced; `us chapter` checks the prose against it; add it to the
+learn/write-section skills; then measure on spring-boot ch6 (Sonnet). Waiting on the owner: GitHub repo for Pages?
 
 ## Environment
 - Repo: C:\Users\Calamity\understudy. JDK: C:\Users\Calamity\understudy-tools\jdk-25.0.5.1+2 (Temurin 25 LTS, portable).
@@ -36,3 +37,4 @@ attack-fix cost. Waiting on the owner: create a GitHub repo for Pages (public or
 - 2026-12-10 17:05: W13 done (`programs.txt` + `us chapter <book> chN [--view]`); learn skill uses it.
 - 2026-12-10 17:10: RUNNING: Sonnet sub-agent writes spring-boot ch5 (skills v2 + us chapter); `us cost` open ("ch5 by a Sonnet sub-agent"). When it reports: us cost stop spring-boot (needs a fresh snapshot), reader-attack score, compare with ch4 (15 write / 5 of 10 first score).
 - 2026-12-10 18:00: ch5 first draft 6/10 (ch4 was 5/10) at 11 points; fix pass RUNNING (us cost open "ch5 fix pass"). Next after it: us cost stop, us all, commit, then the outline-before-prose step (plan section 1) as the next lever.
+- 2026-12-10 18:10: ch5 fix pass done (3 points); whole ch5 ≈17 points vs ch4 ≈29. Next: outline-before-prose step (plan section 1).
