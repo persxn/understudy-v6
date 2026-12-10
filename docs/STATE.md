@@ -85,3 +85,5 @@ NEXT, in order:
 3. Add 1-2 anchors (e.g. MDN "An overview of HTTP", CC-BY-SA) to narrow scale variance (9.5 vs 2.9 per 1,000 now).
 4. Rework ch1-ch9 section by section with the page-read loop until each section >= 8 (budget across windows).
 5. Then ch11+ with the new loop; two writers at once allowed.
+- 2026-12-11 05:00: proof done (ch10 10.1: 7.4 -> 9.4, one round). Window 85%: resume one-shot set for 07:45. NEXT = step 2
+  (finish ch10 end parts with the per-section loop; expert read vs coverage.toml ch10), then steps 3-5 above.

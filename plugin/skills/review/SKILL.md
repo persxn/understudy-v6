@@ -31,7 +31,10 @@ For every finding, check it against the page, the runs (`us showrun`) and the so
 finding counts against the chapter. Then:
 - `us score <book> docs/review/<chN>-beginner.txt` → per-section and chapter reader score;
 - coverage score = 10 × (covered + 0.5 × thin) / required, from the expert file.
-**Done = both ≥ 8.** Below 8: fix the verified findings, re-run only the sections below 8 with a fresh reader.
+**Done = both ≥ 8.** Below 8, one round per section: a fixer verifies AND fixes in one pass (it marks each line
+`ok`/`no` as it works, and fixes the `ok` ones), then a FRESH reader reads the new `us text`, an independent verifier
+marks its lines, and `us score` decides. Spot-check two `no` verdicts per round (verifiers drift lenient). Measured:
+one round took ch10 10.1 from 7.4 to 9.4.
 Record both scores in `docs/findings-log.md`, and tag each verified finding's class there (rule of three: a class
 seen in three chapters becomes a `us lint` rule or a line in `write-section/traps.md`).
 
