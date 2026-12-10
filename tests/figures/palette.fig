@@ -1,0 +1,11 @@
+title: The seven highlight fills
+layer fills: Fills
+in fills: a = amber (hot); b = blue; c = teal; d = peach; e = violet; f = coral; g = green; h = shaded
+hot: a
+color: blue b
+color: teal c
+color: peach d
+color: violet e
+color: coral f
+color: green g
+shade: h

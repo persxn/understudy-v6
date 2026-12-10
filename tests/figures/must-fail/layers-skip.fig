@@ -1,0 +1,7 @@
+layer top: Top
+in top: a = first
+layer mid: Middle
+in mid: b = second
+layer low: Bottom
+in low: c = third
+a -> c

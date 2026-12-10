@@ -1,0 +1,11 @@
+actor a: client
+actor b: gateway
+actor c: auth
+actor d: orders
+actor e: billing
+actor f: shipping
+a -> b: request
+b -> c: check
+c -> d: create
+d -> e: charge
+e -> f: ship

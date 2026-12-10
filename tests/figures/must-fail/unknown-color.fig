@@ -1,0 +1,4 @@
+box a: start
+box b: end
+a -> b
+color: pink a

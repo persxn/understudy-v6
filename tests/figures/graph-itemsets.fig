@@ -1,0 +1,10 @@
+title: Two LR item sets
+shape: box
+node I0: E' → • E\nE → • E + T\nE → • T
+node I1: [E' → E •, $]\nE → E • + T
+node I2: E → T •
+I0 -> I1: E
+I0 -> I2: T
+hot: I1
+grammar: E → E + T | T
+legend: amber = the state the text is about

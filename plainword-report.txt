@@ -88,6 +88,8 @@ stackoverflowerror     x1   first in ch3 · 3.3 A container you can read
 orderservice           x2   first in ch3 · 3.3 A container you can read
 recursed               x1   first in ch3 · 3.3 A container you can read
 applicationcontext     x1   first in ch3 · 3.4 Spring wires Lunchbox
+ctl                    x2   first in ch3 · 3.4 Spring wires Lunchbox
+svc                    x3   first in ch3 · 3.4 Spring wires Lunchbox
 milliseconds           x1   first in ch3 · 3.4 Spring wires Lunchbox
 single-constructor     x1   first in ch3 · 3.4 Spring wires Lunchbox
 testable               x2   first in ch3 · 3.4 Spring wires Lunchbox

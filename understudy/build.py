@@ -511,6 +511,20 @@ class Chapter:
         json.loads(cfg)
         return f'<div class="widget" data-widget="{name}" data-cfg="{html.escape(cfg)}"><noscript>This widget needs JavaScript.</noscript></div>'
 
+    def d_figure(self, a, inner):
+        """W4: a figure from a text spec (docs/FIGURE-SPEC.md); problems found by figure.check fail the build."""
+        from understudy import figure
+        spec = "\n".join(inner)
+        try:
+            svg = figure.render(spec)
+        except figure.FigureError as e:
+            problem(f"{self.slug}/{self.cur_section}: figure: {e}")
+            return ""
+        for p in figure.check(svg):
+            problem(f"{self.slug}/{self.cur_section}: figure: {p}")
+        cap = a.get("caption", "")
+        return f'<figure class="fig">{svg}{("<figcaption>" + self.inline(html.escape(cap)) + "</figcaption>") if cap else ""}</figure>'
+
     def d_svg(self, a, inner):
         cap = a.get("caption", "")
         return f'<figure class="fig">{chr(10).join(inner)}{("<figcaption>" + self.inline(html.escape(cap)) + "</figcaption>") if cap else ""}</figure>'

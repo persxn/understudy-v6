@@ -1,0 +1,11 @@
+title: A machine that accepts strings ending in ab
+kind: graph
+start: S0
+accept: S2
+hot: S1
+S0 -> S0: b
+S0 -> S1: a
+S1 -> S1: a
+S1 -> S2: b
+S2 -> S0: b
+S2 => S1: a

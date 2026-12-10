@@ -724,6 +724,18 @@ confused: You rarely call `getBean` yourself: let beans be injected through cons
 :::
 
 ::: watch
+::: figure caption="What Spring wires for Lunchbox: each arrow is a constructor parameter (a socket); the dashed arrow says which class fits it."
+title: Lunchbox's beans
+box ctl: `MenuController`
+box svc: `MenuService`
+round pl: `PriceList` (interface)
+box np: `NormalPrices`
+ctl -> svc: needs
+svc -> pl: needs
+np ..> pl: implements
+hot: np
+:::
+
 ::: frames
 **1. Scan.** `@SpringBootApplication` includes `@ComponentScan`: search `com.example.lunchbox` and below. Found:
 `MenuController` (`@RestController`), `MenuService` (`@Service`), `NormalPrices` (`@Component`).
