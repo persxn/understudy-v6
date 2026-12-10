@@ -59,6 +59,7 @@ class Book:
         self.terms = {}        # id -> {term, plain, textbook, letters, confused, read, chapter, section}
         self.sections = []     # dicts: id, title, chapter, needs, teaches, time
         self.cards = []
+        self.glossed = set()   # terms explained in plain words before their full definition
         self.questions = []
         self.runs = {}
         rd = self.dir / "runs"
@@ -198,6 +199,7 @@ class Chapter:
         self.worked_kinds = set()
         self.qcount = 0
         self.ph = []
+        self.answers = []
 
     # placeholders keep generated HTML away from Markdown
     def hold(self, h):
@@ -303,7 +305,9 @@ class Chapter:
     def d_q(self, a, inner):
         d = kv(inner)
         self.qcount += 1
+        self.sec_q = getattr(self, "sec_q", 0) + 1
         qid = f"{self.slug}-{self.cur_section}-q{self.qcount}"
+        qlabel = f"Q{self.cur_num}.{self.sec_q}" if getattr(self, "cur_num", "") else f"Q{self.qcount}"
         typ = a.get("type", "text")
         kind = a.get("kind")
         if kind and kind not in self.worked_kinds:
@@ -324,6 +328,7 @@ class Chapter:
         if len(spec["hints"]) < 2: problem(f"{qid}: needs two hints (hint ladder)")
         if not d.get("solution"): problem(f"{qid}: needs a solution")
         self.book.questions.append({"id": qid, "section": self.cur_section, "chapter": self.slug})
+        self.answers.append((qlabel, spec["solution"]))
         if typ == "choice":
             opts = "".join(f'<label class="opt"><input type="radio" name="{qid}" value="{i}"> <span>{self.md(c)}</span></label>'
                            for i, c in enumerate(spec["choices"]))
@@ -335,7 +340,7 @@ class Chapter:
             unit = f'<span class="unit">{html.escape(spec["unit"])}</span>' if spec["unit"] else ""
             field = f'<div class="ansrow"><input class="ans" type="text" {im} aria-label="Your answer">{unit}</div>'
         data = html.escape(json.dumps(spec, ensure_ascii=False))
-        return (f'<div class="q" id="{qid}" data-q="{data}"><div class="q-text">{self.md(qtext)}</div>{field}'
+        return (f'<div class="q" id="{qid}" data-q="{data}"><div class="q-text"><span class="qnum">{qlabel}</span>{self.md(qtext)}</div>{field}'
                 f'<div class="q-btns"><button class="btn check" type="button">Check</button>'
                 f'<button class="btn ghost reveal" type="button">Show solution</button>'
                 f'<button class="btn ghost askai" type="button" title="Copy a ready prompt for any chatbot">Ask any AI</button></div>'
@@ -389,6 +394,14 @@ class Chapter:
             return f'<figure class="term {cls}"><figcaption><span>{label}</span><button class="wrap-btn" type="button" aria-label="Wrap long lines">wrap</button></figcaption><pre tabindex="0">{cmd_lines}</pre></figure>'
         def fmt(cmd, out):
             o = out
+            if "from" in a and a["from"] in o:
+                o = "… (earlier lines cut)\n" + o[o.index(a["from"]):]
+            elif "from" in a:
+                problem(f"run {rid}: from={a['from']!r} not found in the output")
+            if "tail" in a:
+                lines = o.split("\n")
+                if len(lines) > int(a["tail"]):
+                    o = "… (earlier lines cut)\n" + "\n".join(lines[-int(a["tail"]):])
             if cut and o.count("\n") > cut:
                 o = "\n".join(o.split("\n")[:cut]) + "\n… (cut here; the rest is in the full log)"
             return f'<span class="prompt">$ </span><span class="cmd">{html.escape(display_cmd(cmd))}</span>\n{html.escape(o)}'
@@ -483,6 +496,8 @@ class Chapter:
             else:
                 lines = lines[1:]
             sid = meta.get("id") or slug(title)
+            self.cur_num = title.split(" ")[0] if re.match(r"^\d+(\.\d+)+$", title.split(" ")[0]) else ""
+            self.sec_q = 0
             self.cur_section = sid
             teaches = [slug(x) for x in meta.get("teaches", "").split(",") if x]
             needs = [slug(x) for x in meta.get("needs", "").split(",") if x]
@@ -492,6 +507,8 @@ class Chapter:
                 self.book.sections.append({"id": sid, "title": re.sub(r"^\d+(\.\d+)*\s+", "", title), "num": title.split(" ")[0],
                                            "chapter": self.slug, "teaches": teaches, "needs": needs, "time": int(meta.get("time", 20))})
             body = self.render_blocks(lines)
+            self.book.glossed.update(slug(x) for x in meta.get("glosses", "").split(",") if x)
+            body = autolink(self.book, body, sid, self.slug)
             if kind == "lesson":
                 for t in teaches:
                     if t not in self.book.terms or self.book.terms[t]["section"] != sid:
@@ -503,6 +520,58 @@ class Chapter:
             out.append(f'<section class="sec sec-{kind}" id="{sid}" data-sec="{sid}"><h2><a href="#{sid}">{html.escape(title)}</a></h2>{body}'
                        + (f'<button class="lost" type="button" data-sec="{sid}">Lost me here</button>' if kind == "lesson" else "") + "</section>")
         return "\n".join(out), toc
+
+
+SKIP_TAGS = {"a", "code", "pre", "h1", "h2", "h3", "h4", "svg", "figcaption", "summary", "dt", "article", "button", "label", "select", "textarea", "script"}
+
+
+def distinctive(term):
+    """Terms that cannot be ordinary English words: acronyms, hyphenated names, annotations."""
+    return bool(re.search(r"[A-Z]{2,}|-|@|\d", term))
+
+
+def autolink(book, body, sid, chslug):
+    """Link the first use of each earlier-defined term in a section to its card; warn when a distinctive term
+    appears before the section that defines it."""
+    order = {s["id"]: i for i, s in enumerate(book.sections)}
+    here = order.get(sid)
+    if here is None:
+        return body
+    earlier = [(k, t) for k, t in book.terms.items() if order.get(t["section"], 10**6) < here]
+    sec_pos = {sec: i for i, sec in enumerate(book.all_sections)}
+    later = [(k, t) for k, t in book.term_index.items() if sec_pos.get(t["section"], -1) > sec_pos.get(sid, 10**6) and distinctive(t["term"]) and k not in book.glossed]
+    parts = re.split(r"(<[^>]+>)", body)
+    stack, done = [], set()
+    for i, part in enumerate(parts):
+        if part.startswith("<"):
+            m = re.match(r"<(/?)([a-zA-Z0-9]+)", part)
+            if m and not part.endswith("/>"):
+                tag = m.group(2).lower()
+                if m.group(1):
+                    if tag in stack:
+                        while stack and stack.pop() != tag:
+                            pass
+                elif tag not in ("br", "img", "input", "hr", "path", "rect", "circle", "line"):
+                    stack.append(tag)
+            continue
+        if not part.strip() or SKIP_TAGS & set(stack):
+            continue
+        for k, t in sorted(earlier, key=lambda kt: -len(kt[1]["term"])):
+            if k in done:
+                continue
+            name = t["term"].lstrip("@")
+            flags = 0 if distinctive(t["term"]) else re.I
+            m = re.search(r"(?<![\w@/.-])(" + re.escape(name) + r")(?![\w-])", part, flags)
+            if m:
+                href = f"#def-{k}" if t["chapter"] == chslug else f"{t['chapter']}.html#def-{k}"
+                part = part[:m.start()] + f'<a class="t" href="{href}" data-t="{k}">{m.group(1)}</a>' + part[m.end():]
+                done.add(k)
+        for k, t in later:
+            if re.search(r"(?<![\w@/.-])" + re.escape(t["term"].lstrip("@")) + r"(?![\w-])", part):
+                problem(f"{chslug}/{sid}: '{t['term']}' is used before section {t['section']} defines it", "warn")
+                later = [x for x in later if x[0] != k]
+        parts[i] = part
+    return "".join(parts)
 
 
 def strip_md(s):
@@ -554,6 +623,20 @@ def build(name):
         if f.is_file(): shutil.copy(f, SITE / "assets" / f.name)
     if (book.dir / "widgets.js").exists(): shutil.copy(book.dir / "widgets.js", out / "widgets.js")
     chapters = [Chapter(book, book.dir / f"{c}.md") for c in book.meta["chapters"] if (book.dir / f"{c}.md").exists()]
+    # pre-scan: where is every term defined? (so a term used *before* its section can be caught)
+    book.term_index, book.all_sections = {}, []
+    for ch in chapters:
+        cur = None
+        lines = ch.body.split("\n")
+        for i, l in enumerate(lines):
+            if l.startswith("## "):
+                nxt = lines[i + 1] if i + 1 < len(lines) else ""
+                cur = args_of(nxt.strip("{} ")).get("id") if nxt.startswith("{") else slug(l[3:])
+                book.all_sections.append(cur)
+            m = re.match(r"^\s*:::\s*define\s+(\S+)", l)
+            if m:
+                term = next((x.split(":", 1)[1].strip() for x in lines[i + 1:i + 4] if x.startswith("term:")), m.group(1))
+                book.term_index[slug(m.group(1))] = {"term": term, "section": cur}
     rendered = []
     for ch in chapters:
         body, toc = ch.render()
@@ -583,9 +666,12 @@ def build(name):
         head = (f'<div class="ch-head" style="--chc:{graph["chapters"][i]["colour"]}"><p class="kicker">Chapter {ch.num}</p><h1>{html.escape(ch.meta.get("title", ""))}</h1>'
                 f'<p class="promise">{ch.md(ch.meta.get("promise", ""))}</p><p class="meta">About {html.escape(ch.meta.get("time", ""))} · <a href="print-{ch.slug}.html">Print edition</a></p></div>'
                 f'<details class="toc" open><summary>In this chapter</summary><ol>{nav}</ol></details>')
-        foot = f'<nav class="ch-nav">{prev}{nxt}</nav>'
+        answers = "".join(f'<li><b>{lab}</b> {sol}</li>' for lab, sol in ch.answers)
+        foot = (f'<section class="print-only print-answers"><h2>Answers to "Your turn"</h2><ol class="ans-list">{answers}</ol></section>'
+                f'<nav class="ch-nav">{prev}{nxt}</nav>')
         (out / f"{ch.slug}.html").write_text(page(book, f"{ch.meta.get('title')} · {book.meta['title']}", head + body + foot, data=common, cls="chapter"), encoding="utf-8")
-        (out / f"print-{ch.slug}.html").write_text(page(book, f"Print · {ch.meta.get('title')}", head + body, data=common, cls="chapter print-edition"), encoding="utf-8")
+        note = '<p class="print-note small">Print edition: press Ctrl+P (or Share → Print on a phone). Answers to every question are at the end. <a href="print/' + ch.slug + '.pdf">Ready-made PDF</a> if this chapter has one.</p>'
+        (out / f"print-{ch.slug}.html").write_text(page(book, f"Print · {ch.meta.get('title')}", head + note + body + foot, data=common, cls="chapter print-edition"), encoding="utf-8")
     # book home
     rows = "".join(f'<li class="chcard" style="--chc:{graph["chapters"][i]["colour"]}"><a href="{ch.slug}.html"><span class="n">{ch.num}</span><span><b>{html.escape(ch.meta.get("title", ""))}</b><br><small>{ch.md(ch.meta.get("promise", "")).replace("<p>", "").replace("</p>", "")}</small></span></a></li>' for i, (ch, _, _) in enumerate(rendered))
     planned = "".join(f'<li class="chcard planned"><span class="n">{i}</span><span><b>{html.escape(t)}</b><br><small>Planned</small></span></li>'

@@ -1,0 +1,12 @@
+{
+ "id": "ch3-s6-fixed-package",
+ "when": "2026-12-10",
+ "steps": [
+  {
+   "cmd": "./mvnw -q package -DskipTests",
+   "out": "",
+   "exit": 0
+  }
+ ],
+ "hash": "66d90927e54f5add"
+}

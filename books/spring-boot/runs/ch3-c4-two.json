@@ -1,0 +1,12 @@
+{
+ "id": "ch3-c4-two",
+ "when": "2026-12-10",
+ "steps": [
+  {
+   "cmd": "java MiniContainer.java",
+   "out": "made ExamWeekPrices\nmade MenuService\nIdli: 25\nDosa: 35\nVada: 20\nSame object both times? true",
+   "exit": 0
+  }
+ ],
+ "hash": "39b38e5b796eb1d2"
+}

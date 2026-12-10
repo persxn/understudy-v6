@@ -180,3 +180,101 @@ cwd = "code/ch2/boot3-noget"
 start = "java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
 ready = "Started LunchboxApplication"
 steps = ["curl -sS http://localhost:8080/menu"]
+
+# ---------------- chapter 3
+[ch3-c1]
+cwd = "code/ch3/c1"
+steps = ["java Tight.java"]
+
+[ch3-c2]
+cwd = "code/ch3/c2"
+steps = ["java Injected.java"]
+
+[ch3-c3]
+cwd = "code/ch3/c3"
+steps = ["java Interfaces.java"]
+
+[ch3-c4]
+cwd = "code/ch3/c4"
+steps = ["java MiniContainer.java"]
+
+[ch3-c4-two]
+cwd = "code/ch3/c4-two"
+steps = ["java MiniContainer.java"]
+
+[ch3-c4-missing]
+cwd = "code/ch3/c4-missing"
+steps = ["java MiniContainer.java"]
+
+[ch3-c4-cycle]
+cwd = "code/ch3/c4-cycle"
+steps = ["java MiniContainer.java 2>&1 | head -8"]
+
+[ch3-s1-package]
+cwd = "code/ch3/s1"
+steps = ["./mvnw -q package -DskipTests"]
+step_timeout = 600
+
+[ch3-s1-run]
+cwd = "code/ch3/s1"
+start = "java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
+ready = "Same MenuService"
+timeout = 90
+steps = ["curl -sS http://localhost:8080/menu"]
+
+[ch3-s2-missing-package]
+cwd = "code/ch3/s2-missing"
+steps = ["./mvnw -q package -DskipTests"]
+step_timeout = 600
+
+[ch3-s2-missing-run]
+cwd = "code/ch3/s2-missing"
+start = "java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
+ready = "Same MenuService"
+timeout = 90
+
+[ch3-s3-two-package]
+cwd = "code/ch3/s3-two"
+steps = ["./mvnw -q package -DskipTests"]
+step_timeout = 600
+
+[ch3-s3-two-run]
+cwd = "code/ch3/s3-two"
+start = "java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
+ready = "Same MenuService"
+timeout = 90
+
+[ch3-s4-primary-package]
+cwd = "code/ch3/s4-primary"
+steps = ["./mvnw -q package -DskipTests"]
+step_timeout = 600
+
+[ch3-s4-primary-run]
+cwd = "code/ch3/s4-primary"
+start = "java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
+ready = "Same MenuService"
+timeout = 90
+steps = ["curl -sS http://localhost:8080/menu"]
+
+[ch3-s5-cycle-package]
+cwd = "code/ch3/s5-cycle"
+steps = ["./mvnw -q package -DskipTests"]
+step_timeout = 600
+
+[ch3-s5-cycle-run]
+cwd = "code/ch3/s5-cycle"
+start = "java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
+ready = "Same MenuService"
+timeout = 90
+
+[ch3-s6-fixed-package]
+cwd = "code/ch3/s6-fixed"
+steps = ["./mvnw -q package -DskipTests"]
+step_timeout = 600
+
+[ch3-s6-fixed-run]
+cwd = "code/ch3/s6-fixed"
+start = "java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
+ready = "Same MenuService"
+timeout = 90
+steps = ["curl -sS http://localhost:8080/menu"]

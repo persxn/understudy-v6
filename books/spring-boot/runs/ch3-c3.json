@@ -1,0 +1,12 @@
+{
+ "id": "ch3-c3",
+ "when": "2026-12-10",
+ "steps": [
+  {
+   "cmd": "java Interfaces.java",
+   "out": "Normal week:\nIdli: 30\nDosa: 40\nVada: 25\nExam week:\nIdli: 25\nDosa: 35\nVada: 20",
+   "exit": 0
+  }
+ ],
+ "hash": "1a41c24b16df8ea4"
+}

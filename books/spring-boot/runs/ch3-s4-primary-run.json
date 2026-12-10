@@ -1,0 +1,18 @@
+{
+ "id": "ch3-s4-primary-run",
+ "when": "2026-12-10",
+ "steps": [
+  {
+   "cmd": "curl -sS http://localhost:8080/menu",
+   "out": "[{\"name\":\"Idli\",\"price\":30},{\"name\":\"Dosa\",\"price\":40},{\"name\":\"Vada\",\"price\":25}]",
+   "exit": 0
+  }
+ ],
+ "server": {
+  "cmd": "java -jar target/lunchbox-0.0.1-SNAPSHOT.jar",
+  "out": "\n  .   ____          _            __ _ _\n /\\\\ / ___'_ __ _ _(_)_ __  __ _ \\ \\ \\ \\\n( ( )\\___ | '_ | '_| | '_ \\/ _` | \\ \\ \\ \\\n \\\\/  ___)| |_)| | | | | || (_| |  ) ) ) )\n  '  |____| .__|_| |_|_| |_\\__, | / / / /\n =========|_|==============|___/=/_/_/_/\n\n :: Spring Boot ::                (v4.2.0)\n\n2026-12-10T11:52:44.848+05:30  INFO 10436 --- [lunchbox] [           main] c.example.lunchbox.LunchboxApplication   : Starting LunchboxApplication v0.0.1-SNAPSHOT using Java 25.0.5.1 with PID 10436 (C:\\Users\\you\\understudy\\books\\spring-boot\\code\\ch3\\s4-primary\\target\\lunchbox-0.0.1-SNAPSHOT.jar started by you in C:\\Users\\you\\understudy\\books\\spring-boot\\code\\ch3\\s4-primary)\n2026-12-10T11:52:44.852+05:30  INFO 10436 --- [lunchbox] [           main] c.example.lunchbox.LunchboxApplication   : No active profile set, falling back to 1 default profile: \"default\"\n2026-12-10T11:52:45.653+05:30  INFO 10436 --- [lunchbox] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8080 (http)\n2026-12-10T11:52:45.666+05:30  INFO 10436 --- [lunchbox] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]\n2026-12-10T11:52:45.667+05:30  INFO 10436 --- [lunchbox] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]\n2026-12-10T11:52:45.699+05:30  INFO 10436 --- [lunchbox] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 798 ms\n2026-12-10T11:52:46.024+05:30  INFO 10436 --- [lunchbox] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'\n2026-12-10T11:52:46.050+05:30  INFO 10436 --- [lunchbox] [           main] c.example.lunchbox.LunchboxApplication   : Started LunchboxApplication in 1.53 seconds (process running for 1.89)\nBeans in the container: 152\nSame MenuService both times? true\n2026-12-10T11:52:46.214+05:30  INFO 10436 --- [lunchbox] [nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'\n2026-12-10T11:52:46.214+05:30  INFO 10436 --- [lunchbox] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'\n2026-12-10T11:52:46.215+05:30  INFO 10436 --- [lunchbox] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms",
+  "stopped_by_runner": true,
+  "exit": null
+ },
+ "hash": "6a04b9d85ef76d8c"
+}

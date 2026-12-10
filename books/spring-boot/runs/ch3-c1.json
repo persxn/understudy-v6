@@ -1,0 +1,12 @@
+{
+ "id": "ch3-c1",
+ "when": "2026-12-10",
+ "steps": [
+  {
+   "cmd": "java Tight.java",
+   "out": "Idli: 30\nDosa: 40\nVada: 25",
+   "exit": 0
+  }
+ ],
+ "hash": "5bde52a42d6cc96b"
+}

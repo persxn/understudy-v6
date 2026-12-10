@@ -360,6 +360,11 @@
   /* ---------- start ---------- */
   document.addEventListener("DOMContentLoaded", () => {
     wrapTables(); codeWrap(); trackSeen();
+    // printing: every folded box opens, so nothing is lost on paper
+    const openAll = () => $$("details").forEach(d => { if (!d.open) { d.dataset.wasClosed = "1"; d.open = true; } });
+    window.addEventListener("beforeprint", openAll);
+    window.addEventListener("afterprint", () => $$("details[data-was-closed]").forEach(d => { d.open = false; delete d.dataset.wasClosed; }));
+    if (document.body.classList.contains("print-edition")) openAll();
     const mb = $("#menu-btn"); if (mb) mb.onclick = menu;
     $$(".q").forEach(initQ);
     $$(".seq").forEach(initSeq);

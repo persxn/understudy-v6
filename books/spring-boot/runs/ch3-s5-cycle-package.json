@@ -1,0 +1,12 @@
+{
+ "id": "ch3-s5-cycle-package",
+ "when": "2026-12-10",
+ "steps": [
+  {
+   "cmd": "./mvnw -q package -DskipTests",
+   "out": "",
+   "exit": 0
+  }
+ ],
+ "hash": "f4da88a96c93edb3"
+}

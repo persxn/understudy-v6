@@ -1,0 +1,12 @@
+{
+ "id": "ch3-c4-cycle",
+ "when": "2026-12-10",
+ "steps": [
+  {
+   "cmd": "java MiniContainer.java 2>&1 | head -8",
+   "out": "made NormalPrices\nException in thread \"main\" java.lang.StackOverflowError\n\tat java.base/java.lang.Class.privateGetDeclaredConstructors(Class.java:2976)\n\tat java.base/java.lang.Class.getDeclaredConstructors(Class.java:2354)\n\tat MiniContainer.get(MiniContainer.java:16)\n\tat MiniContainer.get(MiniContainer.java:20)\n\tat MiniContainer.get(MiniContainer.java:20)\n\tat MiniContainer.get(MiniContainer.java:20)",
+   "exit": 0
+  }
+ ],
+ "hash": "2276c381608631b2"
+}

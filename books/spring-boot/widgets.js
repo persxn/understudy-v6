@@ -125,4 +125,32 @@
     };
     w.addEventListener("input", run); w.addEventListener("change", run); run();
   });
+
+  /* 3.5 the wiring rules Spring applies to MenuService(PriceList prices) */
+  widget("wiring", w => {
+    w.innerHTML = `<h4><span class="tag tag-change">Try it</span> Wire MenuService(PriceList prices)</h4>
+      <div class="switch" style="flex-direction:column;align-items:stretch">
+      ${[["n", "NormalPrices is a @Component", true], ["e", "ExamWeekPrices is a @Component", false], ["np", "@Primary on NormalPrices", false], ["ep", "@Primary on ExamWeekPrices", false], ["cy", "MenuService also needs OrderService, which needs MenuService", false]]
+        .map(([k, t, on]) => `<label style="display:flex;gap:10px;align-items:center;min-height:44px;font-weight:700;margin:0"><input type="checkbox" data-k="${k}" ${on ? "checked" : ""} style="width:22px;height:22px;flex:none"> ${t}</label>`).join("")}</div>
+      <label for="wq">@Qualifier on the parameter</label><select id="wq"><option value="">(none)</option><option>normalPrices</option><option>examWeekPrices</option></select>
+      <div class="out" aria-live="polite"></div>`;
+    const q = s => w.querySelector(s), on = k => q(`[data-k="${k}"]`).checked, out = q(".out");
+    const prices = { normalPrices: [30, 40, 25], examWeekPrices: [25, 35, 20] };
+    const fail = (desc, action) => `<p class="big-num" style="color:var(--bad)">APPLICATION FAILED TO START</p><figure class="term"><figcaption>Description · Action</figcaption><pre>${esc(desc)}\n\nAction:\n${esc(action)}</pre></figure>`;
+    const ok = bean => { const [a, b, c] = prices[bean]; return `<p class="big-num" style="color:var(--ok)">Started ✓ → ${bean}</p><figure class="term"><figcaption>curl http://localhost:8080/menu</figcaption><pre>[{"name":"Idli","price":${a}},{"name":"Dosa","price":${b}},{"name":"Vada","price":${c}}]</pre></figure>`; };
+    const run = () => {
+      const cands = [];
+      if (on("n")) cands.push("normalPrices"); if (on("e")) cands.push("examWeekPrices");
+      const qual = q("#wq").value;
+      if (on("cy")) { out.innerHTML = fail("The dependencies of some of the beans in the application context form a cycle:\n   menuController\n┌─────┐\n|  menuService\n↑     ↓\n|  orderService\n└─────┘", "Remove the dependency cycle between beans."); return; }
+      if (qual) { out.innerHTML = cands.includes(qual) ? ok(qual) : fail(`Parameter 0 of constructor in MenuService required a bean of type 'PriceList' that could not be found.\n(The injection point has @Qualifier("${qual}"), and no such bean exists.)`, "Consider defining a bean of type 'PriceList' in your configuration."); return; }
+      if (cands.length === 0) { out.innerHTML = fail("Parameter 0 of constructor in MenuService required a bean of type 'PriceList' that could not be found.", "Consider defining a bean of type 'PriceList' in your configuration."); return; }
+      if (cands.length === 1) { out.innerHTML = ok(cands[0]); return; }
+      const prim = cands.filter(c => (c === "normalPrices" && on("np")) || (c === "examWeekPrices" && on("ep")));
+      if (prim.length === 1) { out.innerHTML = ok(prim[0]); return; }
+      if (prim.length > 1) { out.innerHTML = fail("more than one 'primary' bean found among candidates: [examWeekPrices, normalPrices]", "Keep @Primary on one bean only."); return; }
+      out.innerHTML = fail("Parameter 0 of constructor in MenuService required a single bean, but 2 were found:\n\t- examWeekPrices\n\t- normalPrices", "Consider marking one of the beans as @Primary, updating the consumer to accept multiple beans, or using @Qualifier to identify the bean that should be consumed");
+    };
+    w.addEventListener("input", run); w.addEventListener("change", run); run();
+  });
 })();

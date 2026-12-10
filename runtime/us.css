@@ -340,3 +340,27 @@ textarea.ans { font-family: var(--font); resize: vertical; }
 .toc a { display: inline; padding: 0; line-height: 1.5; }
 .toc li { padding: 3px 0; }
 @media (max-width: 480px) { .bt { display: none; } }
+.widget .term pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.qnum { display: inline-block; font: 800 .8rem var(--mono); margin-right: 8px; padding: 1px 6px; border: 2px solid var(--line); border-radius: 6px; background: var(--soft); }
+.q-text .qnum + p { display: inline; }
+.print-only { display: none; }
+@media print {
+  .print-only { display: block !important; }
+  .q .ansrow, .q textarea.ans, .opt input, .cards, .part-already, .readiness details > p .btn, .print-note { display: none !important; }
+  .opt { border: 0; padding: 0 0 0 10pt; min-height: 0; } .opt::before { content: "○ "; }
+  .opts { gap: 2pt; margin: 2pt 0; }
+  .part-question, .part-breath, .part-worked, .part-fast, .part-trap, .part-analogy, .part-note, .part-hook, .part-box, .part-piece, .part-whole, .part-cheat, .defcard, .q { padding: 1pt 6pt 3pt; margin: 5pt 0; border-radius: 4pt; }
+  .part-h { margin: 7pt 0 2pt; gap: 4pt; } .tag { font-size: 6.4pt; padding: 1.5pt 3pt; }
+  .defcard h4 { margin: 4pt 0 2pt; font-size: 10pt; } .def-row { padding: 1.5pt 0; } .def-row dt { font-size: 6.4pt; }
+  .steps li { padding: 2pt 0 2pt 18pt; } .steps li::before { width: 13pt; height: 13pt; font-size: 7pt; top: 3pt; }
+  .steps .st-why { font-size: 8.6pt; }
+  .sec { margin: 10pt 0 14pt; } .q-text { font-weight: 600; } .qnum { font-size: 7pt; border-width: 1pt; }
+  p, ul, ol { margin: 3pt 0; } h1 { font-size: 20pt; } h4 { margin: 6pt 0 2pt; }
+  code { border: 0; padding: 0; background: none; font-size: .92em; }
+  .fig { padding: 3pt; } .fig svg { max-height: 62mm; width: auto; margin: 0 auto; }
+  .runs .term, figure { margin: 4pt 0; } .term pre, .code pre { padding: 3pt 4pt; } .code code > span { padding-left: 2.6em; }
+  .print-answers { column-span: none; } .ans-list { padding-left: 1.1em; font-size: 8.6pt; } .ans-list li { break-inside: avoid; margin: 2pt 0; } .ans-list p { display: inline; margin: 0; }
+  .stamp { font-size: 6.6pt; }
+}
+@media print { .print-answers h2 { font-size: 13pt; border-bottom: 1pt solid #000; } .ans-list { list-style: none; padding-left: 0; } }

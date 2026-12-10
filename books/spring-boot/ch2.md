@@ -40,7 +40,7 @@ Do you know what `@RestController` and `@GetMapping` do? || `@RestController` ma
 :::
 
 ## 2.1 Someone else's code: libraries and Maven
-{id=libs teaches=library,dependency,maven needs=class,method time=40}
+{id=libs teaches=library,dependency,maven needs=class,method time=40 glosses=json}
 
 ::: already
 Can you read the coordinates `tools.jackson.core:jackson-databind:3.1.8` and say why Maven, not you, should

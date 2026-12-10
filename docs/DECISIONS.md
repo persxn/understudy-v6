@@ -31,3 +31,19 @@ it lies), game skill tree (pretty, but wide), metro map (chosen), focus view (ch
   it is taught" check, and a cycle is a build error.
 - No UI bugs by test: headless browser at 360/390/768/1280/1920 px, light and dark; asserts no page scrolls
   sideways, no overlapping stations or labels, taps >= 44 px, pinch/pan/fit work, keyboard reaches every station.
+
+**D6 (2026-12-10) Book source = Markdown + `:::` directives + `{= =}` computed numbers.** Options weighed: raw HTML
+(precise but ~3x the tokens), JSON/YAML specs only (machine-friendly, unreadable prose), Markdown with directives
+(chosen: cheap to write, readable in Git, every structure the checks need is explicit). Numbers from real output
+via `out()`/`grab()` inside `{= =}`.
+
+**D7 (2026-12-10) Metro map v1 = one trunk + dependency arcs (amends D5).** A 2-D layered map needs pan/zoom and
+still crowds at 360 px. One vertical trunk (stations = sections, chapter-coloured segments, interchanges as
+pills) with arcs in a fixed 66 px gutter can never overflow, keeps full-width labels, and is measured from the
+real rows after layout. The 2-D map remains a candidate for the bookshelf level (book-to-book) in Deliverable 2.
+
+**D8 (2026-12-10) Real output is captured once, cached by hash, scrubbed, committed.** `books/<b>/runs/*.json`
+are committed so a book builds without Java; a changed program or spec makes its run stale and the build says so.
+
+**D9 (2026-12-10) Print = the same page with a print stylesheet; PDF made by the browser's own print engine.**
+Folds open before printing; answers collected at the end; widgets hidden; steppers print as lists.

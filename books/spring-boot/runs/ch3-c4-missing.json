@@ -1,0 +1,12 @@
+{
+ "id": "ch3-c4-missing",
+ "when": "2026-12-10",
+ "steps": [
+  {
+   "cmd": "java MiniContainer.java",
+   "out": "Exception in thread \"main\" java.lang.Exception: No component for Prices\n\tat MiniContainer.get(MiniContainer.java:29)\n\tat MiniContainer.get(MiniContainer.java:20)\n\tat MiniContainer.main(MiniContainer.java:33)",
+   "exit": 1
+  }
+ ],
+ "hash": "4d65a224a4c14c0d"
+}

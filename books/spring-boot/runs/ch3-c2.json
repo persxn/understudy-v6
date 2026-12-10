@@ -1,0 +1,12 @@
+{
+ "id": "ch3-c2",
+ "when": "2026-12-10",
+ "steps": [
+  {
+   "cmd": "java Injected.java",
+   "out": "Idli: 30\nDosa: 40\nVada: 25",
+   "exit": 0
+  }
+ ],
+ "hash": "24bd0bff3cb2c9a4"
+}
