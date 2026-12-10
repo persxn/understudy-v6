@@ -10,3 +10,4 @@
 | 2026-12-10 | ch6 by a Sonnet sub-agent (outline first) | Sonnet 5.5 sub-agent, skills v3 (outline first) | 29 | 3 | 26 | 85.7 |
 | 2026-12-10 | ch6 fix pass after reader attack (Sonnet sub-agent) | unrecorded | 13 | 2 | 16 | 5.6 |
 | 2026-12-10 | ch7 by a Sonnet sub-agent (per-section self-check, 4-new cap) | Sonnet 5.5 sub-agent, skills v4 (self-check, cap) | 16 | 2 | 23 | 82.8 |
+| 2026-12-11 | ch7 fix pass (Sonnet sub-agent; runs alongside UI work, so the reading includes both) | unrecorded | 19 | 3 | 12 | 2.0 |

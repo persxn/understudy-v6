@@ -13,11 +13,11 @@ It is also risky, because the jar that was tested is no longer the jar that runs
 
 This chapter moves what changes out of the jar. The jar is built once. The numbers it needs are given to it when it starts.
 
-**The one picture of this chapter: a ladder.** Spring can find the same setting name in several places. It looks from the top
-rung down, and the first rung that has the name gives the answer.
+**The one picture of this chapter: a ladder.** Spring can find the same setting name in several places. Each place is one
+**rung**, one step of the ladder. Spring looks from the top rung down, and the first rung that has the name gives the answer.
 
 ::: svg caption="The ladder for the name lunchbox.discount. Spring asks rung 1 first. A rung that does not have the name is skipped. The first rung that has it wins. 7.1 uses rungs 1, 2 and 4. 7.3 adds rung 3."
-<svg viewBox="0 0 360 262" role="img" aria-label="A ladder of four rungs, from the top: 1 the command line, for example --lunchbox.discount=5; 2 an environment variable, for example LUNCHBOX_DISCOUNT=5; 3 a file application-profile.properties; 4 the file application.properties inside the jar, which says lunchbox.discount=0. The first rung that has the name wins.">
+<svg viewBox="0 0 360 262" role="img" aria-label="A ladder of four rungs. Spring asks from the top, and the first answer wins. 1 the command line, for example --lunchbox.discount=5. 2 an environment variable, for example LUNCHBOX_DISCOUNT=5. 3 a profile file (7.3), for example application-exam-week.properties. 4 the file inside the jar, application.properties: lunchbox.discount=0. A secret (7.3) is on no rung of any file: it normally comes in on rung 2.">
 <g font-size="12">
 <text x="8" y="16" font-weight="800">Spring asks from the top. First answer wins.</text>
 <rect x="8" y="26" width="344" height="44" rx="6" fill="#63e6be" stroke="#141414" stroke-width="2.5"/>
@@ -33,13 +33,13 @@ rung down, and the first rung that has the name gives the answer.
 <text x="18" y="195" font-weight="800" style="fill:#141414">4  the file inside the jar</text>
 <text x="18" y="212" class="mono" style="fill:#141414">application.properties: lunchbox.discount=0</text>
 <text x="8" y="240" font-size="12">A secret (7.3) is on no rung of any file:</text>
-<text x="8" y="256" font-size="12">it comes in on rung 2 only.</text>
+<text x="8" y="256" font-size="12">it normally comes in on rung 2.</text>
 </g>
 </svg>
 :::
 
 A note on words. In this chapter a **setting** is the plain word for a name and a value that the program reads when it starts.
-Its official name, from 7.1, is **property**. A **jar** is the one file that holds the built program. A **rung** is one place on the ladder.
+Its official name, from 7.1, is **property**. A **jar** is the one file that holds the built program. A **rung** is one step of the ladder: one place where Spring looks.
 
 ::: readiness
 Where did you type `spring.datasource.url=jdbc:h2:file:./target/lunchbox` in chapter 6, and when does Spring read it? || In `application.properties`, a file inside the jar. Spring reads it when the program starts. 7.1 starts from there. || sources
@@ -96,7 +96,8 @@ hint: Keep the field `private final int discount`, and write `30 - discount` ins
 ::: steps
 `lunchbox.discount=0` | One setting: a name, an equals sign, a value. The dot is part of the name. The first word, `lunchbox`, is ours. It keeps our names apart from Spring's own, such as `spring.datasource.url`. Everything on the right of `=` is plain text.
 `private final int discount;` | A field that holds the number. It is set once and never changed, as in chapter 3.
-`@Value("${lunchbox.discount}")` | **New: `@Value`.** The mark sits on the constructor parameter, and the text in the quotes is the blank to fill: `${lunchbox.discount}` is a **placeholder**, a hole in a text. Spring finds the name between `${` and `}`, looks the name up as a setting, and puts the value into the hole. Here the whole text is one hole.
+`@Value("${lunchbox.discount}")` | **New: `@Value`.** The mark sits on the constructor parameter. It means: fill this parameter from a setting. The text in the quotes is the blank to fill.
+`${lunchbox.discount}` | The blank is a **placeholder**: a hole in a text, written `${name}`. Spring takes the name between `${` and `}`, looks the name up as a setting, and puts the value into the hole. With the file of Piece 36 the value is `0`.
 `int discount` | The file holds only text. The parameter is an `int`, so Spring turns the text `0` into the number 0 before the call.
 `30 - discount` | The normal price stays in the code. Only the discount comes from outside.
 Only two files changed | `MenuService` and `OrderService` still call `priceOf` as before, and the controllers are untouched.
@@ -156,8 +157,9 @@ order, from the top: the command line, then the environment, then the file insid
 ::: analogy
 Asking what a dish costs today. First you ask the person at the counter. If they do not know, you look at the price board by
 the door. If the board has nothing, you read the menu that was printed in your bag. The first answer you get is the one you use.
+The counter is the command line, the board is the environment, and the bag is the file in the jar.
 **Where it stops being true:** a person would trust whoever spoke last. Spring does not look at time at all. Only the rung
-counts: a value that was typed a year ago on the command line beats a value that was typed a minute ago in the file.
+counts. A word on the command line, set a year ago in a start-up script (a file that holds the start command), beats a value typed a minute ago in the file.
 :::
 :::
 
@@ -201,7 +203,7 @@ Command line -> Spring: 5 // The word --lunchbox.discount=5 is there. The search
 ::: why
 **Why take the number out of the jar?** The jar is built once and tested once. If the canteen's number is inside it, a new
 number means a new jar, and nobody can be sure that the new jar is the one that was tested. If the number comes in from
-outside, the same file runs in exam week and in a normal week. What is allowed to change between the two runs is only the
+outside, the same jar runs in exam week and in a normal week. What is allowed to change between the two runs is only the
 settings.
 
 **Why does the command line beat the environment, and the environment beat the file?** Each rung belongs to a smaller group.
@@ -293,7 +295,7 @@ solution: The command line has no answer, so Spring goes down to the environment
 :::
 
 Lunchbox does not start. The error is found at start, which is good: nobody sees a wrong menu. The message is hard to find, though:
-it is one line inside a long log. 7.2 gives a better message, and also stops values that are numbers but wrong.
+it is one line inside a long log. In the line above, ignore the long name at the start (`TypeMismatchException`). Find the word `five` at the end: it is the text that could not become an `int`. 7.2 gives a better message, and also stops values that are numbers but wrong.
 :::
 
 ::: wrong
@@ -322,30 +324,36 @@ name in capitals with an underscore: `LUNCHBOX_DISCOUNT=5`.
 :::
 :::
 
-::: real
+::: real in Git Bash
 Build your own copy of Piece 36 (`./mvnw clean package`). Run the jar three times with no rebuild: with no setting, with
 `--lunchbox.discount=5`, and with the environment variable. In Git Bash the environment variable is written before the command:
-`LUNCHBOX_DISCOUNT=5 java -jar target/lunchbox-0.0.1-SNAPSHOT.jar`. In PowerShell it is two steps, separated by a semicolon (`;`):
-`$env:LUNCHBOX_DISCOUNT = "5"; java -jar target\lunchbox-0.0.1-SNAPSHOT.jar`. (This book's own runs use Git Bash, so
-the PowerShell line is not run here.) After a PowerShell test, remove the variable with `Remove-Item Env:LUNCHBOX_DISCOUNT`, or it is still set in that window. Last,
+`LUNCHBOX_DISCOUNT=5 java -jar target/lunchbox-0.0.1-SNAPSHOT.jar`. Last,
 set it to 10 and also put `--lunchbox.discount=5` on the command line, and say which price you see before you look.
+:::
+
+::: real in PowerShell
+Use this box if you work in PowerShell. The run with no setting and the run with `--lunchbox.discount=5` are written as in the box above.
+Only the environment variable is different. It is two steps, separated by a semicolon (`;`):
+`$env:LUNCHBOX_DISCOUNT = "5"; java -jar target\lunchbox-0.0.1-SNAPSHOT.jar`. (This book's own runs use Git Bash, so
+this PowerShell line is not run here.) After a test, remove the variable with `Remove-Item Env:LUNCHBOX_DISCOUNT`, or it is still set in that window.
+Then do the last test of the box above.
 :::
 
 ::: hood Where Spring keeps the ladder, and what else is on it
 The ladder is an ordered list of property sources inside a Spring object called `Environment`. (This is not the operating
 system's environment of Step 3: the operating system's variables are only one rung of the list.) A lookup walks the list and returns
-the value from the first source that has the name. `@Value` asks the `Environment`, and so does the binder of 7.2. The command
+the value from the first source that has the name. `@Value` asks the `Environment`, and so does the binder (7.2 explains it). The command
 line rung is built from the `args` that `main` passes to `SpringApplication.run`. A `main` that did not pass them on would leave
 rung 1 empty.
 
 The ladder has more rungs than the three we ran. From Spring Boot's reference documentation (not run here, so check it for your version): a Java
 system property, set with `-Dlunchbox.discount=5` before `-jar`, is a rung between the command line and the environment; and files named
-`application.properties` that lie *next to* the jar, or in a folder called `config` there, are read and beat the one inside it.
-The lower rungs are what keeps the same jar usable in many places.
+`application.properties` in the folder where you run the command (not the folder where the jar lies), or in a folder called `config` inside that folder, are read and beat the one inside the jar.
+The rungs above the file in the jar are what keep the same jar usable in many places.
 
-The binder of 7.2 matches names in more than one way, called relaxed binding. From the reference documentation (not run here): in a
+The binder (7.2 explains it) matches names in more than one way, called relaxed binding. From the reference documentation (not run here): in a
 file, `lunchbox.exam-discount` and `lunchbox.examDiscount` mean the same setting, and in the environment the same setting is
-`LUNCHBOX_EXAMDISCOUNT`. The lab at the end of the chapter shows a line in an error message that names the rung a value came from.
+`LUNCHBOX_EXAMDISCOUNT`. 7.2 shows a line in an error message that names the rung a value came from, and the lab at the end of the chapter uses it.
 :::
 
 ::: keep
@@ -419,12 +427,12 @@ hint: Spring also has to be told to look for such records: put `@ConfigurationPr
 
 ::: steps
 `@ConfigurationProperties("lunchbox")` | **New.** It marks the record as one that Spring fills from settings. The text in the quotes is the **prefix**: the first part of the names. The component `discount` is matched with the setting `lunchbox.discount`.
-`@Validated` | **New.** In chapter 4, `@Valid` on a controller parameter asked Spring to check the rules. A settings record is not a controller parameter. `@Validated` on the record asks the same thing: check my rules when you fill me.
+`@Validated` | **New.** In chapter 4, `@Valid` on a controller parameter asked Spring to check the rules. A settings record is not a controller parameter. `@Validated` on the record asks the same thing: check my rules when you fill me. The name differs because this mark sits on a whole class, not on a parameter.
 `@Min(0) @Max(20) int discount` | The record of chapter 4, with two rules on its one component. 0 is no discount. 20 is a rule of the canteen, as the 10 plates were in chapter 4: Vada costs 25, and with 20 off it still costs {= 25-20 =}.
 `@ConfigurationPropertiesScan` | **New.** On the application class. Spring Boot looks through the package for records marked `@ConfigurationProperties` and makes each one a bean, filled from the settings. A settings record is not a `@Component`, so the component scan of chapter 3 does not find it.
 `NormalPrices(LunchboxSettings settings)` | The constructor asks for the record by its type, as in chapter 3. There is no `@Value` any more, and the name `lunchbox.discount` is written in one place only.
 `settings.discount()` | The reading method of a record (chapter 4).
-Three files changed | `LunchboxSettings` is new. `LunchboxApplication` has one new line. `NormalPrices` reads the record. `application.properties` is unchanged.
+Three files changed | `LunchboxSettings` is new. `LunchboxApplication` has two new lines: an `import` and `@ConfigurationPropertiesScan`. `NormalPrices` reads the record. `application.properties` is unchanged.
 :::
 :::
 
@@ -439,7 +447,7 @@ Build it and start it with a good value, 5, and then with the bad one, 50:
 ::: run ch7-s2-wild show=server from="APPLICATION FAILED TO START" label1="Terminal 1 · the new jar, discount 50"
 :::
 
-With 5 the menu is the one of Piece 36. With 50 there is no menu, because the program stopped while it was starting. The message has four lines to read. `Property` is the name. `Value` is the text that was found. `Origin` says
+With 5 the menu is the one of Piece 36. With 50 there is no menu, because the program stopped while it was starting. The message is long. Find these four lines among the others. `Property` is the name. `Value` is the text that was found. `Origin` says
 which rung of the ladder gave it: here `commandLineArgs`, the command line. `Reason` is the rule that was broken. The person
 who typed the number reads this at the moment of typing, and no student sees the menu.
 :::
@@ -477,9 +485,11 @@ Spring --x LunchboxSettings: not created // Start stops, and the four lines are 
 
 ::: why
 **Why one record, and not an `@Value` in each class?** With `@Value`, every class that needs the discount writes the name
-`"lunchbox.discount"` as a string. The compiler cannot see inside a string, so a wrong letter is only found when the program
-runs. With the record, the name is written once, and every class calls `settings.discount()`, which the compiler checks. The
-record is also one place that lists every setting that Lunchbox has, with its type and its rules.
+`"lunchbox.discount"` as a string, and the compiler cannot see inside a string. With the record, the name is written once, and
+every class calls `settings.discount()`, which the compiler checks like any method. The record is also one place that lists every
+setting that Lunchbox has, with its type and its rules. The record does **not** guard the spelling of the setting names. A name
+with a wrong letter, in a file, in the environment or on the command line, is ignored (see the trap below). The field then takes
+the value of the next rung that has the right name. If no rung has it, a number field gets 0 and a text field gets `null`.
 
 **Why check at start, and not when the price is used?** A wrong setting is a mistake of one person at one moment: the person who
 starts the jar. At that moment they can fix it in seconds. If the check came at lunch time, the first student to open the menu
@@ -553,7 +563,7 @@ conversion that fails and a rule that is broken are reported in the same form.
 ::: run ch7-s2-wild show=server from="Could not bind properties" cut=2
 :::
 
-`ignoreUnknownFields=true` says that a property under the prefix `lunchbox` which matches no field is skipped without a word. If
+In that line, ignore `prefix=lunchbox` and `ignoreInvalidFields=false`. `ignoreUnknownFields=true` says that a property under the prefix `lunchbox` which matches no field is skipped without a word. If
 someone writes `lunchbox.discounts=5`, binding ignores it. The field `discount` is then filled from the next rung that has the name
 `lunchbox.discount`: here the file, which says 0. The prices are normal, with no error. The check that works is the one of 7.1: look at the menu.
 :::
@@ -578,8 +588,8 @@ value. Every class that is given the record sees the same numbers for the whole 
 of the `NormalPrices` bean: one object, made once, at start (chapter 3). The price list for exam week is therefore fixed at start,
 and the way to change it is the way of 7.1: start the jar again.
 
-The `Origin` line is Spring Boot's origin tracking: the binder keeps, with each value, the place it came from. It is the reason
-that the failure of the environment variable in the lab can name the variable.
+The `Origin` line is Spring Boot's origin tracking: the binder keeps, with each value, the place it came from. It is also the
+reason that the lab at the end of this chapter, which uses an environment variable, can name the variable.
 :::
 
 ::: keep
@@ -615,7 +625,7 @@ key live, if it must not be in the code, and must not be in Git?
 ::: breath
 A **profile** is a name for a bundle of settings: when the profile is switched on, Spring also reads the file
 `application-<name>.properties`, and its values sit above those of `application.properties`. A **secret** is a setting that must
-stay private, such as a payment key, so it is kept out of every file and reaches the program only through its environment.
+stay private, such as a payment key, so it is kept out of every file and normally reaches the program through its environment.
 :::
 
 ::: build
@@ -683,7 +693,7 @@ The step places one order and then looks for the database file:
 ::: run ch7-s3-dev show=steps label2="Terminal 2 · you"
 :::
 
-The SQL is in the log, and `ls` finds no file `target/lunchbox.mv.db`: the orders were kept in memory only, and they are gone
+The SQL is in the log. The command `ls` lists the files in a folder. Asked for `target/lunchbox.mv.db`, it finds no such file: the orders were kept in memory only, and they are gone
 when this server stops. Last, where does the profile file stand against the environment? Switch on `exam-week` and also put 10
 in the environment:
 
@@ -736,8 +746,13 @@ Run it with no `PAYMENT_KEY` at all. The rule `@NotBlank` should refuse to start
 
 It starts. The key it holds is the *text* `${PAYMENT_KEY}`. When Spring fills a record, a hole that it cannot fill is left as it is,
 and the text `${PAYMENT_KEY}` is not blank. So the rule is satisfied, and Lunchbox is running with a key that the payment company
-would refuse on the first payment, at lunch time. Now run it with the key set. The value is made up, and it is
-obvious that it is made up:
+would refuse on the first payment, at lunch time.
+
+An `@Value` is different, and you can try it. Start from the code of Piece 36 and delete the line `lunchbox.discount=0` from
+`application.properties`. Build and start the jar. An `@Value` with a missing name stops the start, and the log says
+`Could not resolve placeholder`. (This book's runs do not show it, so look at it on your computer.)
+
+Now run it with the key set. The value is made up, and it is obvious that it is made up:
 
 ::: run ch7-s4-leak show=server from="Payment client ready" cut=2 label1="Terminal 1 · PAYMENT_KEY=pay_test_FAKE_0000"
 :::
@@ -745,7 +760,7 @@ obvious that it is made up:
 It works, and there is a second problem in the same line: the key is **in the log**. A record's `toString` prints every field. A
 log is copied, searched, and sent to other computers. A real key printed here would now be in every place that logs go.
 
-**Step 3: fix both.** Two changes fix the two problems. A third lets the laptop run without a key. First, take the line out of the file. The name `payment.key` is already matched by the
+**Step 3: fix both.** Two changes fix the two problems. (A third, a test key for the laptop, comes in Piece 40.) First, take the line out of the file. The name `payment.key` is already matched by the
 environment variable `PAYMENT_KEY`, by the rule of 7.1 (capitals, an underscore for the dot). The file does not need to mention
 the key at all. If no rung has a value, the record gets none, and `@NotBlank` refuses it. Second, give the record a `toString` that does
 not print the key:
@@ -790,7 +805,7 @@ Build it, and run with the variable set:
 ::: run ch7-s5-masked show=server from="Payment client ready" cut=2 label1="Terminal 1 · PAYMENT_KEY=pay_test_FAKE_0000"
 :::
 
-The key reached the program, because the line printed no key and the program started. The log shows four stars. Now the
+The key reached the program, because the program started: `@NotBlank` passed. The log shows four stars, not the key. Now the
 case that a placeholder hid, with no variable at all:
 
 ::: run ch7-s5-missing show=server from="APPLICATION FAILED TO START" label1="Terminal 1 · no PAYMENT_KEY"
@@ -828,7 +843,7 @@ confused: Not the same as every private setting: the discount is not a secret, a
 term: Placeholder
 plain: A hole in a text, written `${name}`. When Spring reads the text, it fills the hole with the value of the setting called `name`. The `@Value("${lunchbox.discount}")` of 7.1 is one, and so is `${PAYMENT_KEY}` in Piece 39.
 textbook: A property placeholder is a `${name}` token in a property value or annotation attribute that is resolved against the `Environment`. Whether a name that cannot be found is an error depends on where the placeholder is read.
-confused: Not a default. A placeholder with nothing behind the name is not guaranteed to fail: Piece 39 left the text in place.
+confused: Not proof that a value exists. A placeholder with nothing behind the name is not guaranteed to fail: Piece 39 left the text in place.
 :::
 :::
 
@@ -882,12 +897,12 @@ Base file: `lunchbox.discount=0`. It has the name. | The last rung is the file i
 
 ::: worked kind=safe-to-commit title="Is this line safe to put in Git?"
 **Question.** For each line, say if it may be committed: (a) `lunchbox.discount=5`, (b) `payment.key=pay_live_9Zk3_FAKE_NOT_REAL`,
-imagined to be the real live key of the canteen, (c) `payment.key=pay_test_FAKE_0000`, a made-up test key from the payment company's sandbox.
+which you must imagine is the real live key of the canteen (ours is a fake on purpose), (c) `payment.key=pay_test_FAKE_0000`, a made-up test key from the payment company's sandbox.
 
 ::: steps
 Ask of each value: what could a stranger do with it? | A secret is defined by what its value allows, and not by its name.
 (a) The discount: a stranger learns that exam week costs 5 less. Nothing else. Safe. | It is a setting that anyone may read.
-(b) A live key: a stranger could take money, or read orders, as Lunchbox. It is a secret. Not safe, in any file, ever. | Git keeps it for ever, even if it is deleted in the next commit.
+(b) Imagined as a live key: a stranger could take money, or read orders, as Lunchbox. It is a secret. Not safe, in any file, ever. | Git keeps it for ever, even if it is deleted in the next commit.
 (c) A made-up sandbox key: it cannot take real money. Safe, and useful in a `dev` file. | A test value is not a secret. Check that it is a test key, and not a live one with a made-up look.
 **Final:** (a) safe, (b) not safe, (c) safe. |
 :::
@@ -921,10 +936,10 @@ solution: The profile file has no `spring.datasource.username`, so Spring goes d
 :::
 
 ::: q type=choice kind=safe-to-commit
-q: Which of these lines may go into a file in Git?
-choice: `payment.key=pay_live_Q7x2_FAKE_NOT_REAL`, where this is imagined to be the live key
+q: Which of these lines may go into a file in Git? Imagine that a key that starts with `pay_live_` is a real live key of the canteen. The keys here are fake on purpose.
+choice: `payment.key=pay_live_Q7x2_FAKE_NOT_REAL`
 choice: `lunchbox.discount=5`
-choice: A log line that shows `PaymentSettings[key=pay_live_Q7x2_FAKE_NOT_REAL]`, imagined as the live key
+choice: A log line that shows `PaymentSettings[key=pay_live_Q7x2_FAKE_NOT_REAL]`
 answer: 2
 mistake: 1 => This is the live key. Git keeps every version for ever, so deleting the line later does not undo it.
 mistake: 3 => A log is a file too. A live key that is printed in one is as exposed as a key in the code.
@@ -992,7 +1007,7 @@ in no jar and in no Git history, and a person who sets it on the server is the o
 
 ::: keep
 - A **profile** is a name for a situation. `application-<name>.properties` is read when the profile is on, and it sits above the base file and below the environment. It needs only the lines that differ.
-- A **secret** is a value that lets someone act as you. It is in no file, in no Git history, and in no log: it reaches the program only through its environment, and a missing one stops the start (`@NotBlank`).
+- A **secret** is a value that lets someone act as you. It is in no file, in no Git history, and in no log: it normally reaches the program through its environment, and a missing one stops the start (`@NotBlank`).
 - A **placeholder** `${NAME}` is a hole that Spring fills. In a record's binding, a hole it cannot fill stays as text, and passes the rules, so do not rely on it for a secret.
 
 ::: cards
@@ -1000,7 +1015,7 @@ How do you switch on the profile `exam-week`? || `--spring.profiles.active=exam-
 Which is higher on the ladder: a profile file or the base file? Or the environment? || The environment, then the profile file, then the base file. The command line is above them all.
 What must a profile file contain? || Only the lines that differ. A name it does not have is found in the base file.
 What is a secret? || A value that lets someone act as you, such as a payment key. Test it by asking what a stranger could do with it.
-Where does a payment key live? || In the environment of the running program only: in no code, no file in Git, and no log.
+Where does a payment key live? || Normally in the environment of the running program: in no code, no file in Git, and no log.
 Why a custom `toString` on the settings record? || A record prints every field, so the key would go into the log. Your own `toString` prints stars.
 :::
 :::
@@ -1068,7 +1083,7 @@ refusal at start (7.2) is a check that stands *in* the program, and it is still 
 
 ::: project Lunchbox 0.7: one jar, many places
 **What you have now:** the discount is the setting `lunchbox.discount`, read into a record that refuses values outside 0 to 20. The
-profiles `dev` and `exam-week` choose a throw-away database, the SQL log, or the discount. The payment key reaches Lunchbox only
+profiles `dev` and `exam-week` choose a throw-away database, the SQL log, or the discount. The payment key normally reaches Lunchbox
 through the environment variable `PAYMENT_KEY`, a missing or empty key stops the start, and the log never shows it.
 
 **Finish it:**
@@ -1184,7 +1199,7 @@ Vada after the discount: 25 - 5 = {= 25-5 =} (1). Dosa: 40 - 5 = {= 40-5 =} (1).
 **Q5. (5 marks)** A classmate commits `payment.key=pay_live_…` (a real key) to the school's Git repository, and then takes the line out in the next commit. Is the key safe now? Say why, say what must be done, and say where the key should have been.
 
 ::: fold Model answer and marking
-No (1). Git keeps every earlier version of every file, so the key is still in the history, and everyone who copied the repository has it (2). The key must be replaced: ask the payment company for a new one, and stop using the old one (1). It should have been only in the environment of the running program, set by whoever starts it (1).
+No (1). Git keeps every earlier version of every file, so the key is still in the history, and everyone who copied the repository has it (2). The key must be replaced: ask the payment company for a new one, and stop using the old one (1). It should have been in the environment of the running program, set by whoever starts it (1).
 :::
 
 **Q6. (5 marks)** A tutorial writes `payment.key=${PAYMENT_KEY}` in `application.properties` and `@NotBlank String key` in the settings record. Lunchbox is started with no `PAYMENT_KEY`. What happens, why, and what is the fix?

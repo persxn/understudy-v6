@@ -9,3 +9,4 @@ build-report.txt
 .cost-open.json
 __pycache__/
 site/*.zip
+plainword-report.txt

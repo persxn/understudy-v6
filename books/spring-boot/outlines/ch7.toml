@@ -5,7 +5,7 @@
 # Story: Lunchbox 0.6 types the prices in NormalPrices. The canteen wants exam-week prices (5 off each dish) without a rebuild.
 # Rule 12 scan of the code, section by section:
 #   7.1 `@Value("${lunchbox.discount}")` on a constructor parameter: an annotation (ch2) on a parameter, with a `${name}` hole.
-#       Glossed in the steps row where it first appears. Java: `30 - discount`, a field, a constructor (ch3). Nothing else new.
+#       Glossed in two steps rows: the mark first, then the placeholder. Java: `30 - discount`, a field, a constructor (ch3). Nothing else new.
 #   7.2 a record with annotated components (ch4: OrderRequest), `@ConfigurationProperties` on it, `@Validated` (like `@Valid`
 #       of ch4, put on the class), `@ConfigurationPropertiesScan` on the application class. `.discount()` is a record reader (ch4).
 #   7.3 profiles are files and one setting, no new Java. `${PAYMENT_KEY}` is a placeholder (a hole filled from another setting;
@@ -39,7 +39,7 @@ words = ["lunchboxsettings"]
 [[section]]
 id = "profiles"
 question = "On your laptop you want a throw-away database and SQL in the log. In exam week you want the discount. On the server you want a payment key that is in no file at all. How does one jar know which situation it is in, and where does the key live?"
-picture = "one named bundle of settings per situation (a profile), laid on top of the base file; and a secret that is in no file, only in the environment, found by its name"
+picture = "one named bundle of settings per situation (a profile), laid on top of the base file; and a secret that is in no file, normally only in the environment, found by its name"
 teaches = ["profile", "secret", "placeholder"]
 features = []
 glossed = []
