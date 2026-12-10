@@ -1,0 +1,27 @@
+{
+ "id": "ch9-h-guess",
+ "when": "2026-12-11",
+ "steps": [
+  {
+   "cmd": "java Guess.java 4821",
+   "out": "PIN 4821 found after 4822 guesses, 31 ms",
+   "exit": 0
+  },
+  {
+   "cmd": "java Guess.java 9999",
+   "out": "PIN 9999 found after 10000 guesses, 49 ms",
+   "exit": 0
+  },
+  {
+   "cmd": "java Guess.java 482150",
+   "out": "PIN 482150 found after 482151 guesses, 164 ms",
+   "exit": 0
+  },
+  {
+   "cmd": "java Guess.java 999999",
+   "out": "PIN 999999 found after 1000000 guesses, 251 ms",
+   "exit": 0
+  }
+ ],
+ "hash": "06f8b3bf073847f1"
+}

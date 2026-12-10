@@ -1,0 +1,23 @@
+{
+ "id": "ch9-s4-guess",
+ "when": "2026-12-11",
+ "steps": [
+  {
+   "cmd": "curl -sS -X POST -H \"Content-Type: application/json\" -d '{\"name\":\"Asha\",\"password\":\"idli123\"}' http://localhost:8080/students",
+   "out": "{\"name\":\"Asha\",\"role\":\"STUDENT\"}",
+   "exit": 0
+  },
+  {
+   "cmd": "for i in 1 2 3 4 5 6 7 8; do curl -sS -w \"%{http_code} \" -u Asha:guess$i http://localhost:8080/orders; done; echo",
+   "out": "401 401 401 401 Too many requests: at most 5 in 10 seconds.\n429 Too many requests: at most 5 in 10 seconds.\n429 Too many requests: at most 5 in 10 seconds.\n429 Too many requests: at most 5 in 10 seconds.\n429",
+   "exit": 0
+  }
+ ],
+ "server": {
+  "cmd": "PAYMENT_KEY=pay_test_FAKE_0000 java -jar target/lunchbox-0.0.1-SNAPSHOT.jar --lunchbox.rush.limit=5",
+  "out": "\n  .   ____          _            __ _ _\n /\\\\ / ___'_ __ _ _(_)_ __  __ _ \\ \\ \\ \\\n( ( )\\___ | '_ | '_| | '_ \\/ _` | \\ \\ \\ \\\n \\\\/  ___)| |_)| | | | | || (_| |  ) ) ) )\n  '  |____| .__|_| |_|_| |_\\__, | / / / /\n =========|_|==============|___/=/_/_/_/\n\n :: Spring Boot ::                (v4.2.0)\n\nStarting LunchboxApplication v0.0.1-SNAPSHOT using Java 25.0.5.1 with PID 6688 (C:\\Users\\you\\understudy\\books\\spring-boot\\code\\ch9\\s4\\target\\lunchbox-0.0.1-SNAPSHOT.jar started by you in C:\\Users\\you\\understudy\\books\\spring-boot\\code\\ch9\\s4)\nNo active profile set, falling back to 1 default profile: \"default\"\nBootstrapping Spring Data JDBC repositories in DEFAULT mode.\nFinished Spring Data repository scanning in 51 ms. Found 1 JDBC repository interface.\nTomcat initialized with port 8080 (http)\nStarting service [Tomcat]\nStarting Servlet engine: [Apache Tomcat/11.0.27]\nRoot WebApplicationContext: initialization completed in 1612 ms\nHikariPool-1 - Starting...\nHikariPool-1 - Added connection conn1: url=jdbc:h2:file:./target/lunchbox user=SA\nHikariPool-1 - Start completed.\nPayment client ready with PaymentSettings[key=****]\nGlobal AuthenticationManager configured with UserDetailsService bean with name studentLogin\nTomcat started on port 8080 (http) with context path '/'\nStarted LunchboxApplication in 4.017 seconds (process running for 4.533)\nInitializing Spring DispatcherServlet 'dispatcherServlet'\nInitializing Servlet 'dispatcherServlet'\nCompleted initialization in 2 ms\n>> POST /students\n   rush limit: 0:0:0:0:0:0:0:1 request 1 of 5\n<< POST /students 201 in 230 ms\n>> GET /orders\n   rush limit: 0:0:0:0:0:0:0:1 request 2 of 5\n<< GET /orders 401 in 141 ms\n>> GET /orders\n   rush limit: 0:0:0:0:0:0:0:1 request 3 of 5\n<< GET /orders 401 in 68 ms\n>> GET /orders\n   rush limit: 0:0:0:0:0:0:0:1 request 4 of 5\n<< GET /orders 401 in 59 ms\n>> GET /orders\n   rush limit: 0:0:0:0:0:0:0:1 request 5 of 5\n<< GET /orders 401 in 58 ms\n>> GET /orders\n   rush limit: 0:0:0:0:0:0:0:1 request 6 of 5\n<< GET /orders 429 in 1 ms\n>> GET /orders\n   rush limit: 0:0:0:0:0:0:0:1 request 7 of 5\n<< GET /orders 429 in 0 ms\n>> GET /orders\n   rush limit: 0:0:0:0:0:0:0:1 request 8 of 5\n<< GET /orders 429 in 1 ms\n>> GET /orders\n   rush limit: 0:0:0:0:0:0:0:1 request 9 of 5\n<< GET /orders 429 in 0 ms",
+  "stopped_by_runner": true,
+  "exit": null
+ },
+ "hash": "67c8ae15aeb5af34"
+}

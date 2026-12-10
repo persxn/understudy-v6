@@ -1,0 +1,17 @@
+{
+ "id": "ch9-s1-tools",
+ "when": "2026-12-11",
+ "steps": [
+  {
+   "cmd": "./mvnw -q dependency:copy-dependencies -DincludeArtifactIds=h2,spring-security-crypto,commons-logging -DoutputDirectory=target/tools",
+   "out": "",
+   "exit": 0
+  },
+  {
+   "cmd": "ls target/tools",
+   "out": "commons-logging-1.4.0.jar\nh2-2.5.252.jar\nspring-security-crypto-7.2.0.jar",
+   "exit": 0
+  }
+ ],
+ "hash": "e512448bc45e4719"
+}

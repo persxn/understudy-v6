@@ -1,0 +1,64 @@
+# Chapter 9, Security. The one picture: a guard at a door who asks two questions, in this order. "Who are you?" (log in: the guard
+# checks you against a book of fingerprints, never against a copy of your password.) Then "May you go in here?" (a sign on each room
+# says which role may enter). A person who cannot show who they are is turned away with 401. A person who is known, but not allowed
+# in this room, is turned away with 403.
+# Story: Lunchbox 0.8 lets anyone read every order, cancel any order and (new in this chapter) change a price. Chapter 7 ended with
+# "anyone may read and cancel any order (chapter 9)". The canteen's staff must be able to; the students must not.
+# Base project: chapter 8's last project (the filters TimingFilter, RushLimitFilter and the interceptor are kept).
+# Rule 12 scan of the code, section by section:
+#   9.1 plain Java only. `MessageDigest.getInstance(...)` throws a checked exception: `throws Exception` on the methods (ch4, glossed in
+#       one line: the failure is passed on, SHA-256 is always there). `byte[]` is an array (assumed). `text.getBytes(StandardCharsets.UTF_8)`:
+#       a method call and a constant, glossed in plain words (a hash works on numbers, so the text becomes bytes first). `Map<String,String>`
+#       and `HashMap` (ch5). A second file in the same folder is found by `java Login.java` (Java 25 launches several files): one plain sentence.
+#       `static` fields and methods: ordinary Class X. No lambdas, no records.
+#   9.2 plain Java loops (`for`, `while`) and `long`. Then Spring: `@Configuration` (named in ch2) with a method marked `@Bean`: glossed in
+#       plain words ("@Component is for a class you wrote; @Bean is for an object of a class you did not write"). `PasswordEncoder` is an
+#       interface (ch3) and `BCryptPasswordEncoder` is the implementation we choose. The students table, a record `Student`, `JdbcClient` and
+#       a controller are ch6/ch4: no new idea.
+#   9.3 `implements UserDetailsService` (ch3), one method with `@Override` (ch7), `throw new UsernameNotFoundException(...)` (ch4).
+#       `HttpSecurity` is a builder object passed into a `@Bean` method; the rules are written as `rules -> rules...`: a LAMBDA (glossed in plain
+#       words as "a small method with no name, given to another method to run"; `code_glosses=lambdas`; not taught).
+#       `User.withUsername(...).password(...).roles(...).build()` is a chain of method calls (ch8 used one) and `roles(...)` accepts one or more texts.
+#   9.4 `hasRole("STAFF")` inside the same lambda; `HttpMethod.PUT` (an enum constant, used like `HttpStatus` in ch4). A new PUT handler
+#       with `@PutMapping` (ch2/ch5) and a record `PriceChange` with `@Min` (ch4).
+# Words: only the words the plain-word report flags need listing; the others are common English or taught terms.
+
+[[section]]
+id = "hash"
+question = "A thief copies the table with the logins of all 600 students. If the table holds the passwords, he holds 600 passwords. If it holds nothing that opens a door, he holds almost nothing. What can Lunchbox keep, so that it can still tell whether a typed password is right?"
+picture = "a fingerprint made from the password: the same password always gives the same print, you cannot rebuild the password from the print; and a pinch of extra text (a salt) makes two equal passwords leave different prints"
+teaches = ["hash", "salt"]
+features = []
+glossed = []
+libraries = ["MessageDigest", "HexFormat"]
+words = ["cryptographic", "zoya", "nisha", "quin", "fips", "javadoc", "encrypt"]
+
+[[section]]
+id = "slow"
+question = "A 4-digit PIN has a fingerprint too. How many guesses must a thief make to find it, how long does that take on a laptop, and what changes if every guess has to take a fifth of a second?"
+picture = "the cost of a guess: a thief's work is the number of guesses times the time of one guess, and a slow hash makes the second number big on purpose, while one honest login only pays it once"
+teaches = ["brute-force", "work-factor"]
+features = []
+glossed = []
+libraries = ["PasswordEncoder", "@Bean"]
+words = ["bcrypt", "bcrypt's", "blowfish", "studentcontroller", "studentstore", "passwordencoder", "encode", "multiplies", "encoder", "bcryptdemo", "kilobytes", "scrypt", "argon", "owasp"]
+
+[[section]]
+id = "login"
+question = "Asha has an account. Now Lunchbox must know, on every request, whether the caller really is Asha. The server forgets each request when it has answered (chapter 1), so what does Asha send each time, and what does Lunchbox do with it?"
+picture = "a guard standing in front of the controllers: Spring Security adds a chain of filters, and one of them reads the name and password from the request, asks the stored fingerprint and either lets the request in or sends back 401"
+teaches = ["authentication", "http-basic", "security-filter-chain"]
+features = []
+glossed = ["lambdas"]
+libraries = ["UserDetailsService"]
+words = ["decoded", "authn", "authz", "authenticated", "basicauthenticationfilter", "studentlogin", "loaduserbyusername", "usernamenotfoundexception", "csrf", "matcher"]
+
+[[section]]
+id = "roles"
+question = "Asha is logged in, and she is a student. She can still delete anybody's order and change the price of Idli. How does Lunchbox let canteen staff do these things and stop students, and how does she see the difference between not being known (401) and not being allowed (403)?"
+picture = "the sign on each room: a rule for each address and method says which role may go in, and the guard asks the rule after the login has been checked"
+teaches = ["authorization", "role"]
+features = []
+glossed = []
+libraries = ["hasRole"]
+words = ["authorizationfilter", "exceptiontranslationfilter", "retells", "pbkdf", "misconfiguration", "kiran", "lata", "mohan", "lata's"]

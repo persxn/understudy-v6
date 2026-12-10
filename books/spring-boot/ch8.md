@@ -338,7 +338,7 @@ Our `timingFilter` is there, with the name of its bean, and it is in the chain f
 the body of some form requests, and one makes the request available to Spring's code. The last link is not a filter: `dispatcherServlet`, the router, in the second line. In chapter 9 Spring
 Security joins the chain in the same way, as one more filter.
 
-`order=` is the order value of the filter. A lower number stands further out. Ours shows `order=2147483647`, the biggest `int` ({= 2^31 - 1 =}). A filter that has no order of its own gets it, so it stands last, after the three of Boot's own. 8.3 puts two filters of our own in a planned order.
+`order=` is the order value of the filter. A lower number stands further out. Ours shows `order=2147483647`, the biggest `int` ({= 2**31 - 1 =}). A filter that has no order of its own gets it, so it stands last, after the three of Boot's own. 8.3 puts two filters of our own in a planned order.
 
 **Why `OncePerRequestFilter`?** From the class `OncePerRequestFilter` of Spring Framework 7.1 (read, not run here): Tomcat can send one request through the filters more than once, for example when it passes a failed request on to an error page, or when the program sends the request on to another path inside itself. The class guards against a repeat in two ways. By default it does not run the filter for the error page: its method `shouldNotFilterErrorDispatch()` returns `true`, and a filter may change that.
 And while the filter runs, it puts a mark ("already filtered") on the request. If the same request comes to the same filter again before the first run has ended, the second run is skipped. The lines of `TimingFilter` are therefore not printed twice for one request.

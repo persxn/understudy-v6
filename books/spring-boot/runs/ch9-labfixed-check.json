@@ -1,0 +1,33 @@
+{
+ "id": "ch9-labfixed-check",
+ "when": "2026-12-11",
+ "steps": [
+  {
+   "cmd": "curl -sS -X POST -H \"Content-Type: application/json\" -d '{\"name\":\"Asha\",\"password\":\"idli123\"}' http://localhost:8080/students",
+   "out": "{\"name\":\"Asha\",\"role\":\"STUDENT\"}",
+   "exit": 0
+  },
+  {
+   "cmd": "curl -sS -w \"\\n%{http_code}\\n\" http://localhost:8080/debug/students",
+   "out": "\n401",
+   "exit": 0
+  },
+  {
+   "cmd": "bash check.sh",
+   "out": "PASS  GET /orders answers 401 to a caller with no login\nPASS  GET /orders/101 answers 401 to a caller with no login\nPASS  GET /students/Asha/orders answers 401 to a caller with no login\nPASS  PUT /menu/Idli answers 401 to a caller with no login\nPASS  DELETE /orders/101 answers 401 to a caller with no login\nPASS  GET /debug/students answers 401 to a caller with no login\nPASS  no password in the log\n0 problem(s)",
+   "exit": 0
+  },
+  {
+   "cmd": "grep \"new student\" target/lab.log",
+   "out": "new student: Asha\nnew student: Probe",
+   "exit": 0
+  }
+ ],
+ "server": {
+  "cmd": "PAYMENT_KEY=pay_test_FAKE_0000 java -jar target/lunchbox-0.0.1-SNAPSHOT.jar 2>&1 | tee target/lab.log",
+  "out": "\n  .   ____          _            __ _ _\n /\\\\ / ___'_ __ _ _(_)_ __  __ _ \\ \\ \\ \\\n( ( )\\___ | '_ | '_| | '_ \\/ _` | \\ \\ \\ \\\n \\\\/  ___)| |_)| | | | | || (_| |  ) ) ) )\n  '  |____| .__|_| |_|_| |_\\__, | / / / /\n =========|_|==============|___/=/_/_/_/\n\n :: Spring Boot ::                (v4.2.0)\n\nStarting LunchboxApplication v0.0.1-SNAPSHOT using Java 25.0.5.1 with PID 6148 (C:\\Users\\you\\understudy\\books\\spring-boot\\code\\ch9\\labfixed\\target\\lunchbox-0.0.1-SNAPSHOT.jar started by you in C:\\Users\\you\\understudy\\books\\spring-boot\\code\\ch9\\labfixed)\nNo active profile set, falling back to 1 default profile: \"default\"\nBootstrapping Spring Data JDBC repositories in DEFAULT mode.\nFinished Spring Data repository scanning in 38 ms. Found 1 JDBC repository interface.\nTomcat initialized with port 8080 (http)\nStarting service [Tomcat]\nStarting Servlet engine: [Apache Tomcat/11.0.27]\nRoot WebApplicationContext: initialization completed in 1650 ms\nHikariPool-1 - Starting...\nHikariPool-1 - Added connection conn1: url=jdbc:h2:file:./target/lunchbox user=SA\nHikariPool-1 - Start completed.\nPayment client ready with PaymentSettings[key=****]\nGlobal AuthenticationManager configured with UserDetailsService bean with name studentLogin\nTomcat started on port 8080 (http) with context path '/'\nStarted LunchboxApplication in 4.139 seconds (process running for 4.614)\nInitializing Spring DispatcherServlet 'dispatcherServlet'\nInitializing Servlet 'dispatcherServlet'\nCompleted initialization in 1 ms\n>> POST /students\n   rush limit: 0:0:0:0:0:0:0:1 request 1 of 100\nnew student: Asha\n<< POST /students 201 in 223 ms\n>> GET /debug/students\n   rush limit: 0:0:0:0:0:0:0:1 request 2 of 100\n<< GET /debug/students 401 in 13 ms\n>> GET /orders\n   rush limit: 0:0:0:0:0:0:0:1 request 3 of 100\n<< GET /orders 401 in 2 ms\n>> GET /orders/101\n   rush limit: 0:0:0:0:0:0:0:1 request 4 of 100\n<< GET /orders/101 401 in 2 ms\n>> GET /students/Asha/orders\n   rush limit: 0:0:0:0:0:0:0:1 request 5 of 100\n<< GET /students/Asha/orders 401 in 3 ms\n>> PUT /menu/Idli\n   rush limit: 0:0:0:0:0:0:0:1 request 6 of 100\n<< PUT /menu/Idli 401 in 1 ms\n>> DELETE /orders/101\n   rush limit: 0:0:0:0:0:0:0:1 request 7 of 100\n<< DELETE /orders/101 401 in 2 ms\n>> GET /debug/students\n   rush limit: 0:0:0:0:0:0:0:1 request 8 of 100\n<< GET /debug/students 401 in 1 ms\n>> POST /students\n   rush limit: 0:0:0:0:0:0:0:1 request 9 of 100\nnew student: Probe\n<< POST /students 201 in 63 ms",
+  "stopped_by_runner": true,
+  "exit": null
+ },
+ "hash": "05bcfe23455494c1"
+}

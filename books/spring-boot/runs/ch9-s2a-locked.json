@@ -1,0 +1,23 @@
+{
+ "id": "ch9-s2a-locked",
+ "when": "2026-12-11",
+ "steps": [
+  {
+   "cmd": "curl -sS -i http://localhost:8080/menu",
+   "out": "HTTP/1.1 401 \nSet-Cookie: JSESSIONID=A168E91028BF08CEC4E2D24F6856020E; Path=/; HttpOnly\nWWW-Authenticate: Basic realm=\"Realm\", charset=\"UTF-8\"\nX-Content-Type-Options: nosniff\nX-XSS-Protection: 0\nCache-Control: no-cache, no-store, max-age=0, must-revalidate\nPragma: no-cache\nExpires: 0\nX-Frame-Options: DENY\nContent-Length: 0\nDate: Thu, 10 Dec 2026 20:29:34 GMT",
+   "exit": 0
+  },
+  {
+   "cmd": "curl -sS -w \"%{http_code}\\n\" -X POST -H \"Content-Type: application/json\" -d '{\"name\":\"Asha\",\"password\":\"idli123\"}' http://localhost:8080/students",
+   "out": "401",
+   "exit": 0
+  }
+ ],
+ "server": {
+  "cmd": "PAYMENT_KEY=pay_test_FAKE_0000 java -jar target/lunchbox-0.0.1-SNAPSHOT.jar",
+  "out": "\n  .   ____          _            __ _ _\n /\\\\ / ___'_ __ _ _(_)_ __  __ _ \\ \\ \\ \\\n( ( )\\___ | '_ | '_| | '_ \\/ _` | \\ \\ \\ \\\n \\\\/  ___)| |_)| | | | | || (_| |  ) ) ) )\n  '  |____| .__|_| |_|_| |_\\__, | / / / /\n =========|_|==============|___/=/_/_/_/\n\n :: Spring Boot ::                (v4.2.0)\n\nStarting LunchboxApplication v0.0.1-SNAPSHOT using Java 25.0.5.1 with PID 10420 (C:\\Users\\you\\understudy\\books\\spring-boot\\code\\ch9\\s2a\\target\\lunchbox-0.0.1-SNAPSHOT.jar started by you in C:\\Users\\you\\understudy\\books\\spring-boot\\code\\ch9\\s2a)\nNo active profile set, falling back to 1 default profile: \"default\"\nBootstrapping Spring Data JDBC repositories in DEFAULT mode.\nFinished Spring Data repository scanning in 33 ms. Found 1 JDBC repository interface.\nTomcat initialized with port 8080 (http)\nStarting service [Tomcat]\nStarting Servlet engine: [Apache Tomcat/11.0.27]\nRoot WebApplicationContext: initialization completed in 1735 ms\nHikariPool-1 - Starting...\nHikariPool-1 - Added connection conn1: url=jdbc:h2:file:./target/lunchbox user=SA\nHikariPool-1 - Start completed.\nPayment client ready with PaymentSettings[key=****]\n\n\nUsing generated security password: 87b65310-b888-4ec7-a3a8-fff7d55282bd\n\nThis generated password is for development use only. Your security configuration must be updated before running your application in production.\n\nGlobal AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager\nTomcat started on port 8080 (http) with context path '/'\nStarted LunchboxApplication in 7.638 seconds (process running for 8.07)\nInitializing Spring DispatcherServlet 'dispatcherServlet'\nInitializing Servlet 'dispatcherServlet'\nCompleted initialization in 1 ms",
+  "stopped_by_runner": true,
+  "exit": null
+ },
+ "hash": "fec4f7a18d5ad0f4"
+}

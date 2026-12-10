@@ -1,0 +1,33 @@
+{
+ "id": "ch9-lab-attack",
+ "when": "2026-12-11",
+ "steps": [
+  {
+   "cmd": "curl -sS -X POST -H \"Content-Type: application/json\" -d '{\"name\":\"Asha\",\"password\":\"idli123\"}' http://localhost:8080/students",
+   "out": "{\"name\":\"Asha\",\"role\":\"STUDENT\"}",
+   "exit": 0
+  },
+  {
+   "cmd": "curl -sS http://localhost:8080/debug/students",
+   "out": "[{\"name\":\"Asha\",\"passwordHash\":\"$2a$10$9iK7moaL6tLU5ZAWkF1PPe0N7Gsb/AaN52FIh/GuAr/5lHh9H7WRa\",\"role\":\"STUDENT\"}]",
+   "exit": 0
+  },
+  {
+   "cmd": "bash check.sh",
+   "out": "PASS  GET /orders answers 401 to a caller with no login\nPASS  GET /orders/101 answers 401 to a caller with no login\nPASS  GET /students/Asha/orders answers 401 to a caller with no login\nPASS  PUT /menu/Idli answers 401 to a caller with no login\nPASS  DELETE /orders/101 answers 401 to a caller with no login\nFAIL  GET /debug/students answers 200 to a caller with no login\nFAIL  a password reached the log\n2 problem(s)",
+   "exit": 2
+  },
+  {
+   "cmd": "grep \"new student\" target/lab.log",
+   "out": "new student: RegisterRequest[name=Asha, password=idli123]\nnew student: RegisterRequest[name=Probe, password=marker-password-8731]",
+   "exit": 0
+  }
+ ],
+ "server": {
+  "cmd": "PAYMENT_KEY=pay_test_FAKE_0000 java -jar target/lunchbox-0.0.1-SNAPSHOT.jar 2>&1 | tee target/lab.log",
+  "out": "\n  .   ____          _            __ _ _\n /\\\\ / ___'_ __ _ _(_)_ __  __ _ \\ \\ \\ \\\n( ( )\\___ | '_ | '_| | '_ \\/ _` | \\ \\ \\ \\\n \\\\/  ___)| |_)| | | | | || (_| |  ) ) ) )\n  '  |____| .__|_| |_|_| |_\\__, | / / / /\n =========|_|==============|___/=/_/_/_/\n\n :: Spring Boot ::                (v4.2.0)\n\nStarting LunchboxApplication v0.0.1-SNAPSHOT using Java 25.0.5.1 with PID 16984 (C:\\Users\\you\\understudy\\books\\spring-boot\\code\\ch9\\lab\\target\\lunchbox-0.0.1-SNAPSHOT.jar started by you in C:\\Users\\you\\understudy\\books\\spring-boot\\code\\ch9\\lab)\nNo active profile set, falling back to 1 default profile: \"default\"\nBootstrapping Spring Data JDBC repositories in DEFAULT mode.\nFinished Spring Data repository scanning in 59 ms. Found 1 JDBC repository interface.\nTomcat initialized with port 8080 (http)\nStarting service [Tomcat]\nStarting Servlet engine: [Apache Tomcat/11.0.27]\nRoot WebApplicationContext: initialization completed in 1793 ms\nHikariPool-1 - Starting...\nHikariPool-1 - Added connection conn1: url=jdbc:h2:file:./target/lunchbox user=SA\nHikariPool-1 - Start completed.\nPayment client ready with PaymentSettings[key=****]\nGlobal AuthenticationManager configured with UserDetailsService bean with name studentLogin\nTomcat started on port 8080 (http) with context path '/'\nStarted LunchboxApplication in 4.488 seconds (process running for 4.99)\nInitializing Spring DispatcherServlet 'dispatcherServlet'\nInitializing Servlet 'dispatcherServlet'\nCompleted initialization in 1 ms\n>> POST /students\n   rush limit: 0:0:0:0:0:0:0:1 request 1 of 100\nnew student: RegisterRequest[name=Asha, password=idli123]\n<< POST /students 201 in 222 ms\n>> GET /debug/students\n   rush limit: 0:0:0:0:0:0:0:1 request 2 of 100\n<< GET /debug/students 200 in 10 ms\n>> GET /orders\n   rush limit: 0:0:0:0:0:0:0:1 request 3 of 100\n<< GET /orders 401 in 18 ms\n>> GET /orders/101\n   rush limit: 0:0:0:0:0:0:0:1 request 4 of 100\n<< GET /orders/101 401 in 2 ms\n>> GET /students/Asha/orders\n   rush limit: 0:0:0:0:0:0:0:1 request 5 of 100\n<< GET /students/Asha/orders 401 in 1 ms\n>> PUT /menu/Idli\n   rush limit: 0:0:0:0:0:0:0:1 request 6 of 100\n<< PUT /menu/Idli 401 in 1 ms\n>> DELETE /orders/101\n   rush limit: 0:0:0:0:0:0:0:1 request 7 of 100\n<< DELETE /orders/101 401 in 2 ms\n>> GET /debug/students\n   rush limit: 0:0:0:0:0:0:0:1 request 8 of 100\n<< GET /debug/students 200 in 2 ms\n>> POST /students\n   rush limit: 0:0:0:0:0:0:0:1 request 9 of 100\nnew student: RegisterRequest[name=Probe, password=marker-password-8731]\n<< POST /students 201 in 62 ms",
+  "stopped_by_runner": true,
+  "exit": null
+ },
+ "hash": "60b849c5666e229f"
+}

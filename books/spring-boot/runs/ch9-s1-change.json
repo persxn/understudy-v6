@@ -1,0 +1,12 @@
+{
+ "id": "ch9-s1-change",
+ "when": "2026-12-11",
+ "steps": [
+  {
+   "cmd": "java -cp \"target/tools/*\" BcryptChange.java",
+   "out": "$2a$06$guw97b.p.5JT6a68JpvxieTZdmLxUfos9Mtt4EygxwQ1WBsmpQT12\nchecked by an encoder with cost 12: true",
+   "exit": 0
+  }
+ ],
+ "hash": "5859777b3c90ed39"
+}

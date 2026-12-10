@@ -1,0 +1,1132 @@
+=== file h/Fingerprint.java
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.util.HexFormat;
+
+public class Fingerprint {
+
+    static String hash(String text) throws Exception {
+        MessageDigest digest = MessageDigest.getInstance("SHA-256");
+        byte[] bytes = digest.digest(text.getBytes(StandardCharsets.UTF_8));
+        return HexFormat.of().formatHex(bytes);
+    }
+
+    public static void main(String[] args) throws Exception {
+        System.out.println("idli123 -> " + hash("idli123"));
+        System.out.println("idli123 -> " + hash("idli123"));
+        System.out.println("idli124 -> " + hash("idli124"));
+        System.out.println("Idli123 -> " + hash("Idli123"));
+        System.out.println("length of the first fingerprint: " + hash("idli123").length());
+        System.out.println("length of the fingerprint of a whole sentence: "
+                + hash("Orders close when the break ends, so please be quick.").length());
+    }
+}
+=== file h/Login.java
+import java.util.HashMap;
+import java.util.Map;
+
+public class Login {
+    static Map<String, String> table = new HashMap<>();
+
+    static void register(String name, String password) throws Exception {
+        table.put(name, Fingerprint.hash(password));
+    }
+
+    static boolean login(String name, String typed) throws Exception {
+        String stored = table.get(name);
+        return stored != null && stored.equals(Fingerprint.hash(typed));
+    }
+
+    public static void main(String[] args) throws Exception {
+        register("asha", "idli123");
+        System.out.println("the table holds: " + table);
+        System.out.println("asha types idli123: " + login("asha", "idli123"));
+        System.out.println("asha types idli124: " + login("asha", "idli124"));
+        System.out.println("nobody types idli123: " + login("nobody", "idli123"));
+    }
+}
+=== file h/Thief.java
+import java.util.HashMap;
+import java.util.Map;
+
+public class Thief {
+
+    public static void main(String[] args) throws Exception {
+        // The stolen table: the name and the fingerprint of each student.
+        String[] names = { "asha", "ravi", "meera" };
+        Map<String, String> stolen = new HashMap<>();
+        stolen.put("asha", Fingerprint.hash("idli123"));
+        stolen.put("ravi", Fingerprint.hash("idli123"));
+        stolen.put("meera", Fingerprint.hash("v4da-Pao!7xQ"));
+
+        // The thief's list: common passwords, each turned into a fingerprint once.
+        String[] common = { "123456", "password", "qwerty", "idli123", "dosa2024" };
+        Map<String, String> lookup = new HashMap<>();
+        for (String word : common) {
+            lookup.put(Fingerprint.hash(word), word);
+        }
+        System.out.println("fingerprints the thief made: " + common.length);
+
+        for (String name : names) {
+            String stored = stolen.get(name);
+            String found = lookup.get(stored);
+            if (found == null) {
+                System.out.println(name + " " + stored.substring(0, 16) + "...  not in the list");
+            } else {
+                System.out.println(name + " " + stored.substring(0, 16) + "...  password is " + found);
+            }
+        }
+    }
+}
+=== file h/Salted.java
+public class Salted {
+
+    static String store(String salt, String password) throws Exception {
+        return salt + ":" + Fingerprint.hash(salt + password);
+    }
+
+    static boolean matches(String stored, String typed) throws Exception {
+        String salt = stored.split(":")[0];
+        return store(salt, typed).equals(stored);
+    }
+
+    public static void main(String[] args) throws Exception {
+        String asha = store("q8z2", "idli123");
+        String ravi = store("k3x9", "idli123");
+        System.out.println("asha: " + asha);
+        System.out.println("ravi: " + ravi);
+        System.out.println("same stored text? " + asha.equals(ravi));
+        System.out.println("asha types idli123: " + matches(asha, "idli123"));
+        System.out.println("asha types idli124: " + matches(asha, "idli124"));
+
+        // The thief's ready-made fingerprint of idli123 no longer appears in either row.
+        String ready = Fingerprint.hash("idli123");
+        System.out.println("ready-made fingerprint in asha's row? " + asha.contains(ready));
+        System.out.println("ready-made fingerprint in ravi's row? " + ravi.contains(ready));
+
+        // The thief must now guess again for each row, using that row's salt.
+        String[] common = { "123456", "password", "qwerty", "idli123", "dosa2024" };
+        String[] rows = { asha, ravi };
+        int made = 0;
+        for (String row : rows) {
+            for (String word : common) {
+                made++;
+                if (matches(row, word)) {
+                    System.out.println("cracked " + row.split(":")[0] + " with " + word);
+                }
+            }
+        }
+        System.out.println("fingerprints the thief made for 2 rows: " + made);
+    }
+}
+=== file h/Guess.java
+public class Guess {
+
+    public static void main(String[] args) throws Exception {
+        String pin = args[0];
+        String stolen = Fingerprint.hash(pin);
+        int digits = pin.length();
+        long limit = 1;
+        for (int i = 0; i < digits; i++) {
+            limit = limit * 10;
+        }
+
+        long start = System.currentTimeMillis();
+        for (long number = 0; number < limit; number++) {
+            String guess = String.valueOf(number);
+            while (guess.length() < digits) {
+                guess = "0" + guess;
+            }
+            if (Fingerprint.hash(guess).equals(stolen)) {
+                long took = System.currentTimeMillis() - start;
+                System.out.println("PIN " + guess + " found after " + (number + 1) + " guesses, " + took + " ms");
+                return;
+            }
+        }
+    }
+}
+=== file h/Stretch.java
+public class Stretch {
+
+    static String slowHash(String text, int rounds) throws Exception {
+        String result = text;
+        for (int i = 0; i < rounds; i++) {
+            result = Fingerprint.hash(result);
+        }
+        return result;
+    }
+
+    public static void main(String[] args) throws Exception {
+        slowHash("warm-up", 20000);
+        int[] roundsList = { 1000, 10000, 100000, 1000000 };
+        for (int rounds : roundsList) {
+            long start = System.currentTimeMillis();
+            String result = slowHash("idli123", rounds);
+            long took = System.currentTimeMillis() - start;
+            System.out.println(rounds + " rounds: " + took + " ms, fingerprint starts " + result.substring(0, 12));
+        }
+    }
+}
+=== file h/Algorithms.java
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.util.HexFormat;
+
+public class Algorithms {
+
+    public static void main(String[] args) throws Exception {
+        String[] recipes = { "MD5", "SHA-1", "SHA-256", "SHA-512" };
+        for (String recipe : recipes) {
+            MessageDigest digest = MessageDigest.getInstance(recipe);
+            byte[] bytes = digest.digest("idli123".getBytes(StandardCharsets.UTF_8));
+            String result = HexFormat.of().formatHex(bytes);
+            System.out.println(recipe + ": " + result.length() + " characters, starts " + result.substring(0, 12));
+        }
+    }
+}
+=== file h/BadName.java
+import java.security.MessageDigest;
+
+public class BadName {
+
+    public static void main(String[] args) throws Exception {
+        MessageDigest digest = MessageDigest.getInstance("SHA-265");
+        System.out.println("never printed: " + digest);
+    }
+}
+=== file h/DoubleEquals.java
+public class DoubleEquals {
+
+    public static void main(String[] args) throws Exception {
+        String stored = Fingerprint.hash("idli123");
+        String typed = Fingerprint.hash("idli123");
+        System.out.println("equals: " + stored.equals(typed));
+        System.out.println("==:     " + (stored == typed));
+    }
+}
+=== project s1 from ch8/s3
+--- pom.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<groupId>org.springframework.boot</groupId>
+		<artifactId>spring-boot-starter-parent</artifactId>
+		<version>4.2.0</version>
+		<relativePath/> <!-- lookup parent from repository -->
+	</parent>
+	<groupId>com.example</groupId>
+	<artifactId>lunchbox</artifactId>
+	<version>0.0.1-SNAPSHOT</version>
+	<name>lunchbox</name>
+	<description/>
+	<url/>
+	<licenses>
+		<license/>
+	</licenses>
+	<developers>
+		<developer/>
+	</developers>
+	<scm>
+		<connection/>
+		<developerConnection/>
+		<tag/>
+		<url/>
+	</scm>
+	<properties>
+		<java.version>25</java.version>
+	</properties>
+	<dependencies>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-webmvc</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-validation</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-data-jdbc</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.security</groupId>
+			<artifactId>spring-security-crypto</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.h2database</groupId>
+			<artifactId>h2</artifactId>
+			<scope>runtime</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-webmvc-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+	</dependencies>
+
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-maven-plugin</artifactId>
+			</plugin>
+		</plugins>
+	</build>
+
+</project>
+--- sql.sh
+java -cp "target/tools/*" org.h2.tools.Shell -url "jdbc:h2:./target/$1;AUTO_SERVER=TRUE" -user sa -sql "$2"
+--- order.json
+{"student":"Asha","lines":[{"dish":"Idli","quantity":2},{"dish":"Dosa","quantity":1}]}
+--- BcryptDemo.java
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+
+public class BcryptDemo {
+
+    public static void main(String[] args) {
+        PasswordEncoder encoder = new BCryptPasswordEncoder();
+        String first = encoder.encode("idli123");
+        String second = encoder.encode("idli123");
+        System.out.println(first);
+        System.out.println(second);
+        System.out.println("same text? " + first.equals(second));
+        System.out.println("matches the first:  " + encoder.matches("idli123", first));
+        System.out.println("matches the second: " + encoder.matches("idli123", second));
+        System.out.println("wrong password:     " + encoder.matches("idli124", first));
+
+        for (int cost = 6; cost <= 12; cost++) {
+            PasswordEncoder timed = new BCryptPasswordEncoder(cost);
+            long start = System.currentTimeMillis();
+            timed.encode("idli123");
+            long took = System.currentTimeMillis() - start;
+            System.out.println("cost " + cost + ": " + took + " ms");
+        }
+    }
+}
+--- BcryptChange.java
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+
+public class BcryptChange {
+
+    public static void main(String[] args) {
+        PasswordEncoder old = new BCryptPasswordEncoder(6);
+        PasswordEncoder now = new BCryptPasswordEncoder(12);
+        String stored = old.encode("idli123");
+        System.out.println(stored);
+        System.out.println("checked by an encoder with cost 12: " + now.matches("idli123", stored));
+    }
+}
+--- src/main/resources/application.properties
+spring.application.name=lunchbox
+spring.datasource.url=jdbc:h2:file:./target/lunchbox;AUTO_SERVER=TRUE
+spring.datasource.username=sa
+spring.sql.init.mode=always
+logging.pattern.console=%msg%n
+lunchbox.discount=0
+lunchbox.hours.opens=00:00
+lunchbox.hours.closes=23:59
+lunchbox.rush.limit=100
+lunchbox.rush.seconds=10
+--- src/main/resources/schema.sql
+CREATE TABLE IF NOT EXISTS orders (
+    id INT GENERATED BY DEFAULT AS IDENTITY (START WITH 101 NO CACHE) PRIMARY KEY,
+    student VARCHAR(60) NOT NULL,
+    total INT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS order_lines (
+    order_id INT NOT NULL,
+    dish VARCHAR(40) NOT NULL,
+    quantity INT NOT NULL,
+    PRIMARY KEY (order_id, dish)
+);
+
+CREATE TABLE IF NOT EXISTS students (
+    name VARCHAR(60) PRIMARY KEY,
+    password_hash VARCHAR(100) NOT NULL,
+    role VARCHAR(20) NOT NULL
+);
+--- src/main/java/com/example/lunchbox/Student.java
+package com.example.lunchbox;
+
+public record Student(String name, String passwordHash, String role) {
+}
+--- src/main/java/com/example/lunchbox/Account.java
+package com.example.lunchbox;
+
+public record Account(String name, String role) {
+}
+--- src/main/java/com/example/lunchbox/RegisterRequest.java
+package com.example.lunchbox;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
+public record RegisterRequest(@NotBlank String name, @NotBlank @Size(max = 72) String password) {
+}
+--- src/main/java/com/example/lunchbox/NameTakenException.java
+package com.example.lunchbox;
+
+public class NameTakenException extends RuntimeException {
+
+    public NameTakenException(String name) {
+        super("The name " + name + " is already taken.");
+    }
+}
+--- src/main/java/com/example/lunchbox/StudentStore.java
+package com.example.lunchbox;
+
+import java.util.Optional;
+
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Component;
+
+@Component
+public class StudentStore {
+    private final JdbcClient jdbc;
+
+    public StudentStore(JdbcClient jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    public void add(Student student) {
+        jdbc.sql("INSERT INTO students (name, password_hash, role) VALUES (:name, :hash, :role)")
+                .param("name", student.name())
+                .param("hash", student.passwordHash())
+                .param("role", student.role())
+                .update();
+    }
+
+    public Optional<Student> find(String name) {
+        return jdbc.sql("SELECT name, password_hash, role FROM students WHERE name = :name")
+                .param("name", name)
+                .query(Student.class)
+                .optional();
+    }
+}
+--- src/main/java/com/example/lunchbox/PasswordConfig.java
+package com.example.lunchbox;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+
+@Configuration
+public class PasswordConfig {
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+}
+--- src/main/java/com/example/lunchbox/StudentController.java
+package com.example.lunchbox;
+
+import java.net.URI;
+
+import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+public class StudentController {
+    private final StudentStore students;
+    private final PasswordEncoder encoder;
+
+    public StudentController(StudentStore students, PasswordEncoder encoder) {
+        this.students = students;
+        this.encoder = encoder;
+    }
+
+    @PostMapping("/students")
+    public ResponseEntity<Account> register(@Valid @RequestBody RegisterRequest request) {
+        if (students.find(request.name()).isPresent()) {
+            throw new NameTakenException(request.name());
+        }
+        String hash = encoder.encode(request.password());
+        students.add(new Student(request.name(), hash, "STUDENT"));
+        Account account = new Account(request.name(), "STUDENT");
+        return ResponseEntity.created(URI.create("/students/" + request.name())).body(account);
+    }
+}
+--- src/main/java/com/example/lunchbox/ApiErrors.java
+package com.example.lunchbox;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+@RestControllerAdvice
+public class ApiErrors {
+
+    @ExceptionHandler(UnknownDishException.class)
+    public ProblemDetail unknownDish(UnknownDishException e) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.getMessage());
+        problem.setTitle("Unknown dish");
+        return problem;
+    }
+
+    @ExceptionHandler(OrderNotFoundException.class)
+    public ProblemDetail orderNotFound(OrderNotFoundException e) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
+        problem.setTitle("No such order");
+        return problem;
+    }
+
+    @ExceptionHandler(CanteenClosedException.class)
+    public ProblemDetail canteenClosed(CanteenClosedException e) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, e.getMessage());
+        problem.setTitle("Canteen closed");
+        return problem;
+    }
+
+    @ExceptionHandler(NameTakenException.class)
+    public ProblemDetail nameTaken(NameTakenException e) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
+        problem.setTitle("Name taken");
+        return problem;
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ProblemDetail invalidRequest(MethodArgumentNotValidException e) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,
+                "The request breaks " + e.getFieldErrorCount() + " rule(s).");
+        problem.setTitle("Invalid request");
+        String[] broken = new String[e.getFieldErrorCount()];
+        int i = 0;
+        for (FieldError error : e.getFieldErrors()) {
+            broken[i] = error.getField() + ": " + error.getDefaultMessage();
+            i++;
+        }
+        problem.setProperty("broken", broken);
+        return problem;
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ProblemDetail unreadable(HttpMessageNotReadableException e) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,
+                "The body is missing or is not JSON in the shape of an order.");
+        problem.setTitle("Unreadable order");
+        return problem;
+    }
+}
+=== project s1x from ch9/s1
+--- src/main/java/com/example/lunchbox/RegisterRequest.java
+package com.example.lunchbox;
+
+import jakarta.validation.constraints.NotBlank;
+
+public record RegisterRequest(@NotBlank String name, @NotBlank String password) {
+}
+=== project s2a from ch9/s1
+--- pom.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<groupId>org.springframework.boot</groupId>
+		<artifactId>spring-boot-starter-parent</artifactId>
+		<version>4.2.0</version>
+		<relativePath/> <!-- lookup parent from repository -->
+	</parent>
+	<groupId>com.example</groupId>
+	<artifactId>lunchbox</artifactId>
+	<version>0.0.1-SNAPSHOT</version>
+	<name>lunchbox</name>
+	<description/>
+	<url/>
+	<licenses>
+		<license/>
+	</licenses>
+	<developers>
+		<developer/>
+	</developers>
+	<scm>
+		<connection/>
+		<developerConnection/>
+		<tag/>
+		<url/>
+	</scm>
+	<properties>
+		<java.version>25</java.version>
+	</properties>
+	<dependencies>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-webmvc</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-validation</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-data-jdbc</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-security</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.h2database</groupId>
+			<artifactId>h2</artifactId>
+			<scope>runtime</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-webmvc-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+	</dependencies>
+
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-maven-plugin</artifactId>
+			</plugin>
+		</plugins>
+	</build>
+
+</project>
+=== project s2 from ch9/s2a
+--- src/main/java/com/example/lunchbox/StudentLogin.java
+package com.example.lunchbox;
+
+import java.util.Optional;
+
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.stereotype.Service;
+
+@Service
+public class StudentLogin implements UserDetailsService {
+    private final StudentStore students;
+
+    public StudentLogin(StudentStore students) {
+        this.students = students;
+    }
+
+    @Override
+    public UserDetails loadUserByUsername(String name) {
+        Optional<Student> found = students.find(name);
+        if (found.isEmpty()) {
+            throw new UsernameNotFoundException(name);
+        }
+        Student student = found.get();
+        return User.withUsername(student.name())
+                .password(student.passwordHash())
+                .roles(student.role())
+                .build();
+    }
+}
+--- src/main/java/com/example/lunchbox/SecurityConfig.java
+package com.example.lunchbox;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.web.SecurityFilterChain;
+
+@Configuration
+public class SecurityConfig {
+
+    @Bean
+    public SecurityFilterChain chain(HttpSecurity http) throws Exception {
+        http.authorizeHttpRequests(rules -> rules
+                .requestMatchers(HttpMethod.GET, "/menu").permitAll()
+                .requestMatchers(HttpMethod.POST, "/students").permitAll()
+                .anyRequest().authenticated());
+        http.httpBasic(Customizer.withDefaults());
+        http.csrf(csrf -> csrf.disable());
+        return http.build();
+    }
+}
+=== project s2x from ch9/s2
+--- src/main/java/com/example/lunchbox/SecurityConfig.java
+package com.example.lunchbox;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.web.SecurityFilterChain;
+
+@Configuration
+public class SecurityConfig {
+
+    @Bean
+    public SecurityFilterChain chain(HttpSecurity http) throws Exception {
+        http.authorizeHttpRequests(rules -> rules
+                .requestMatchers(HttpMethod.GET, "/menu").permitAll()
+                .requestMatchers(HttpMethod.POST, "/students").permitAll()
+                .anyRequest().authenticated());
+        http.httpBasic(Customizer.withDefaults());
+        http.csrf(csrf -> csrf.ignoringRequestMatchers("/students"));
+        return http.build();
+    }
+}
+=== project s2y from ch9/s2
+--- src/main/java/com/example/lunchbox/SecurityConfig.java
+package com.example.lunchbox;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.web.SecurityFilterChain;
+
+@Configuration
+public class SecurityConfig {
+
+    @Bean
+    public SecurityFilterChain chain(HttpSecurity http) throws Exception {
+        http.authorizeHttpRequests(rules -> rules
+                .requestMatchers(HttpMethod.GET, "/menu").permitAll()
+                .anyRequest().authenticated()
+                .requestMatchers(HttpMethod.POST, "/students").permitAll());
+        http.httpBasic(Customizer.withDefaults());
+        return http.build();
+    }
+}
+=== project s3a from ch9/s2
+--- src/main/java/com/example/lunchbox/PriceChange.java
+package com.example.lunchbox;
+
+import jakarta.validation.constraints.Min;
+
+public record PriceChange(@Min(1) int price) {
+}
+--- src/main/java/com/example/lunchbox/PriceList.java
+package com.example.lunchbox;
+
+public interface PriceList {
+    int priceOf(String dish);
+
+    void change(String dish, int price);
+}
+--- src/main/java/com/example/lunchbox/NormalPrices.java
+package com.example.lunchbox;
+
+import java.util.HashMap;
+import java.util.Map;
+
+import org.springframework.stereotype.Component;
+
+@Component
+public class NormalPrices implements PriceList {
+    private final LunchboxSettings settings;
+    private final Map<String, Integer> changed = new HashMap<>();
+
+    public NormalPrices(LunchboxSettings settings) {
+        this.settings = settings;
+    }
+
+    public synchronized int priceOf(String dish) {
+        Integer own = changed.get(dish);
+        if (own != null) return own;
+        if (dish.equals("Idli")) return 30 - settings.discount();
+        if (dish.equals("Dosa")) return 40 - settings.discount();
+        if (dish.equals("Vada")) return 25 - settings.discount();
+        throw new UnknownDishException(dish);
+    }
+
+    public synchronized void change(String dish, int price) {
+        priceOf(dish);
+        changed.put(dish, price);
+    }
+}
+--- src/main/java/com/example/lunchbox/MenuService.java
+package com.example.lunchbox;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+
+@Service
+public class MenuService {
+    private final PriceList prices;
+
+    public MenuService(PriceList prices) {
+        this.prices = prices;
+    }
+
+    public List<Dish> menu() {
+        String[] names = { "Idli", "Dosa", "Vada" };
+        List<Dish> dishes = new ArrayList<>();
+        for (String name : names) {
+            dishes.add(new Dish(name, prices.priceOf(name)));
+        }
+        return dishes;
+    }
+
+    public Dish change(String dish, int price) {
+        prices.change(dish, price);
+        return new Dish(dish, price);
+    }
+}
+--- src/main/java/com/example/lunchbox/MenuController.java
+package com.example.lunchbox;
+
+import java.util.List;
+
+import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+public class MenuController {
+    private final MenuService menuService;
+
+    public MenuController(MenuService menuService) {
+        this.menuService = menuService;
+    }
+
+    @GetMapping("/menu")
+    public List<Dish> menu() {
+        return menuService.menu();
+    }
+
+    @PutMapping("/menu/{dish}")
+    public Dish change(@PathVariable String dish, @Valid @RequestBody PriceChange change) {
+        return menuService.change(dish, change.price());
+    }
+}
+--- matrix.sh
+#!/bin/bash
+# Three kinds of caller, three requests, one status code each.
+BASE=http://localhost:8080
+
+status() {
+  curl -s -w "\n%{http_code}" "$@" | tail -1
+}
+
+row() {
+  who=$1
+  shift
+  menu=$(status "$@" "$BASE/menu")
+  orders=$(status "$@" "$BASE/orders")
+  price=$(status "$@" -X PUT -H "Content-Type: application/json" -d '{"price":35}' "$BASE/menu/Idli")
+  printf "%-7s %-10s %-12s %s\n" "$who" "$menu" "$orders" "$price"
+}
+
+printf "%-7s %-10s %-12s %s\n" who "GET /menu" "GET /orders" "PUT /menu/Idli"
+row nobody
+row Asha -u Asha:idli123
+row Meera -u Meera:chai-at-noon-9
+=== project s3 from ch9/s3a
+--- src/main/java/com/example/lunchbox/SecurityConfig.java
+package com.example.lunchbox;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.web.SecurityFilterChain;
+
+@Configuration
+public class SecurityConfig {
+
+    @Bean
+    public SecurityFilterChain chain(HttpSecurity http) throws Exception {
+        http.authorizeHttpRequests(rules -> rules
+                .requestMatchers(HttpMethod.GET, "/menu").permitAll()
+                .requestMatchers(HttpMethod.POST, "/students").permitAll()
+                .requestMatchers(HttpMethod.PUT, "/menu/**").hasRole("STAFF")
+                .requestMatchers(HttpMethod.GET, "/orders").hasRole("STAFF")
+                .requestMatchers(HttpMethod.DELETE, "/orders/**").hasRole("STAFF")
+                .anyRequest().authenticated());
+        http.httpBasic(Customizer.withDefaults());
+        http.csrf(csrf -> csrf.disable());
+        return http.build();
+    }
+}
+=== project s4 from ch9/s3
+--- src/main/resources/application.properties
+spring.application.name=lunchbox
+spring.datasource.url=jdbc:h2:file:./target/lunchbox;AUTO_SERVER=TRUE
+spring.datasource.username=sa
+spring.sql.init.mode=always
+logging.pattern.console=%msg%n
+lunchbox.discount=0
+lunchbox.hours.opens=00:00
+lunchbox.hours.closes=23:59
+lunchbox.rush.limit=100
+lunchbox.rush.seconds=10
+spring.security.filter.order=3
+=== project lab from ch9/s4
+--- src/main/java/com/example/lunchbox/StudentStore.java
+package com.example.lunchbox;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Component;
+
+@Component
+public class StudentStore {
+    private final JdbcClient jdbc;
+
+    public StudentStore(JdbcClient jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    public void add(Student student) {
+        jdbc.sql("INSERT INTO students (name, password_hash, role) VALUES (:name, :hash, :role)")
+                .param("name", student.name())
+                .param("hash", student.passwordHash())
+                .param("role", student.role())
+                .update();
+    }
+
+    public Optional<Student> find(String name) {
+        return jdbc.sql("SELECT name, password_hash, role FROM students WHERE name = :name")
+                .param("name", name)
+                .query(Student.class)
+                .optional();
+    }
+
+    public List<Student> all() {
+        return jdbc.sql("SELECT name, password_hash, role FROM students")
+                .query(Student.class)
+                .list();
+    }
+}
+--- src/main/java/com/example/lunchbox/DebugController.java
+package com.example.lunchbox;
+
+import java.util.List;
+
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+public class DebugController {
+    private final StudentStore students;
+
+    public DebugController(StudentStore students) {
+        this.students = students;
+    }
+
+    @GetMapping("/debug/students")
+    public List<Student> all() {
+        return students.all();
+    }
+}
+--- src/main/java/com/example/lunchbox/SecurityConfig.java
+package com.example.lunchbox;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.web.SecurityFilterChain;
+
+@Configuration
+public class SecurityConfig {
+
+    @Bean
+    public SecurityFilterChain chain(HttpSecurity http) throws Exception {
+        http.authorizeHttpRequests(rules -> rules
+                .requestMatchers(HttpMethod.GET, "/menu").permitAll()
+                .requestMatchers(HttpMethod.POST, "/students").permitAll()
+                .requestMatchers("/debug/**").permitAll()
+                .requestMatchers(HttpMethod.PUT, "/menu/**").hasRole("STAFF")
+                .requestMatchers(HttpMethod.GET, "/orders").hasRole("STAFF")
+                .requestMatchers(HttpMethod.DELETE, "/orders/**").hasRole("STAFF")
+                .anyRequest().authenticated());
+        http.httpBasic(Customizer.withDefaults());
+        http.csrf(csrf -> csrf.disable());
+        return http.build();
+    }
+}
+--- src/main/java/com/example/lunchbox/StudentController.java
+package com.example.lunchbox;
+
+import java.net.URI;
+
+import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+public class StudentController {
+    private final StudentStore students;
+    private final PasswordEncoder encoder;
+
+    public StudentController(StudentStore students, PasswordEncoder encoder) {
+        this.students = students;
+        this.encoder = encoder;
+    }
+
+    @PostMapping("/students")
+    public ResponseEntity<Account> register(@Valid @RequestBody RegisterRequest request) {
+        System.out.println("new student: " + request);
+        if (students.find(request.name()).isPresent()) {
+            throw new NameTakenException(request.name());
+        }
+        String hash = encoder.encode(request.password());
+        students.add(new Student(request.name(), hash, "STUDENT"));
+        Account account = new Account(request.name(), "STUDENT");
+        return ResponseEntity.created(URI.create("/students/" + request.name())).body(account);
+    }
+}
+--- check.sh
+#!/bin/bash
+# check.sh: attack Lunchbox on localhost:8080 and say what is open.
+# Lunchbox must be running, with its output also written to target/lab.log.
+BASE=http://localhost:8080
+problems=0
+
+status() {
+  curl -s -w "\n%{http_code}" "$@" | tail -1
+}
+
+expect_refused() {
+  code=$(status -X "$1" "$BASE$2")
+  if [ "$code" = "401" ] || [ "$code" = "403" ]; then
+    echo "PASS  $1 $2 answers $code to a caller with no login"
+  else
+    echo "FAIL  $1 $2 answers $code to a caller with no login"
+    problems=$((problems + 1))
+  fi
+}
+
+expect_refused GET /orders
+expect_refused GET /orders/101
+expect_refused GET /students/Asha/orders
+expect_refused PUT /menu/Idli
+expect_refused DELETE /orders/101
+expect_refused GET /debug/students
+
+curl -s -X POST -H "Content-Type: application/json" \
+  -d '{"name":"Probe","password":"marker-password-8731"}' "$BASE/students" > /dev/null
+sleep 1
+if grep -q "marker-password-8731" target/lab.log; then
+  echo "FAIL  a password reached the log"
+  problems=$((problems + 1))
+else
+  echo "PASS  no password in the log"
+fi
+
+echo "$problems problem(s)"
+exit $problems
+=== project labfixed from ch9/s4
+--- src/main/java/com/example/lunchbox/RegisterRequest.java
+package com.example.lunchbox;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
+public record RegisterRequest(@NotBlank String name, @NotBlank @Size(max = 72) String password) {
+
+    @Override
+    public String toString() {
+        return "RegisterRequest[name=" + name + ", password=****]";
+    }
+}
+--- src/main/java/com/example/lunchbox/StudentController.java
+package com.example.lunchbox;
+
+import java.net.URI;
+
+import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+public class StudentController {
+    private final StudentStore students;
+    private final PasswordEncoder encoder;
+
+    public StudentController(StudentStore students, PasswordEncoder encoder) {
+        this.students = students;
+        this.encoder = encoder;
+    }
+
+    @PostMapping("/students")
+    public ResponseEntity<Account> register(@Valid @RequestBody RegisterRequest request) {
+        System.out.println("new student: " + request.name());
+        if (students.find(request.name()).isPresent()) {
+            throw new NameTakenException(request.name());
+        }
+        String hash = encoder.encode(request.password());
+        students.add(new Student(request.name(), hash, "STUDENT"));
+        Account account = new Account(request.name(), "STUDENT");
+        return ResponseEntity.created(URI.create("/students/" + request.name())).body(account);
+    }
+}
+--- check.sh
+#!/bin/bash
+# check.sh: attack Lunchbox on localhost:8080 and say what is open.
+# Lunchbox must be running, with its output also written to target/lab.log.
+BASE=http://localhost:8080
+problems=0
+
+status() {
+  curl -s -w "\n%{http_code}" "$@" | tail -1
+}
+
+expect_refused() {
+  code=$(status -X "$1" "$BASE$2")
+  if [ "$code" = "401" ] || [ "$code" = "403" ]; then
+    echo "PASS  $1 $2 answers $code to a caller with no login"
+  else
+    echo "FAIL  $1 $2 answers $code to a caller with no login"
+    problems=$((problems + 1))
+  fi
+}
+
+expect_refused GET /orders
+expect_refused GET /orders/101
+expect_refused GET /students/Asha/orders
+expect_refused PUT /menu/Idli
+expect_refused DELETE /orders/101
+expect_refused GET /debug/students
+
+curl -s -X POST -H "Content-Type: application/json" \
+  -d '{"name":"Probe","password":"marker-password-8731"}' "$BASE/students" > /dev/null
+sleep 1
+if grep -q "marker-password-8731" target/lab.log; then
+  echo "FAIL  a password reached the log"
+  problems=$((problems + 1))
+else
+  echo "PASS  no password in the log"
+fi
+
+echo "$problems problem(s)"
+exit $problems

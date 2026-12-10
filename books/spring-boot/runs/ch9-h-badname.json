@@ -1,0 +1,12 @@
+{
+ "id": "ch9-h-badname",
+ "when": "2026-12-11",
+ "steps": [
+  {
+   "cmd": "java BadName.java",
+   "out": "Exception in thread \"main\" java.security.NoSuchAlgorithmException: SHA-265 MessageDigest not available\n\tat java.base/sun.security.jca.GetInstance.getInstance(GetInstance.java:147)\n\tat java.base/java.security.MessageDigest.getInstance(MessageDigest.java:193)\n\tat BadName.main(BadName.java:6)",
+   "exit": 1
+  }
+ ],
+ "hash": "cc4ec72be4f6d5b9"
+}

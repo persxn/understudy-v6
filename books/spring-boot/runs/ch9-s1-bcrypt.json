@@ -1,0 +1,12 @@
+{
+ "id": "ch9-s1-bcrypt",
+ "when": "2026-12-11",
+ "steps": [
+  {
+   "cmd": "java -cp \"target/tools/*\" BcryptDemo.java",
+   "out": "$2a$10$tiRwKsevOlSHktb9S1.sP.fizx8YVmlab9m4o7yOwaeSa75AlibjS\n$2a$10$ria.8YK9wzOSGvBpeZnRIuCpnFf5PmC4FRTZ2VVuXz3BFrQnUZ.4q\nsame text? false\nmatches the first:  true\nmatches the second: true\nwrong password:     false\ncost 6: 4 ms\ncost 7: 7 ms\ncost 8: 14 ms\ncost 9: 29 ms\ncost 10: 55 ms\ncost 11: 110 ms\ncost 12: 219 ms",
+   "exit": 0
+  }
+ ],
+ "hash": "ddc5da1274f0f86a"
+}

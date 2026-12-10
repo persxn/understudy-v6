@@ -1,0 +1,12 @@
+{
+ "id": "ch9-h-salted",
+ "when": "2026-12-11",
+ "steps": [
+  {
+   "cmd": "java Salted.java",
+   "out": "asha: q8z2:476e8097f111d373aef052891a09e2f18928e3ecedcf29ac56c38803919bb89b\nravi: k3x9:b48090e313e6ac3112ebfbe998b6cdb4f84c35aaf90a5b5b722a530b9c6b8470\nsame stored text? false\nasha types idli123: true\nasha types idli124: false\nready-made fingerprint in asha's row? false\nready-made fingerprint in ravi's row? false\ncracked q8z2 with idli123\ncracked k3x9 with idli123\nfingerprints the thief made for 2 rows: 10",
+   "exit": 0
+  }
+ ],
+ "hash": "4ea84f2988951be5"
+}

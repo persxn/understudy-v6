@@ -1,0 +1,12 @@
+{
+ "id": "ch9-h-doubleequals",
+ "when": "2026-12-11",
+ "steps": [
+  {
+   "cmd": "java DoubleEquals.java",
+   "out": "equals: true\n==:     false",
+   "exit": 0
+  }
+ ],
+ "hash": "6830ce64441c6304"
+}

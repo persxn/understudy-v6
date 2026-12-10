@@ -1,0 +1,12 @@
+{
+ "id": "ch9-h-login",
+ "when": "2026-12-11",
+ "steps": [
+  {
+   "cmd": "java Login.java",
+   "out": "the table holds: {asha=4b06a9d93e3fcf8ccfa8786e1bce3b664bfd0933d7291dc5bd307efb7aafa544}\nasha types idli123: true\nasha types idli124: false\nnobody types idli123: false",
+   "exit": 0
+  }
+ ],
+ "hash": "a15d45a0ac1af60b"
+}

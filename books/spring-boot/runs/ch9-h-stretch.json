@@ -1,0 +1,12 @@
+{
+ "id": "ch9-h-stretch",
+ "when": "2026-12-11",
+ "steps": [
+  {
+   "cmd": "java Stretch.java",
+   "out": "1000 rounds: 2 ms, fingerprint starts 6d9895e9fd6e\n10000 rounds: 3 ms, fingerprint starts 836c22152f16\n100000 rounds: 33 ms, fingerprint starts 630f147604c9\n1000000 rounds: 180 ms, fingerprint starts fb145490db5b",
+   "exit": 0
+  }
+ ],
+ "hash": "08eeb1c6c218a1ad"
+}

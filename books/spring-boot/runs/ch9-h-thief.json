@@ -1,0 +1,12 @@
+{
+ "id": "ch9-h-thief",
+ "when": "2026-12-11",
+ "steps": [
+  {
+   "cmd": "java Thief.java",
+   "out": "fingerprints the thief made: 5\nasha 4b06a9d93e3fcf8c...  password is idli123\nravi 4b06a9d93e3fcf8c...  password is idli123\nmeera 39139ba470e25f05...  not in the list",
+   "exit": 0
+  }
+ ],
+ "hash": "2f7f2185225ec82a"
+}

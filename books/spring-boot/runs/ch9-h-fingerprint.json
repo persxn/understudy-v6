@@ -1,0 +1,12 @@
+{
+ "id": "ch9-h-fingerprint",
+ "when": "2026-12-11",
+ "steps": [
+  {
+   "cmd": "java Fingerprint.java",
+   "out": "idli123 -> 4b06a9d93e3fcf8ccfa8786e1bce3b664bfd0933d7291dc5bd307efb7aafa544\nidli123 -> 4b06a9d93e3fcf8ccfa8786e1bce3b664bfd0933d7291dc5bd307efb7aafa544\nidli124 -> 67c62716ac1ff469821e196ab0021cd696694349f559715aa7dd271aaefc7af8\nIdli123 -> 887f9b7d1a52bc28a8fb94947f54297fc4915642bcf045cc3632f1ec68c2e8d4\nlength of the first fingerprint: 64\nlength of the fingerprint of a whole sentence: 64",
+   "exit": 0
+  }
+ ],
+ "hash": "2fb7a47aeec7f3f7"
+}

@@ -1,0 +1,38 @@
+{
+ "id": "ch9-s3-bola",
+ "when": "2026-12-11",
+ "steps": [
+  {
+   "cmd": "curl -sS -X POST -H \"Content-Type: application/json\" -d '{\"name\":\"Asha\",\"password\":\"idli123\"}' http://localhost:8080/students",
+   "out": "{\"name\":\"Asha\",\"role\":\"STUDENT\"}",
+   "exit": 0
+  },
+  {
+   "cmd": "curl -sS -X POST -H \"Content-Type: application/json\" -d '{\"name\":\"Ravi\",\"password\":\"idli123\"}' http://localhost:8080/students",
+   "out": "{\"name\":\"Ravi\",\"role\":\"STUDENT\"}",
+   "exit": 0
+  },
+  {
+   "cmd": "curl -sS -u Ravi:idli123 -X POST -H \"Content-Type: application/json\" -d '{\"student\":\"Ravi\",\"lines\":[{\"dish\":\"Vada\",\"quantity\":2}]}' http://localhost:8080/orders",
+   "out": "{\"id\":101,\"student\":\"Ravi\",\"total\":50}",
+   "exit": 0
+  },
+  {
+   "cmd": "curl -sS -u Asha:idli123 http://localhost:8080/orders/101",
+   "out": "{\"id\":101,\"student\":\"Ravi\",\"total\":50}",
+   "exit": 0
+  },
+  {
+   "cmd": "curl -sS -u Asha:idli123 -X POST -H \"Content-Type: application/json\" -d '{\"student\":\"Ravi\",\"lines\":[{\"dish\":\"Dosa\",\"quantity\":1}]}' http://localhost:8080/orders",
+   "out": "{\"id\":102,\"student\":\"Ravi\",\"total\":40}",
+   "exit": 0
+  }
+ ],
+ "server": {
+  "cmd": "PAYMENT_KEY=pay_test_FAKE_0000 java -jar target/lunchbox-0.0.1-SNAPSHOT.jar",
+  "out": "\n  .   ____          _            __ _ _\n /\\\\ / ___'_ __ _ _(_)_ __  __ _ \\ \\ \\ \\\n( ( )\\___ | '_ | '_| | '_ \\/ _` | \\ \\ \\ \\\n \\\\/  ___)| |_)| | | | | || (_| |  ) ) ) )\n  '  |____| .__|_| |_|_| |_\\__, | / / / /\n =========|_|==============|___/=/_/_/_/\n\n :: Spring Boot ::                (v4.2.0)\n\nStarting LunchboxApplication v0.0.1-SNAPSHOT using Java 25.0.5.1 with PID 19860 (C:\\Users\\you\\understudy\\books\\spring-boot\\code\\ch9\\s3\\target\\lunchbox-0.0.1-SNAPSHOT.jar started by you in C:\\Users\\you\\understudy\\books\\spring-boot\\code\\ch9\\s3)\nNo active profile set, falling back to 1 default profile: \"default\"\nBootstrapping Spring Data JDBC repositories in DEFAULT mode.\nFinished Spring Data repository scanning in 30 ms. Found 1 JDBC repository interface.\nTomcat initialized with port 8080 (http)\nStarting service [Tomcat]\nStarting Servlet engine: [Apache Tomcat/11.0.27]\nRoot WebApplicationContext: initialization completed in 1327 ms\nHikariPool-1 - Starting...\nHikariPool-1 - Added connection conn1: url=jdbc:h2:file:./target/lunchbox user=SA\nHikariPool-1 - Start completed.\nPayment client ready with PaymentSettings[key=****]\nGlobal AuthenticationManager configured with UserDetailsService bean with name studentLogin\nTomcat started on port 8080 (http) with context path '/'\nStarted LunchboxApplication in 7.355 seconds (process running for 7.767)\nInitializing Spring DispatcherServlet 'dispatcherServlet'\nInitializing Servlet 'dispatcherServlet'\nCompleted initialization in 1 ms\n>> POST /students\n   rush limit: 0:0:0:0:0:0:0:1 request 1 of 100\n<< POST /students 201 in 188 ms\n>> POST /students\n   rush limit: 0:0:0:0:0:0:0:1 request 2 of 100\n<< POST /students 201 in 59 ms\n>> POST /orders\n   rush limit: 0:0:0:0:0:0:0:1 request 3 of 100\n      hours check for com.example.lunchbox.OrderController#place(OrderRequest)\n<< POST /orders 201 in 82 ms\n>> GET /orders/101\n   rush limit: 0:0:0:0:0:0:0:1 request 4 of 100\n      hours check for com.example.lunchbox.OrderController#one(int)\n<< GET /orders/101 200 in 28 ms\n>> POST /orders\n   rush limit: 0:0:0:0:0:0:0:1 request 5 of 100\n      hours check for com.example.lunchbox.OrderController#place(OrderRequest)\n<< POST /orders 201 in 4 ms",
+  "stopped_by_runner": true,
+  "exit": null
+ },
+ "hash": "fca716b60d54f507"
+}

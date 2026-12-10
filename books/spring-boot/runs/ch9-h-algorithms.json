@@ -1,0 +1,12 @@
+{
+ "id": "ch9-h-algorithms",
+ "when": "2026-12-11",
+ "steps": [
+  {
+   "cmd": "java Algorithms.java",
+   "out": "MD5: 32 characters, starts cfd19737b162\nSHA-1: 40 characters, starts cb9eac3c66db\nSHA-256: 64 characters, starts 4b06a9d93e3f\nSHA-512: 128 characters, starts bfb23333b74f",
+   "exit": 0
+  }
+ ],
+ "hash": "9ee64713d5a4fed4"
+}

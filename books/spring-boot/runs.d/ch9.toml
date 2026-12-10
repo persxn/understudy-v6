@@ -1,0 +1,335 @@
+# Real runs for chapter 9 (Security). Merged with runs.toml by understudy/run.py.
+# ---------------------------------------------------------------- 9.1 plain Java
+[ch9-h-fingerprint]
+cwd = "code/ch9/h"
+steps = ["java Fingerprint.java"]
+
+[ch9-h-login]
+cwd = "code/ch9/h"
+steps = ["java Login.java"]
+
+[ch9-h-thief]
+cwd = "code/ch9/h"
+steps = ["java Thief.java"]
+
+[ch9-h-salted]
+cwd = "code/ch9/h"
+steps = ["java Salted.java"]
+
+[ch9-h-algorithms]
+cwd = "code/ch9/h"
+steps = ["java Algorithms.java"]
+
+[ch9-h-badname]
+cwd = "code/ch9/h"
+steps = ["java BadName.java"]
+
+[ch9-h-doubleequals]
+cwd = "code/ch9/h"
+steps = ["java DoubleEquals.java"]
+
+# ---------------------------------------------------------------- 9.2 guessing and slow hashes
+[ch9-h-guess]
+cwd = "code/ch9/h"
+steps = ["java Guess.java 4821", "java Guess.java 9999", "java Guess.java 482150", "java Guess.java 999999"]
+step_timeout = 300
+
+[ch9-h-stretch]
+cwd = "code/ch9/h"
+steps = ["java Stretch.java"]
+step_timeout = 300
+
+# ---------------------------------------------------------------- 9.2 BCrypt and the students table
+[ch9-s1-package]
+cwd = "code/ch9/s1"
+steps = ["./mvnw -q package -DskipTests"]
+step_timeout = 600
+
+[ch9-s1-tools]
+cwd = "code/ch9/s1"
+setup = ["rm -rf target/tools"]
+steps = ["./mvnw -q dependency:copy-dependencies -DincludeArtifactIds=h2,spring-security-crypto,commons-logging -DoutputDirectory=target/tools", "ls target/tools"]
+step_timeout = 600
+
+[ch9-s1-bcrypt]
+cwd = "code/ch9/s1"
+setup = ["./mvnw -q dependency:copy-dependencies -DincludeArtifactIds=h2,spring-security-crypto,commons-logging -DoutputDirectory=target/tools"]
+steps = ["java -cp \"target/tools/*\" BcryptDemo.java"]
+step_timeout = 300
+
+[ch9-s1-register]
+cwd = "code/ch9/s1"
+setup = ["mkdir -p target", "rm -f target/lunchbox.mv.db target/lunchbox.trace.db", "./mvnw -q dependency:copy-dependencies -DincludeArtifactIds=h2,spring-security-crypto,commons-logging -DoutputDirectory=target/tools"]
+start = "PAYMENT_KEY=pay_test_FAKE_0000 java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
+ready = "Started LunchboxApplication"
+timeout = 90
+pause = 1
+steps = ['''curl -sS -i -X POST -H "Content-Type: application/json" -d '{"name":"Asha","password":"idli123"}' http://localhost:8080/students''',
+ '''curl -sS -X POST -H "Content-Type: application/json" -d '{"name":"Asha","password":"idli123"}' http://localhost:8080/students''',
+ '''curl -sS -X POST -H "Content-Type: application/json" -d '{"name":"Ravi","password":"idli123"}' http://localhost:8080/students''',
+ '''./sql.sh lunchbox "SELECT name, role, password_hash FROM students"''']
+
+[ch9-s1-change]
+cwd = "code/ch9/s1"
+setup = ["./mvnw -q dependency:copy-dependencies -DincludeArtifactIds=h2,spring-security-crypto,commons-logging -DoutputDirectory=target/tools"]
+steps = ["java -cp \"target/tools/*\" BcryptChange.java"]
+step_timeout = 300
+
+[ch9-s1x-package]
+cwd = "code/ch9/s1x"
+steps = ["./mvnw -q package -DskipTests"]
+step_timeout = 600
+
+[ch9-s1x-long]
+cwd = "code/ch9/s1x"
+setup = ["mkdir -p target", "rm -f target/lunchbox.mv.db target/lunchbox.trace.db"]
+start = "PAYMENT_KEY=pay_test_FAKE_0000 java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
+ready = "Started LunchboxApplication"
+timeout = 90
+pause = 1
+steps = ['''curl -sS -i -X POST -H "Content-Type: application/json" -d "{\"name\":\"Kabir\",\"password\":\"$(printf 'x%.0s' {1..73})\"}" http://localhost:8080/students''']
+
+[ch9-s1-long]
+cwd = "code/ch9/s1"
+setup = ["mkdir -p target", "rm -f target/lunchbox.mv.db target/lunchbox.trace.db"]
+start = "PAYMENT_KEY=pay_test_FAKE_0000 java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
+ready = "Started LunchboxApplication"
+timeout = 90
+pause = 1
+steps = ['''curl -sS -i -X POST -H "Content-Type: application/json" -d "{\"name\":\"Kabir\",\"password\":\"$(printf 'x%.0s' {1..73})\"}" http://localhost:8080/students''']
+
+# ---------------------------------------------------------------- 9.3 who is asking
+[ch9-s2a-package]
+cwd = "code/ch9/s2a"
+steps = ["./mvnw -q package -DskipTests"]
+step_timeout = 600
+
+[ch9-s2a-locked]
+cwd = "code/ch9/s2a"
+setup = ["mkdir -p target", "rm -f target/lunchbox.mv.db target/lunchbox.trace.db"]
+start = "PAYMENT_KEY=pay_test_FAKE_0000 java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
+ready = "Started LunchboxApplication"
+timeout = 90
+pause = 1
+steps = ["curl -sS -i http://localhost:8080/menu",
+ '''curl -sS -w "%{http_code}\n" -X POST -H "Content-Type: application/json" -d '{"name":"Asha","password":"idli123"}' http://localhost:8080/students''']
+
+[ch9-s2-package]
+cwd = "code/ch9/s2"
+steps = ["./mvnw -q package -DskipTests"]
+step_timeout = 600
+
+[ch9-s2-login]
+cwd = "code/ch9/s2"
+setup = ["mkdir -p target", "rm -f target/lunchbox.mv.db target/lunchbox.trace.db"]
+start = "PAYMENT_KEY=pay_test_FAKE_0000 java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
+ready = "Started LunchboxApplication"
+timeout = 90
+pause = 1
+steps = ["curl -sS -i http://localhost:8080/orders",
+ 'curl -sS -w "\n%{http_code}\n" http://localhost:8080/menu',
+ '''curl -sS -X POST -H "Content-Type: application/json" -d '{"name":"Asha","password":"idli123"}' http://localhost:8080/students''',
+ 'curl -sS -w "\n%{http_code}\n" -u Asha:idli123 http://localhost:8080/orders',
+ 'curl -sS -w "%{http_code}\n" -u Asha:idli124 http://localhost:8080/orders',
+ 'curl -sS -w "%{http_code}\n" -u Nobody:idli123 http://localhost:8080/orders',
+ '''curl -sS -w "\n%{http_code}\n" -u Asha:idli123 -X POST -H "Content-Type: application/json" -d @order.json http://localhost:8080/orders''']
+
+[ch9-s2-open]
+cwd = "code/ch9/s2"
+setup = ["mkdir -p target", "rm -f target/lunchbox.mv.db target/lunchbox.trace.db"]
+start = "PAYMENT_KEY=pay_test_FAKE_0000 java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
+ready = "Started LunchboxApplication"
+timeout = 90
+pause = 1
+steps = ['''curl -sS -X POST -H "Content-Type: application/json" -d '{"name":"Asha","password":"idli123"}' http://localhost:8080/students''',
+ 'curl -sS -w "\n%{http_code}\n" http://localhost:8080/menu',
+ 'curl -sS -w "\n%{http_code}\n" -u Asha:idli124 http://localhost:8080/menu']
+
+[ch9-s2-timing]
+cwd = "code/ch9/s2"
+setup = ["mkdir -p target", "rm -f target/lunchbox.mv.db target/lunchbox.trace.db"]
+start = "PAYMENT_KEY=pay_test_FAKE_0000 java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
+ready = "Started LunchboxApplication"
+timeout = 90
+pause = 1
+steps = ['''curl -sS -X POST -H "Content-Type: application/json" -d '{"name":"Asha","password":"idli123"}' http://localhost:8080/students''',
+ 'for i in 1 2 3 4 5 6; do curl -sS -w "%{time_total} " -u Asha:wrong http://localhost:8080/orders; done; echo',
+ 'for i in 1 2 3 4 5 6; do curl -sS -w "%{time_total} " -u Nobody:wrong http://localhost:8080/orders; done; echo']
+
+[ch9-s2-header]
+cwd = "code/ch9/s2"
+setup = ["mkdir -p target", "rm -f target/lunchbox.mv.db target/lunchbox.trace.db"]
+start = "PAYMENT_KEY=pay_test_FAKE_0000 java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
+ready = "Started LunchboxApplication"
+timeout = 90
+pause = 1
+steps = ['''curl -sS -X POST -H "Content-Type: application/json" -d '{"name":"Asha","password":"idli123"}' http://localhost:8080/students''',
+ "curl -sS -v -u Asha:idli123 http://localhost:8080/menu 2>&1 | grep '^> Authorization'",
+ "curl -sS -v -u Asha:idli123 http://localhost:8080/menu 2>&1 | grep '^> Authorization' | cut -d' ' -f4 | base64 -d"]
+
+[ch9-s2-filters]
+cwd = "code/ch9/s2"
+setup = ["mkdir -p target", "rm -f target/lunchbox.mv.db target/lunchbox.trace.db"]
+start = "PAYMENT_KEY=pay_test_FAKE_0000 java -jar target/lunchbox-0.0.1-SNAPSHOT.jar --logging.level.org.springframework.security.web.DefaultSecurityFilterChain=DEBUG --logging.level.org.springframework.boot.web.servlet=DEBUG"
+ready = "Started LunchboxApplication"
+timeout = 90
+pause = 1
+
+[ch9-s2x-package]
+cwd = "code/ch9/s2x"
+steps = ["./mvnw -q package -DskipTests"]
+step_timeout = 600
+
+[ch9-s2x-csrf]
+cwd = "code/ch9/s2x"
+setup = ["mkdir -p target", "rm -f target/lunchbox.mv.db target/lunchbox.trace.db"]
+start = "PAYMENT_KEY=pay_test_FAKE_0000 java -jar target/lunchbox-0.0.1-SNAPSHOT.jar --logging.level.org.springframework.security.web.csrf=DEBUG"
+ready = "Started LunchboxApplication"
+timeout = 90
+pause = 1
+steps = ['''curl -sS -X POST -H "Content-Type: application/json" -d '{"name":"Asha","password":"idli123"}' http://localhost:8080/students''',
+ '''curl -sS -w "\n%{http_code}\n" -u Asha:idli123 -X POST -H "Content-Type: application/json" -d @order.json http://localhost:8080/orders''']
+
+# ---------------------------------------------------------------- 9.4 roles and the chain
+[ch9-s3a-package]
+cwd = "code/ch9/s3a"
+steps = ["./mvnw -q package -DskipTests"]
+step_timeout = 600
+
+[ch9-s3a-matrix]
+cwd = "code/ch9/s3a"
+setup = ["mkdir -p target", "rm -f target/lunchbox.mv.db target/lunchbox.trace.db", "./mvnw -q dependency:copy-dependencies -DincludeArtifactIds=h2 -DoutputDirectory=target/tools"]
+start = "PAYMENT_KEY=pay_test_FAKE_0000 java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
+ready = "Started LunchboxApplication"
+timeout = 90
+pause = 1
+steps = ['''curl -sS -X POST -H "Content-Type: application/json" -d '{"name":"Asha","password":"idli123"}' http://localhost:8080/students''',
+ '''curl -sS -X POST -H "Content-Type: application/json" -d '{"name":"Meera","password":"chai-at-noon-9"}' http://localhost:8080/students''',
+ '''./sql.sh lunchbox "UPDATE students SET role = 'STAFF' WHERE name = 'Meera'"''',
+ "bash matrix.sh"]
+
+[ch9-s3-package]
+cwd = "code/ch9/s3"
+steps = ["./mvnw -q package -DskipTests"]
+step_timeout = 600
+
+[ch9-s3-matrix]
+cwd = "code/ch9/s3"
+setup = ["mkdir -p target", "rm -f target/lunchbox.mv.db target/lunchbox.trace.db", "./mvnw -q dependency:copy-dependencies -DincludeArtifactIds=h2 -DoutputDirectory=target/tools"]
+start = "PAYMENT_KEY=pay_test_FAKE_0000 java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
+ready = "Started LunchboxApplication"
+timeout = 90
+pause = 1
+steps = ['''curl -sS -X POST -H "Content-Type: application/json" -d '{"name":"Asha","password":"idli123"}' http://localhost:8080/students''',
+ '''curl -sS -X POST -H "Content-Type: application/json" -d '{"name":"Meera","password":"chai-at-noon-9"}' http://localhost:8080/students''',
+ '''./sql.sh lunchbox "UPDATE students SET role = 'STAFF' WHERE name = 'Meera'"''',
+ "bash matrix.sh",
+ 'curl -sS -i -u Asha:idli123 http://localhost:8080/orders',
+ '''curl -sS -w "\n%{http_code}\n" -u Meera:chai-at-noon-9 -X PUT -H "Content-Type: application/json" -d '{"price":35}' http://localhost:8080/menu/Idli''',
+ 'curl -sS http://localhost:8080/menu']
+
+[ch9-s3-guess]
+cwd = "code/ch9/s3"
+setup = ["mkdir -p target", "rm -f target/lunchbox.mv.db target/lunchbox.trace.db"]
+start = "PAYMENT_KEY=pay_test_FAKE_0000 java -jar target/lunchbox-0.0.1-SNAPSHOT.jar --lunchbox.rush.limit=5"
+ready = "Started LunchboxApplication"
+timeout = 90
+pause = 1
+steps = ['''curl -sS -X POST -H "Content-Type: application/json" -d '{"name":"Asha","password":"idli123"}' http://localhost:8080/students''',
+ 'for i in 1 2 3 4 5 6 7 8; do curl -sS -w "%{http_code} " -u Asha:guess$i http://localhost:8080/orders; done; echo']
+
+[ch9-s4-package]
+cwd = "code/ch9/s4"
+steps = ["./mvnw -q package -DskipTests"]
+step_timeout = 600
+
+[ch9-s4-guess]
+cwd = "code/ch9/s4"
+setup = ["mkdir -p target", "rm -f target/lunchbox.mv.db target/lunchbox.trace.db"]
+start = "PAYMENT_KEY=pay_test_FAKE_0000 java -jar target/lunchbox-0.0.1-SNAPSHOT.jar --lunchbox.rush.limit=5"
+ready = "Started LunchboxApplication"
+timeout = 90
+pause = 1
+steps = ['''curl -sS -X POST -H "Content-Type: application/json" -d '{"name":"Asha","password":"idli123"}' http://localhost:8080/students''',
+ 'for i in 1 2 3 4 5 6 7 8; do curl -sS -w "%{http_code} " -u Asha:guess$i http://localhost:8080/orders; done; echo']
+
+[ch9-s4-filters]
+cwd = "code/ch9/s4"
+setup = ["mkdir -p target", "rm -f target/lunchbox.mv.db target/lunchbox.trace.db"]
+start = "PAYMENT_KEY=pay_test_FAKE_0000 java -jar target/lunchbox-0.0.1-SNAPSHOT.jar --logging.level.org.springframework.boot.web.servlet=DEBUG"
+ready = "Started LunchboxApplication"
+timeout = 90
+pause = 1
+
+[ch9-s2y-package]
+cwd = "code/ch9/s2y"
+steps = ["./mvnw -q package -DskipTests"]
+step_timeout = 600
+
+[ch9-s2y-order]
+cwd = "code/ch9/s2y"
+setup = ["mkdir -p target", "rm -f target/lunchbox.mv.db target/lunchbox.trace.db"]
+start = "PAYMENT_KEY=pay_test_FAKE_0000 java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
+ready = "Started LunchboxApplication"
+timeout = 90
+pause = 1
+
+[ch9-s3-bola]
+cwd = "code/ch9/s3"
+setup = ["mkdir -p target", "rm -f target/lunchbox.mv.db target/lunchbox.trace.db"]
+start = "PAYMENT_KEY=pay_test_FAKE_0000 java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
+ready = "Started LunchboxApplication"
+timeout = 90
+pause = 1
+steps = ['''curl -sS -X POST -H "Content-Type: application/json" -d '{"name":"Asha","password":"idli123"}' http://localhost:8080/students''',
+ '''curl -sS -X POST -H "Content-Type: application/json" -d '{"name":"Ravi","password":"idli123"}' http://localhost:8080/students''',
+ '''curl -sS -u Ravi:idli123 -X POST -H "Content-Type: application/json" -d '{"student":"Ravi","lines":[{"dish":"Vada","quantity":2}]}' http://localhost:8080/orders''',
+ "curl -sS -u Asha:idli123 http://localhost:8080/orders/101",
+ '''curl -sS -u Asha:idli123 -X POST -H "Content-Type: application/json" -d '{"student":"Ravi","lines":[{"dish":"Dosa","quantity":1}]}' http://localhost:8080/orders''']
+
+[ch9-s3-promote]
+cwd = "code/ch9/s3"
+setup = ["mkdir -p target", "rm -f target/lunchbox.mv.db target/lunchbox.trace.db", "./mvnw -q dependency:copy-dependencies -DincludeArtifactIds=h2 -DoutputDirectory=target/tools"]
+start = "PAYMENT_KEY=pay_test_FAKE_0000 java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
+ready = "Started LunchboxApplication"
+timeout = 90
+pause = 1
+steps = ['''curl -sS -X POST -H "Content-Type: application/json" -d '{"name":"Asha","password":"idli123"}' http://localhost:8080/students''',
+ 'curl -sS -w "\n%{http_code}\n" -u Asha:idli123 http://localhost:8080/orders',
+ '''./sql.sh lunchbox "UPDATE students SET role = 'STAFF' WHERE name = 'Asha'"''',
+ 'curl -sS -w "\n%{http_code}\n" -u Asha:idli123 http://localhost:8080/orders']
+
+# ---------------------------------------------------------------- lab: attack your own app
+[ch9-lab-package]
+cwd = "code/ch9/lab"
+steps = ["./mvnw -q package -DskipTests"]
+step_timeout = 600
+
+[ch9-lab-attack]
+cwd = "code/ch9/lab"
+setup = ["mkdir -p target", "rm -f target/lunchbox.mv.db target/lunchbox.trace.db target/lab.log"]
+start = "PAYMENT_KEY=pay_test_FAKE_0000 java -jar target/lunchbox-0.0.1-SNAPSHOT.jar 2>&1 | tee target/lab.log"
+ready = "Started LunchboxApplication"
+timeout = 90
+pause = 1
+steps = ['''curl -sS -X POST -H "Content-Type: application/json" -d '{"name":"Asha","password":"idli123"}' http://localhost:8080/students''',
+ "curl -sS http://localhost:8080/debug/students",
+ "bash check.sh",
+ 'grep "new student" target/lab.log']
+
+[ch9-labfixed-package]
+cwd = "code/ch9/labfixed"
+steps = ["./mvnw -q package -DskipTests"]
+step_timeout = 600
+
+[ch9-labfixed-check]
+cwd = "code/ch9/labfixed"
+setup = ["mkdir -p target", "rm -f target/lunchbox.mv.db target/lunchbox.trace.db target/lab.log"]
+start = "PAYMENT_KEY=pay_test_FAKE_0000 java -jar target/lunchbox-0.0.1-SNAPSHOT.jar 2>&1 | tee target/lab.log"
+ready = "Started LunchboxApplication"
+timeout = 90
+pause = 1
+steps = ['''curl -sS -X POST -H "Content-Type: application/json" -d '{"name":"Asha","password":"idli123"}' http://localhost:8080/students''',
+ 'curl -sS -w "\n%{http_code}\n" http://localhost:8080/debug/students',
+ "bash check.sh",
+ 'grep "new student" target/lab.log']

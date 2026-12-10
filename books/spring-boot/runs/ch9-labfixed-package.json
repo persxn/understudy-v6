@@ -1,0 +1,12 @@
+{
+ "id": "ch9-labfixed-package",
+ "when": "2026-12-11",
+ "steps": [
+  {
+   "cmd": "./mvnw -q package -DskipTests",
+   "out": "",
+   "exit": 0
+  }
+ ],
+ "hash": "507449eb61220c44"
+}
