@@ -37,7 +37,13 @@ Same reader brief (plugin/skills/review/brief-beginner.md), page text (`us text`
 | ch10 10.1 byhand | Opus 5.5 medium, new skills, draft | 8 (12) | 2,534 | 7.4 |
 | ch9 9.1 hash | Sonnet, after fix pass | 19 (16) | 2,857 | 7.0 |
 | ch8 8.1 chain | Sonnet, after fix pass | 13 (18) | 2,709 | 6.4 |
+| **ch10 10.1 byhand, after ONE page-loop round** | Sonnet fix of the 8 verified stops | 2 (3) | 2,731 | **9.4** (fresh reader: 9 findings, 7 rejected) |
 
 Verified classes (3 sections): AMBIGUOUS 11, LONG 8, UNDEFINED 6, JUMP 5, QUESTION-UNFAIR 3, WRONG 3.
 About half of all reader findings were rejected on verification (ours 39 of 79; anchor 60 of 85): never score
 unverified findings. Target 8 = about 9-10 weighted stops in a 2,500-2,800-word section.
+
+Proof of the loop (2026-12-11): verified findings fixed -> fresh reader -> verified -> 7.4 to 9.4 in one round, about
+235k Sonnet tokens (fix 86k, read 60k, verify 89k). Caveat: round-2 verifier rejected 7 of 9 (round 1: about half);
+watch verifier leniency, and spot-check 2 `no` verdicts per round. Cheaper next: the fixer verifies and fixes in one
+pass (one agent fewer); the scoring verify stays separate and independent.
