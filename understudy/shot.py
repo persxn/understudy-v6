@@ -15,7 +15,7 @@ with sync_playwright() as p:
         if s.startswith("click:"):
             pg.click(s[6:]); pg.wait_for_timeout(700); continue
         if s.startswith("type:"):
-            sel, txt = s[5:].split("=", 1); pg.fill(sel, txt); pg.wait_for_timeout(200); continue
+            sel, txt = s[5:].rsplit("=", 1); pg.fill(sel, txt); pg.wait_for_timeout(200); continue
         el = pg.locator(s).first
         el.scroll_into_view_if_needed(); pg.evaluate("(s) => document.querySelector(s).scrollIntoView({block:'start'})", s); pg.wait_for_timeout(300)
         name = f"{Path(page_path).stem}-{width}-{scheme}-{i}.png"

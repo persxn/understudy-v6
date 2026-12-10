@@ -23,7 +23,7 @@ with sync_playwright() as p:
     pg.goto((site / "ch1.html").as_uri()); pg.wait_for_timeout(300)
 
     # 1. a numeric question: wrong (known mistake) -> mistake message + hint 1; wrong again -> hint 2; third -> solution
-    q = pg.locator("#wait .q").first
+    q = pg.locator("#wait .q.gen").first
     check(q.locator(".reveal").is_disabled(), "solution button should be locked before an attempt")
     q.locator("input.ans").fill("4095"); q.locator(".check").click()
     fb = q.locator(".q-fb").inner_text()
@@ -46,6 +46,24 @@ with sync_playwright() as p:
     qe.locator("textarea").fill("A computer runs many programs at once; the operating system must decide which program gets a connection, and the port number is the label that picks it.")
     qe.locator(".check").click()
     check("All the key points" in qe.locator(".q-fb").inner_text(), "explain: a full answer should hit every key point: " + qe.locator(".q-fb").inner_text()[:120])
+
+    # 3b. W3: re-solve the worked example with your own numbers; regenerate the practice question
+    ex = pg.locator("#ex-ports")
+    ex.locator("details.own summary").click()
+    ex.locator("[data-n=bits]").fill("10"); pg.wait_for_timeout(100)
+    t = ex.inner_text()
+    check("1,024" in t or "1024" in t, "own numbers: 10 bits should give 1024 in the steps")
+    check("1023" in t, "own numbers: 10 bits should give largest 1023")
+    ex.locator("[data-n=bits]").fill("99"); pg.wait_for_timeout(100)
+    check("must be a whole number" in ex.inner_text(), "own numbers: out-of-range input should be refused")
+    before = q.locator(".q-text").inner_text()
+    q.locator(".newnums").click(); pg.wait_for_timeout(100)
+    after = q.locator(".q-text").inner_text()
+    check(before != after, "New numbers should change the question")
+    import re as _re
+    bits = int(_re.search(r"in (\d+) bits", after).group(1))
+    q.locator("input.ans").fill(str(2 ** bits)); q.locator(".check").click()
+    check("Correct" in q.locator(".q-fb").inner_text(), f"regenerated question: 2^{bits} should be accepted")
 
     # 4. tapping a term opens its card in a sheet
     pg.locator("a.t").first.click(); pg.wait_for_timeout(200)

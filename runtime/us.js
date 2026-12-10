@@ -82,8 +82,35 @@
   function explainCheck(spec, given) {
     return spec.keys.map(k => { const [label, pat] = k.includes("=>") ? k.split("=>") : [k, k]; return { label: label.trim(), hit: new RegExp(pat.trim(), "i").test(given) }; });
   }
+  /* ---------- W3: numbers computed in the page with the same language the book used ---------- */
+  const SUPD = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+  function fmtNum(v) {            // must match understudy/example.py fmt()
+    if (Array.isArray(v)) return "[" + v.map(fmtNum).join(", ") + "]";
+    if (Math.abs(v - Math.round(v)) < 1e-9 && Math.abs(v) < 1e15) { const n = Math.round(v); return Math.abs(n) >= 10000 ? n.toLocaleString("en-US") : String(n); }
+    return String(parseFloat(v.toFixed(4)));
+  }
+  const sup = s => s.replace(/[0-9]/g, d => SUPD[d]).replace(/-/g, "⁻");
+  function applyEnv(root, env) {
+    $$(".uv", root).forEach(s => { const t = fmtNum(env[s.dataset.v]); s.textContent = s.classList.contains("sup") ? sup(t) : t; });
+    $$(".ux", root).forEach(s => { try { s.textContent = fmtNum(window.UXL.calc(s.dataset.x, env)); } catch (e) { s.textContent = "?"; } });
+  }
+  US.fmtNum = fmtNum; US.applyEnv = applyEnv;
+  function initOwn(d) {
+    const vars = JSON.parse(d.dataset.vars), box = d.closest(".example"), wrap = $(".own-inputs", d);
+    wrap.innerHTML = vars.map(v => `<label>${esc(v.name)} <span class="small">(${fmtNum(v.lo)} to ${fmtNum(v.hi)})</span><input type="text" inputmode="decimal" data-n="${esc(v.name)}" value="${fmtNum(v.default)}"></label>`).join("") + '<p class="own-msg small" aria-live="polite"></p>';
+    const run = () => {
+      const env = {}; let bad = "";
+      vars.forEach(v => { const x = Number($(`[data-n="${v.name}"]`, wrap).value.replace(/[,\s]/g, "")); if (!Number.isFinite(x) || x < v.lo || x > v.hi || x !== Math.trunc(x)) bad = `${v.name} must be a whole number from ${fmtNum(v.lo)} to ${fmtNum(v.hi)}.`; env[v.name] = x; });
+      $(".own-msg", wrap).textContent = bad;
+      if (!bad) applyEnv(box, env);
+    };
+    wrap.addEventListener("input", run);
+    d.addEventListener("toggle", () => { if (!d.open) applyEnv(box, Object.fromEntries(vars.map(v => [v.name, v.default]))); });
+  }
+
   function initQ(box) {
     const spec = JSON.parse(box.dataset.q);
+    if (spec.gen) setupGen(box, spec);
     const st = P.q[spec.id] = P.q[spec.id] || { tries: 0, solved: false, revealed: false };
     const fb = $(".q-fb", box), reveal = $(".reveal", box);
     const input = () => spec.type === "choice" ? ((($("input:checked", box) || {}).value) ?? "") : $(".ans", box).value;
@@ -115,12 +142,40 @@
       show("bad", html);
     });
     reveal.addEventListener("click", () => { if (reveal.disabled) return; st.revealed = true; save(); show("", solution()); });
+    const nn = $(".newnums", box);
+    if (nn) nn.addEventListener("click", () => { box._newEnv(); st.tries = 0; save(); refresh(); fb.className = "q-fb"; fb.innerHTML = ""; $(".ans", box).value = ""; $(".ans", box).focus(); });
     $(".askai", box).addEventListener("click", () => {
       const tmp = el("div", {}, spec.solution);
       const prompt = `I am studying from a book and answered a practice question.\n\nQuestion: ${spec.q}\n\nMy answer: ${input() || "(none yet)"}\n\nThe book's marking points / model solution: ${tmp.textContent.trim()}\n\nPlease tell me what I got right, what I got wrong and why, without just giving me a new answer to copy. Then ask me one follow-up question.`;
       copy(prompt).then(ok => toast(ok ? "Copied. Paste it into any chatbot." : "Could not copy on this device."));
     });
     box.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("input.ans")) $(".check", box).click(); });
+  }
+
+  /* a generated question: fresh numbers on request; answer, mistakes, hints and solution all recomputed */
+  function setupGen(box, spec) {
+    const g = spec.gen, tmpl = document.createElement("div");
+    const hintsT = spec.hints.slice(), solT = spec.solution, misT = g.mistakes.map(m => m[1]);
+    const render = (html, env) => { tmpl.innerHTML = html; applyEnv(tmpl, env); return tmpl.innerHTML; };
+    function use(env) {
+      box._env = env;
+      applyEnv($(".q-text", box), env);
+      spec.answer = fmtNum(window.UXL.calc(g.answer, env)).replace(/,/g, "");
+      spec.mistakes = g.mistakes.map(([e], i) => [fmtNum(window.UXL.calc(e, env)).replace(/,/g, ""), render(misT[i], env)])
+        .filter(([v]) => v !== spec.answer);
+      spec.hints = hintsT.map(h => render(h, env));
+      spec.solution = render(solT, env);
+      spec.q = $(".q-text", box).textContent.trim();
+    }
+    box._newEnv = () => {
+      const env = {};
+      for (let tries = 0; tries < 20; tries++) {
+        for (const k in g.ranges) { const [lo, hi] = g.ranges[k]; env[k] = lo + Math.floor(Math.random() * (hi - lo + 1)); }
+        if (Object.keys(env).some(k => env[k] !== box._env[k])) break;
+      }
+      use(env);
+    };
+    use(Object.assign({}, g.start));
   }
 
   /* ---------- sequence animation: lanes, travelling messages, stepper ---------- */
@@ -367,6 +422,7 @@
     if (document.body.classList.contains("print-edition")) openAll();
     const mb = $("#menu-btn"); if (mb) mb.onclick = menu;
     $$(".q").forEach(initQ);
+    $$("details.own").forEach(initOwn);
     $$(".seq").forEach(initSeq);
     $$(".frames").forEach(initFrames);
     $$("[data-metro]").forEach(initMetro);

@@ -200,6 +200,7 @@ class Chapter:
         self.qcount = 0
         self.ph = []
         self.answers = []
+        self.pending_gen = {}
 
     # placeholders keep generated HTML away from Markdown
     def hold(self, h):
@@ -289,6 +290,45 @@ class Chapter:
             problem(f"{self.slug}/{self.cur_section}: worked example '{a.get('title', '')}' has no Final: line")
         return self.part("worked", a, body)
 
+    def d_example(self, a, inner):
+        """W3: a worked example from variables + template steps (see understudy/example.py)."""
+        from understudy import example as ex
+        spec = ex.parse(inner)
+        kind = a.get("kind")
+        if not kind: problem(f"{self.slug}/{self.cur_section}: example without kind=")
+        self.worked_kinds.add(kind)
+        if not spec.get("final"): problem(f"{self.slug}/{self.cur_section}: example has no final:")
+        eid = a.get("id") or f"ex-{self.cur_section}-{len(self.worked_kinds)}"
+        try:
+            out = self.part("worked", a, ex.render(spec, eid, self.md))
+        except Exception as e:
+            problem(f"{self.slug}/{self.cur_section}: example {eid} failed to compute: {e}")
+            return ""
+        if spec.get("practice"):
+            self.pending_gen[eid] = (ex, spec, kind)       # placed later by `::: q from=<id>` in "Your turn"
+        return out
+
+    def gen_question(self, ex, spec, kind):
+        self.qcount += 1
+        self.sec_q = getattr(self, "sec_q", 0) + 1
+        qid = f"{self.slug}-{self.cur_section}-q{self.qcount}"
+        qlabel = f"Q{self.cur_num}.{self.sec_q}" if getattr(self, "cur_num", "") else f"Q{self.qcount}"
+        q, ans, sol, hints, gen = ex.practice(spec, qid, self.md)
+        if len(hints) < 2: problem(f"{qid}: needs two hints (hint ladder)")
+        gen["mistakes"] = [[e, ex.render_tpl(m, gen["start"], self.md)] for e, m in gen["mistakes"]]
+        data = {"id": qid, "type": "number", "answer": ans, "accept": [], "unit": "", "hints": hints, "solution": sol,
+                "mistakes": [], "choices": [], "keys": [], "q": strip_tags(q), "gen": gen}
+        self.book.questions.append({"id": qid, "section": self.cur_section, "chapter": self.slug})
+        self.answers.append((qlabel, sol))
+        return (f'<div class="q gen" id="{qid}" data-q="{html.escape(json.dumps(data, ensure_ascii=False))}">'
+                f'<div class="q-text"><span class="qnum">{qlabel}</span>{q}</div>'
+                f'<div class="ansrow"><input class="ans" type="text" inputmode="decimal" aria-label="Your answer"></div>'
+                f'<div class="q-btns"><button class="btn check" type="button">Check</button>'
+                f'<button class="btn ghost reveal" type="button">Show solution</button>'
+                f'<button class="btn ghost newnums" type="button">New numbers</button>'
+                f'<button class="btn ghost askai" type="button" title="Copy a ready prompt for any chatbot">Ask any AI</button></div>'
+                f'<div class="q-fb" aria-live="polite"></div></div>')
+
     def d_steps(self, a, inner):
         """One operation per row: 'what | why' lines."""
         rows = []
@@ -303,6 +343,10 @@ class Chapter:
 
     # -- questions
     def d_q(self, a, inner):
+        if "from" in a:
+            if a["from"] not in self.pending_gen:
+                problem(f"{self.slug}/{self.cur_section}: ::: q from={a['from']} names no example above it"); return ""
+            return self.gen_question(*self.pending_gen.pop(a["from"]))
         d = kv(inner)
         self.qcount += 1
         self.sec_q = getattr(self, "sec_q", 0) + 1
@@ -609,7 +653,7 @@ def page(book, title, body, rel="", extra_head="", cls="", data=None):
 <button class="btn ghost" id="menu-btn" type="button" aria-label="Settings and progress">⋯</button></nav></header>
 <main id="main">{body}</main>
 <div id="sheet" class="sheet" hidden><div class="sheet-card" role="dialog" aria-modal="true"><button class="sheet-x" type="button" aria-label="Close">×</button><div class="sheet-body"></div></div></div>
-{data_tag}<script src="{rel}../assets/us.js"></script>{'<script src="widgets.js"></script>' if (book.dir / "widgets.js").exists() else ""}
+{data_tag}<script src="{rel}../assets/uxl.js"></script><script src="{rel}../assets/us.js"></script>{'<script src="widgets.js"></script>' if (book.dir / "widgets.js").exists() else ""}
 </body></html>"""
 
 

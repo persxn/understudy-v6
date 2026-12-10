@@ -204,18 +204,24 @@ connection to.
 :::
 :::
 
-::: worked kind=port-count title="How many ports, and the largest one"
-**Question.** A port number is stored in 16 bits. How many different port numbers are there, and what is the
-largest one?
-
-::: steps
-One bit has 2 values: 0 or 1. | Start from the smallest case and grow it.
-2 bits have 2 × 2 = {=2*2=} patterns: 00, 01, 10, 11. | Each new bit doubles the count: every old pattern appears once with a 0 added and once with a 1.
-So 16 bits have 2¹⁶ = {=2**16=} patterns. | Doubling 16 times from 1.
-The patterns are the numbers 0, 1, 2, … in order: 00 is 0, 01 is 1, 10 is 2, 11 is 3. | This is counting in base 2 (binary), which starts at 0.
-The largest is {=2**16=} − 1 = {=2**16-1=}. | {=2**16=} numbers starting at 0 end one short of {=2**16=}.
-**Final:** {=2**16=} port numbers, from 0 to {=2**16-1=}. |
-:::
+::: example id=ex-ports kind=port-count title="How many ports, and the largest one"
+var: bits = 16 | 1..32
+ask: A port number is stored in {bits} bits. How many different port numbers are there, and what is the largest one?
+step: One bit has 2 values: 0 or 1. | Start from the smallest case and grow it.
+step: 2 bits have 2 × 2 = 4 patterns: 00, 01, 10, 11. | Each new bit doubles the count: every old pattern appears once with a 0 added and once with a 1.
+step: So {bits} bits have 2^{bits} = {= 2^bits =} patterns. | Doubling {bits} times from 1.
+step: The patterns are the numbers 0, 1, 2, … in order: 00 is 0, 01 is 1, 10 is 2, 11 is 3. | This is counting in base 2 (binary), which starts at 0.
+step: The largest is {= 2^bits =} − 1 = {= 2^bits - 1 =}. | {= 2^bits =} numbers starting at 0 end one short of {= 2^bits =}.
+final: {= 2^bits =} port numbers, from 0 to {= 2^bits - 1 =}.
+practice: A made-up network stores its port numbers in **{bits} bits**. How many different port numbers does it have?
+try: bits = 3..20
+start: bits = 12
+answer: 2^bits
+mistake: 2^bits - 1 => That is the *largest* port number. Counting starts at 0, so there is one more number than the largest one.
+mistake: 2*bits => You multiplied {bits} × 2. Each extra bit *doubles* the count: 2 × 2 × … {bits} times.
+mistake: bits^2 => That is {bits} × {bits}. The count is 2 multiplied by itself {bits} times, not {bits} multiplied by itself.
+hint: Start small: 1 bit gives 2 numbers, 2 bits give 4, 3 bits give 8. What happens each time you add a bit?
+hint: {bits} bits give 2^{bits} numbers. Work it out by doubling from 2.
 :::
 
 ::: worked kind=who-is-client title="Who is the client?"
@@ -238,14 +244,7 @@ It never fails, but beware the word "server" meaning a *machine* in everyday tal
 :::
 
 ::: turn
-::: q type=number kind=port-count
-q: A made-up network uses **12 bits** for its port numbers. How many different port numbers does it have?
-answer: =2**12
-mistake: 4095 => That is the *largest* port number. Counting starts at 0, so there is one more number than the largest one.
-mistake: 24 => You multiplied 12 × 2. Each extra bit *doubles* the count: 2 × 2 × … twelve times.
-hint: Start small: 1 bit gives 2 numbers, 2 bits give 4, 3 bits give 8. What happens each time you add a bit?
-hint: 12 bits give 2¹² numbers. Work out 2¹² by doubling: 2, 4, 8, 16, …
-solution: Each bit doubles the count, so 12 bits give 2¹² = {=2**12=} numbers (0 to {=2**12-1=}). **Final: {=2**12=}.**
+::: q from=ex-ports
 :::
 
 ::: q type=choice kind=who-is-client
