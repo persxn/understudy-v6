@@ -1,0 +1,43 @@
+{
+ "id": "ch5-s2-run",
+ "when": "2026-12-10",
+ "steps": [
+  {
+   "cmd": "curl -sS -X POST -H \"Content-Type: application/json\" -d '{\"student\":\"Asha\",\"lines\":[{\"dish\":\"Idli\",\"quantity\":2},{\"dish\":\"Dosa\",\"quantity\":1}]}' http://localhost:8080/orders",
+   "out": "{\"id\":101,\"student\":\"Asha\",\"total\":100}",
+   "exit": 0
+  },
+  {
+   "cmd": "curl -sS -X POST -H \"Content-Type: application/json\" -d '{\"student\":\"Ravi\",\"lines\":[{\"dish\":\"Vada\",\"quantity\":3}]}' http://localhost:8080/orders",
+   "out": "{\"id\":102,\"student\":\"Ravi\",\"total\":75}",
+   "exit": 0
+  },
+  {
+   "cmd": "curl -sS -i http://localhost:8080/orders/102",
+   "out": "HTTP/1.1 200 \nContent-Type: application/json\nContent-Length: 38\nDate: Thu, 10 Dec 2026 10:21:00 GMT\n\n{\"id\":102,\"student\":\"Ravi\",\"total\":75}",
+   "exit": 0
+  },
+  {
+   "cmd": "curl -sS -i http://localhost:8080/orders/999",
+   "out": "HTTP/1.1 404 \nContent-Type: application/problem+json\nTransfer-Encoding: chunked\nDate: Thu, 10 Dec 2026 10:21:00 GMT\n\n{\"detail\":\"No such order: 999\",\"status\":404,\"title\":\"No such order\"}",
+   "exit": 0
+  },
+  {
+   "cmd": "curl -sS -i http://localhost:8080/orders/abc",
+   "out": "HTTP/1.1 400 \nContent-Type: application/json\nTransfer-Encoding: chunked\nDate: Thu, 10 Dec 2026 10:21:00 GMT\nConnection: close\n\n{\"timestamp\":\"2026-12-10T10:21:00.827Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/orders/abc\"}",
+   "exit": 0
+  },
+  {
+   "cmd": "curl -sS http://localhost:8080/orders",
+   "out": "[{\"id\":101,\"student\":\"Asha\",\"total\":100},{\"id\":102,\"student\":\"Ravi\",\"total\":75}]",
+   "exit": 0
+  }
+ ],
+ "server": {
+  "cmd": "java -jar target/lunchbox-0.0.1-SNAPSHOT.jar",
+  "out": "\n  .   ____          _            __ _ _\n /\\\\ / ___'_ __ _ _(_)_ __  __ _ \\ \\ \\ \\\n( ( )\\___ | '_ | '_| | '_ \\/ _` | \\ \\ \\ \\\n \\\\/  ___)| |_)| | | | | || (_| |  ) ) ) )\n  '  |____| .__|_| |_|_| |_\\__, | / / / /\n =========|_|==============|___/=/_/_/_/\n\n :: Spring Boot ::                (v4.2.0)\n\n2026-12-10T15:50:58.178+05:30  INFO 18232 --- [lunchbox] [           main] c.example.lunchbox.LunchboxApplication   : Starting LunchboxApplication v0.0.1-SNAPSHOT using Java 25.0.5.1 with PID 18232 (C:\\Users\\you\\understudy\\books\\spring-boot\\code\\ch5\\s2\\target\\lunchbox-0.0.1-SNAPSHOT.jar started by you in C:\\Users\\you\\understudy\\books\\spring-boot\\code\\ch5\\s2)\n2026-12-10T15:50:58.182+05:30  INFO 18232 --- [lunchbox] [           main] c.example.lunchbox.LunchboxApplication   : No active profile set, falling back to 1 default profile: \"default\"\n2026-12-10T15:50:59.076+05:30  INFO 18232 --- [lunchbox] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8080 (http)\n2026-12-10T15:50:59.088+05:30  INFO 18232 --- [lunchbox] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]\n2026-12-10T15:50:59.089+05:30  INFO 18232 --- [lunchbox] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]\n2026-12-10T15:50:59.121+05:30  INFO 18232 --- [lunchbox] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 889 ms\n2026-12-10T15:50:59.469+05:30  INFO 18232 --- [lunchbox] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'\n2026-12-10T15:50:59.499+05:30  INFO 18232 --- [lunchbox] [           main] c.example.lunchbox.LunchboxApplication   : Started LunchboxApplication in 1.653 seconds (process running for 2.015)\n2026-12-10T15:50:59.647+05:30  INFO 18232 --- [lunchbox] [nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'\n2026-12-10T15:50:59.647+05:30  INFO 18232 --- [lunchbox] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'\n2026-12-10T15:50:59.648+05:30  INFO 18232 --- [lunchbox] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms\n2026-12-10T15:51:00.821+05:30  WARN 18232 --- [lunchbox] [nio-8080-exec-8] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.method.annotation.MethodArgumentTypeMismatchException: Method parameter 'id': Failed to convert value of type 'java.lang.String' to required type 'int'; For input string: \"abc\"]",
+  "stopped_by_runner": true,
+  "exit": null
+ },
+ "hash": "89c8eee6ed8ffc4b"
+}

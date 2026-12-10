@@ -1,0 +1,12 @@
+{
+ "id": "ch5-c1-outside",
+ "when": "2026-12-10",
+ "steps": [
+  {
+   "cmd": "java Outside.java",
+   "out": "Size: 3\nException in thread \"main\" java.lang.IndexOutOfBoundsException: Index 3 out of bounds for length 3\n\tat java.base/jdk.internal.util.Preconditions.outOfBounds(Preconditions.java:100)\n\tat java.base/jdk.internal.util.Preconditions.outOfBoundsCheckIndex(Preconditions.java:106)\n\tat java.base/jdk.internal.util.Preconditions.checkIndex(Preconditions.java:302)\n\tat java.base/java.util.Objects.checkIndex(Objects.java:365)\n\tat java.base/java.util.ArrayList.get(ArrayList.java:428)\n\tat Outside.main(Outside.java:12)",
+   "exit": 1
+  }
+ ],
+ "hash": "34ba0944a46166db"
+}

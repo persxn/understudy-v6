@@ -98,7 +98,8 @@ hint: Start small: 1 bit gives 2 numbers, 2 bits give 4. What happens each time 
 hint: {bits} bits give 2^{bits} numbers.
 :::
 ```
-Then, inside `::: turn`: `::: q from=ex-ports` + `:::`. `{name}` shows a variable; `{= expr =}` computes in the
+Then, inside `::: turn`: `::: q from=ex-ports` + `:::`. `mistake:`, `hint:` and `practice:` lines may use `{name}` and
+`{= expr =}` too; a mistake whose value equals the answer for some numbers is dropped automatically for those numbers. `{name}` shows a variable; `{= expr =}` computes in the
 book's maths language (`+ - * / % ^`, `floor ceil log2 min max sqrt round sum mean …`, lists `[1,2]`, `seq(a,b,step)`);
 `^{name}` and `^{= expr =}` are exponents (printed as superscripts). Every value is computed identically in print
 and on the page.
@@ -122,7 +123,9 @@ quote kinds in TOML literal strings: `'''curl -d '{"a":1}' …'''`.
 **Numbering:** code pieces and questions number on from the previous chapter (piece 15 in chapter 3 → piece 16 next).
 
 **Code:** `::: code path/File.java from=path/Previous.java` (new lines highlighted); `::: piece Title` around a
-`::: try` (`goal:`, `expect:`, three `hint:`), the code, a `::: steps` line-by-line explanation, and its run.
+`::: try` (`goal:`, `expect:`, three `hint:`) **whenever the reader could write the piece themselves** (skip it for
+library set-up they cannot guess), the code, a `::: steps` line-by-line explanation, and its run. Chapters 1–4 of the
+Spring Boot book predate `programs.txt`; their code is in plain folders.
 
 **Pictures and motion:** `::: figure caption="…"` with a figure spec (see `docs/FIGURE-SPEC.md`: flow, tree,
 layers, sequence, memory, graph); `::: seq` (lanes and messages: `lanes: A | B`, `A -> B: message // caption`,

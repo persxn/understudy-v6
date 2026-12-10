@@ -5,3 +5,4 @@
 | 2026-12-10 | Deliverable 1: tooling + plan + ch1–ch3 + checks (reconstructed from snapshots 4%→≈55%, 42%→49%) | Opus 5.5, Max 5x | 51 | 7 | 150 | 270 |
 | 2026-12-10 | ch4 written by a Sonnet sub-agent from the skills | Sonnet 5.5 sub-agent, skills only | 15 | 2 | 21 | 77.4 |
 | 2026-12-10 | ch4 fix pass after reader attack (Sonnet sub-agent) | unrecorded | 7 | 1 | 8 | 4.3 |
+| 2026-12-10 | ch5 by a Sonnet sub-agent (skills v2, us chapter) | Sonnet 5.5 sub-agent, skills v2 + W13 | 11 | 1 | 15 | 73.6 |

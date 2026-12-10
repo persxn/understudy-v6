@@ -1,0 +1,12 @@
+{
+ "id": "ch5-c2-nullprice",
+ "when": "2026-12-10",
+ "steps": [
+  {
+   "cmd": "java NullPrice.java",
+   "out": "Idli costs 30\nException in thread \"main\" java.lang.NullPointerException: Cannot invoke \"java.lang.Integer.intValue()\" because the return value of \"java.util.Map.get(Object)\" is null\n\tat NullPrice.main(NullPrice.java:11)",
+   "exit": 1
+  }
+ ],
+ "hash": "aa35064a0c45def9"
+}

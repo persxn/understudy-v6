@@ -74,8 +74,8 @@ def main():
         d = json.loads(f.read_text(encoding="utf-8"))
         parts = []
         if "server" in d:
-            last = [l for l in d["server"]["out"].splitlines() if l.strip()][-1:] or [""]
-            parts.append(f"server:{'stopped' if d['server']['stopped_by_runner'] else d['server']['exit']} «{last[0][-90:]}»")
+            sv = d["server"]
+            parts.append("server: ran, stopped" if sv["stopped_by_runner"] else f"server: exited {sv['exit']} (see us showrun)")
         for s in d["steps"]:
             first = (s["out"].splitlines() or [""])[0]
             parts.append(f"exit {s['exit']} «{first[:90]}»")

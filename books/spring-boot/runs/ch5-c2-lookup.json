@@ -1,0 +1,12 @@
+{
+ "id": "ch5-c2-lookup",
+ "when": "2026-12-10",
+ "steps": [
+  {
+   "cmd": "java Lookup.java",
+   "out": "List: Receipt[id=600, student=Student600, total=30] after 600 comparisons\nMap:  Receipt[id=600, student=Student600, total=30] with one get\nMap, id 9999: null",
+   "exit": 0
+  }
+ ],
+ "hash": "ff972cc971390dbe"
+}

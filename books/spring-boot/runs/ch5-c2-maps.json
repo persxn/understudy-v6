@@ -1,0 +1,12 @@
+{
+ "id": "ch5-c2-maps",
+ "when": "2026-12-10",
+ "steps": [
+  {
+   "cmd": "java Maps.java",
+   "out": "{Vada=25, Dosa=40, Idli=30}\nDosa costs 40\nPizza costs null\nHas Vada? true\nDosa now costs 45, entries: 3",
+   "exit": 0
+  }
+ ],
+ "hash": "68699430227bfa53"
+}

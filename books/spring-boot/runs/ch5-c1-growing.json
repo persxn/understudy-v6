@@ -1,0 +1,12 @@
+{
+ "id": "ch5-c1-growing",
+ "when": "2026-12-10",
+ "steps": [
+  {
+   "cmd": "java Growing.java",
+   "out": "Array: 4 names, the last is Kabir\nList: 4 names, the last is Kabir\n[Asha, Ravi, Meera, Kabir]\nAfter remove: [Asha, Meera, Kabir], size 3\nHello Asha\nHello Meera\nHello Kabir",
+   "exit": 0
+  }
+ ],
+ "hash": "3b06a7c2020efaa1"
+}

@@ -1,0 +1,12 @@
+{
+ "id": "ch5-c2-average",
+ "when": "2026-12-10",
+ "steps": [
+  {
+   "cmd": "java Average.java",
+   "out": "Looked up 600 ids, one after another\nAll comparisons together: 180300\nAverage per lookup: 300.5",
+   "exit": 0
+  }
+ ],
+ "hash": "5216468f7d132ce9"
+}

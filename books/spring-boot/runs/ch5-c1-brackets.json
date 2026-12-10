@@ -1,0 +1,12 @@
+{
+ "id": "ch5-c1-brackets",
+ "when": "2026-12-10",
+ "steps": [
+  {
+   "cmd": "java Brackets.java",
+   "out": "Asha has 4 letters\nPrices [30, 40] add up to 70",
+   "exit": 0
+  }
+ ],
+ "hash": "9660a68f18cf620d"
+}
