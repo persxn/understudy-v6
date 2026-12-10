@@ -75,13 +75,13 @@ Lunchbox keep *instead* of the password, so that it can still say "yes, that is 
 :::
 
 ::: breath
-A **hash** is a short code that a one-way recipe makes from a text. The same text always gives the same code, and nobody can run the recipe
+A **hash** is a short code that a one-way recipe makes from a text. The same text always gives the same code, and there is no known practical way to run the recipe
 backwards. Lunchbox keeps the code of the password, and checks a typed password by making its code and comparing the two codes.
 :::
 
 ::: build
 **Step 1: one text in, one fingerprint out.** Java has the recipe already, in the JDK, so there is nothing to add to a `pom.xml`. The class is
-`MessageDigest`. Java's word for the result is a *digest*. We call it a **fingerprint**: a code that stands for a text, as a fingerprint stands for a person.
+`MessageDigest`. Java calls the result a **digest**. We call it a **fingerprint**: a code that stands for a text, as a fingerprint stands for a person.
 
 Three small things in the code need a word first. A hash recipe works on numbers, not on letters, so the text is turned into **bytes**
 first (a byte is a small number, one of 256 values; chapter 1 showed how UTF-8 turns characters into bytes). The recipe gives back bytes too. A
@@ -94,7 +94,7 @@ a number with 16 digits is called **hexadecimal**, or hex. And `getInstance` can
 :::
 
 ::: steps
-`MessageDigest.getInstance("SHA-256")` | Choose the recipe. **SHA-256** is one well-known hash recipe. The text in the quotes is its name, spelt exactly.
+`MessageDigest.getInstance("SHA-256")` | Choose the recipe. **SHA-256** (the Secure Hash Algorithm, with a result of 256 bits) is one well-known hash recipe. The text in the quotes is its name, spelt exactly.
 `text.getBytes(StandardCharsets.UTF_8)` | Turn the text into bytes, with the UTF-8 rule of chapter 1.
 `digest.digest(...)` | Run the recipe. It returns the fingerprint as an array of bytes.
 `HexFormat.of().formatHex(bytes)` | Write those bytes as hex characters, so a person can read and store them.
@@ -110,10 +110,10 @@ a number with 16 digits is called **hexadecimal**, or hex. And `getInstance` can
 Read it:
 
 - The first two lines have the **same text**, and the same fingerprint, character for character.
-- `idli124` differs from `idli123` by one digit. `Idli123` differs by one capital letter. Each fingerprint has *nothing* in common with the first. A tiny change in the text
-  changes the whole fingerprint, so a fingerprint that is close to another tells you nothing.
+- `idli124` differs from `idli123` by one digit. `Idli123` differs by one capital letter. Each of their fingerprints looks unlike the first one. A tiny change in the text
+  changes the fingerprint everywhere, so a fingerprint that looks close to another tells you nothing.
 - The last two lines: a seven-letter password and a whole sentence both give a fingerprint of {= grab("ch9-h-fingerprint", r"first fingerprint: (\d+)", 0) =} characters.
-  The length of a fingerprint is fixed. It cannot hold the text. There are many more texts than fingerprints, so the fingerprint cannot be turned back into the text.
+  The length of a fingerprint is fixed, so it cannot hold the text. There are many more texts than fingerprints, so many texts share one fingerprint, and the fingerprint alone cannot say which of them was typed. And there is no known practical way to find even one text for a given fingerprint of this recipe, except by guessing (9.2).
 
 **Step 2: a login that keeps no password.** Lunchbox does two things with a password. It *registers* it once, and it *checks* it at every login. Register keeps the fingerprint.
 Check makes the fingerprint of what was typed and compares it with the stored one. The table is a `Map` of chapter 5, from a name to a text:
@@ -182,25 +182,25 @@ the two `for` loops | The thief starts again. For each row, he must try each pas
 - The stored texts differ: `same stored text? ` {= grab("ch9-h-salted", r"same stored text\? (\w+)", 0) =}. Asha and Ravi have the same password, and the table does not show it.
 - The login still works: the right password gives `true`, the wrong one gives `false`.
 - The thief's ready-made fingerprint is in neither row.
-- But the thief can still *guess*, row by row. He cracked both, because `idli123` is on his list. For two rows he made {= grab("ch9-h-salted", r"for 2 rows: (\d+)", 0) =} fingerprints, which is 5 for each row. For the 600 rows of Lunchbox that is
-  {= 600*5 =} fingerprints, and not 5.
+- But the thief can still *guess*, row by row. He cracked both, because `idli123` is on his list. For two rows he made {= grab("ch9-h-salted", r"for 2 rows: (\d+)", 0) =} fingerprints, which is {= int(grab("ch9-h-salted", r"for 2 rows: (\d+)", 0)) // 2 =} for each row. For the 600 rows of Lunchbox that is
+  {= 600 * (int(grab("ch9-h-salted", r"for 2 rows: (\d+)", 0)) // 2) =} fingerprints, and not {= int(grab("ch9-h-salted", r"for 2 rows: (\d+)", 0)) // 2 =}.
 
 The extra letters do not make a weak password strong. They take away the thief's saving: one list for every row.
 
 ::: analogy
 The office of a school keeps a fingerprint card for each student, not the student. When Asha arrives, the office takes her fingerprint again and compares it with her card. If a thief steals the card box, he
-holds cards, and he cannot walk into the school with a card. **Where it stops being true:** a real fingerprint cannot be made from a guess. A thief cannot try ten thousand fingers a second. A thief can try ten thousand *passwords* a second, because the recipe of a hash is public and fast. That is why 9.2 is needed.
+holds cards, and he cannot walk into the school with a card. **Where it stops being true:** a real fingerprint cannot be made from a guess, and a thief cannot try thousands of fingers a second. A thief can try millions of *passwords* a second, because the recipe of a hash is fast (9.2 measures it) and anyone may run it. That is why 9.2 is needed.
 :::
 :::
 
 ::: names
 ::: define hash
 term: Hash
-plain: A short code of fixed length that a one-way recipe makes from any text. The same text always gives the same code. Nobody can run the recipe backwards. This chapter also calls it a fingerprint.
-textbook: A cryptographic hash function maps an input of any length to a fixed-length digest. It is designed so that, from a digest, it is practically impossible to find an input that gives it, and practically impossible to find two inputs that give the same digest.
-letters: SHA-256 is **S**ecure **H**ash **A**lgorithm, with a code of 256 bits. 256 bits are 32 bytes, which are 64 hex characters.
+plain: A short code of fixed length that a one-way recipe makes from any text. The same text always gives the same code. There is no known practical way to run the recipe backwards. This chapter also calls it a fingerprint.
+textbook: A cryptographic hash function (a hash function made for security work) maps an input of any length to a fixed-length digest. It is designed so that, from a digest, it is practically impossible to find an input that gives it, and practically impossible to find two inputs that give the same digest.
+letters: SHA-256 is short for Secure Hash Algorithm. Its code has 256 bits (a bit is one digit, 0 or 1, as in chapter 1; 8 bits make one byte). 256 bits are {= 256 // 8 =} bytes, which are {= 256 // 8 * 2 =} hex characters.
 read: "hash", and "SHA-two-fifty-six".
-confused: Not encryption (scrambling a text with a secret, so that the same secret turns it back). A hash cannot be turned back by anyone. Also not the `hashCode` of a Java object, which is a quick number for finding a shelf and was not made to be one-way.
+confused: Not encryption (scrambling a text with a secret, so that the same secret turns it back). No secret turns a hash back, and there is no known practical way to do it. Also not the `hashCode` of a Java object, which is a quick number for finding a shelf and was not made to be one-way.
 :::
 
 ::: define salt
@@ -212,7 +212,7 @@ confused: Not a secret and not a second password. A thief who copies the table c
 :::
 
 ::: watch
-Register Asha, then log her in. The table keeps two things and the password is used for a moment and forgotten.
+Register Asha, then log her in. The table keeps three things: the name, the extra letters and the fingerprint. The password is used for a moment and forgotten.
 
 ::: seq title="Register, then log in, with extra letters"
 lanes: Asha | Lunchbox | Table
@@ -244,20 +244,20 @@ thief must now do the work again for each row (Step 4), so a table of 600 rows c
 
 **Why one salt for each student, and not one for the whole table?** With one salt for everybody, Asha and Ravi would again have equal fingerprints, and one list made with that salt would again fit every row.
 
-**Why random, in a real program?** Chosen by hand, salts will repeat, and a thief can guess them. Java has a generator for random numbers that is built for security; 9.2 gets the salt from a tool made for passwords, which uses one.
+**Why random, in a real program?** Chosen by hand, salts tend to repeat, and two rows with the same salt and the same password get the same fingerprint again. A salt is not secret, but it must be different in every row. Java has a generator for random numbers that is built for security, `SecureRandom`; 9.2 gets the salt from a tool made for passwords, which uses it (seen in the tool's jar with `javap`).
 :::
 
 ::: worked kind=read-table title="What does the thief learn from this table?"
-**Question.** A stolen table has these rows, made with no extra letters. The fingerprints are shortened here to six characters. (Name, fingerprint): (Kabir, 5f2c0a), (Tara, 91ab3e), (Zoya, 5f2c0a), (Dev, c07d44).
+**Question.** A stolen table has these rows, made with no extra letters. The fingerprints are shortened here to six characters, to fit a line. A real table has 64 characters, and then equal fingerprints almost certainly come from equal passwords. Use the short codes in the same way. (Name, fingerprint): (Kabir, 5f2c0a), (Tara, 91ab3e), (Zara, 5f2c0a), (Dev, c07d44).
 The thief's list holds the fingerprint of the password `qwerty`, which is `91ab3e`. What does the thief learn?
 
 ::: steps
-Look for equal fingerprints. Kabir and Zoya both have `5f2c0a`. | The same text always gives the same fingerprint, so equal fingerprints mean equal passwords.
-So Kabir and Zoya have the same password, and the thief does not yet know which one. | A match between two rows tells you they are equal. It does not tell you what they are.
+Look for equal fingerprints. Kabir and Zara both have `5f2c0a`. | The same text always gives the same fingerprint. In practice two different texts do not give the same one, so equal fingerprints almost certainly mean equal passwords.
+So Kabir and Zara have the same password, and the thief does not yet know which one. | A match between two rows tells you they are equal. It does not tell you what they are.
 Look up each fingerprint in the list. Tara's `91ab3e` is the list's fingerprint of `qwerty`. | A list made once can be looked up in for any row.
-So Tara's password is `qwerty`. | The fingerprint is the same only if the text is the same.
+So Tara's password is `qwerty`. | In practice, the fingerprint is the same only if the text is the same.
 Dev's `c07d44` is not in the list. | A password that is on no list is not found this way.
-**Final:** Kabir and Zoya share a password; Tara's password is `qwerty`; Dev's is still hidden. |
+**Final:** Kabir and Zara almost certainly share a password; Tara's password is `qwerty`; Dev's is still hidden. |
 :::
 :::
 
@@ -275,16 +275,16 @@ Compare it with the part of the row after the colon. | Equal means the guess is 
 
 ::: turn
 ::: q type=choice kind=read-table
-q: A stolen table, made with no extra letters, has the rows (Nisha, e41b90), (Omar, 3d7a12), (Pia, e41b90), (Quin, 88c5f0). Fingerprints are shortened to six characters. What can the thief say for sure, before he looks at any list?
-choice: Nisha and Pia have the same password.
-choice: Omar and Quin have the same password.
+q: A stolen table, made with no extra letters, has the rows (Anita, e41b90), (Omar, 3d7a12), (Pia, e41b90), (Raj, 88c5f0). Fingerprints are shortened to six characters. In a real table all 64 characters are compared; here, treat equal short codes as equal fingerprints. What does the thief conclude, before he looks at any list?
+choice: Anita and Pia almost certainly have the same password.
+choice: Omar and Raj have the same password.
 choice: All four passwords are different.
 answer: 1
-mistake: 2 => Compare the fingerprints. The same text always gives the same fingerprint, so only equal fingerprints can mean equal passwords.
-mistake: 3 => Look at the fingerprints of Nisha and Pia again. The same text always gives the same fingerprint, and different texts give different ones.
+mistake: 2 => Compare the fingerprints. The same text always gives the same fingerprint, so, in practice, only equal fingerprints point to equal passwords.
+mistake: 3 => Look at the fingerprints of Anita and Pia again. The same text always gives the same fingerprint, so two equal fingerprints point to one password.
 hint: Which two rows have the same fingerprint?
-hint: The same text always gives the same fingerprint, so equal fingerprints come from equal passwords.
-solution: Nisha and Pia both have `e41b90`, so they have the same password. The thief does not yet know which password it is.
+hint: The same text always gives the same fingerprint, so two rows with equal fingerprints almost certainly have equal passwords.
+solution: Anita and Pia both have `e41b90`, so they almost certainly have the same password. The thief does not yet know which password it is.
 :::
 
 ::: q type=choice kind=read-table
@@ -320,8 +320,7 @@ solution: The stored fingerprint was made from the extra letters followed by the
 ::: run ch9-h-algorithms
 :::
 
-The lengths are {= grab("ch9-h-algorithms", r"MD5: (\d+)", 0) =}, {= grab("ch9-h-algorithms", r"SHA-1: (\d+)", 0) =}, {= grab("ch9-h-algorithms", r"SHA-256: (\d+)", 0) =} and {= grab("ch9-h-algorithms", r"SHA-512: (\d+)", 0) =} characters. Public security guidance (not run here) says that
-MD5 and SHA-1 are broken for security uses and must not be chosen for new work. Do not move to a longer recipe such as SHA-512 either, as if long meant safe for passwords. 9.2 shows why *all* of these are wrong for passwords, for a
+The lengths are {= grab("ch9-h-algorithms", r"MD5: (\d+)", 0) =}, {= grab("ch9-h-algorithms", r"SHA-1: (\d+)", 0) =}, {= grab("ch9-h-algorithms", r"SHA-256: (\d+)", 0) =} and {= grab("ch9-h-algorithms", r"SHA-512: (\d+)", 0) =} characters. MD5 and SHA-1 are two older hash recipes. Public reports (not run here) say that people have made two different texts with the same MD5 fingerprint (shown in 2004) and with the same SHA-1 fingerprint (shown in 2017). Such a pair is called a **collision**. A collision breaks signatures and certificates, so guidance says not to choose MD5 or SHA-1 for new work. For passwords the main problem is a different one: speed. Do not move to a longer recipe such as SHA-512 either, as if long meant safe for passwords. 9.2 shows why *all* of these are poor for passwords, for a
 reason that has nothing to do with the length.
 :::
 
@@ -332,7 +331,7 @@ reason that has nothing to do with the length.
 ::: run ch9-h-badname show=steps
 :::
 
-The program stops with `NoSuchAlgorithmException`, and the message names the text that Java could not find. Check the name letter by letter. A mistake in a salt or in a password is never caught like this, because the program has no way to know what you meant.
+The program stops with `NoSuchAlgorithmException`, and the message names the text that Java could not find. Check the name letter by letter. A mistake in a salt or in a password is not caught like this: the program has no way to know what you meant.
 :::
 
 ::: trap
@@ -353,16 +352,16 @@ what it is given leaves the password in your terminal's history.
 :::
 
 ::: hood Why encryption is the wrong tool, and what is inside SHA-256
-Encryption has two directions: a secret turns a text into scrambled text, and the same secret turns it back. A password store never needs the second direction, so to offer it is a risk with no use. If
-the secret is stored beside the data, a thief with one has both. The recipe SHA-256 has only one direction. Its public standard (a document called FIPS 180-4, not run here) describes it as taking the text in blocks of {= 512/8 =} bytes,
+Encryption has two directions: a secret turns a text into scrambled text, and the same secret turns it back. A password store does not need the second direction, so to offer it is a risk with no use. If
+the secret is stored beside the data, a thief with one has both. The recipe SHA-256 is made to go in one direction only. Its public standard (a document called FIPS 180-4, not run here) describes it as taking the text in blocks of {= 512/8 =} bytes,
 and mixing each block with the earlier result in 64 rounds of simple steps on eight numbers of 32 bits each. The 256 bits that remain are {= 256/8 =} bytes. Each byte is two hex characters, so {= 256/8*2 =} characters. That
 is the number your run printed.
 Java also has `MessageDigest.isEqual`, which compares two fingerprints in a time that does not depend on where they first differ. `equals` may stop at the first different character, and a clever
-attacker can in theory use that time. (From memory of Java's own documentation, called Javadoc, not run here.)
+attacker can in theory use that time. (Checked in the source of JDK 25, `java/security/MessageDigest.java`, in its Javadoc, which is Java's own documentation: the time depends only on the length of the first fingerprint.)
 :::
 
 ::: keep
-- A **hash** is a short, fixed-length code that a one-way recipe makes from a text. The same text gives the same code, and nobody can run it backwards. Lunchbox keeps the fingerprint of a password, never the password.
+- A **hash** is a short, fixed-length code that a one-way recipe makes from a text. The same text gives the same code, and there is no known practical way to run it backwards. Lunchbox keeps the fingerprint of a password, never the password.
 - A login makes the fingerprint of what was typed and compares. This works because the recipe has no luck in it.
 - A **salt** is extra text, different for each user, put in front of the password before the fingerprint is made. It is stored beside the fingerprint and is not secret. It stops one list from serving every row. It does not make a weak password strong.
 
@@ -380,13 +379,12 @@ Why is `==` wrong for comparing two fingerprints? || It asks whether they are th
 {id=slow teaches=brute-force,work-factor needs=hash,salt,interface,implementation,bean,component,controller,validation,record,table time=25}
 
 ::: already
-Can you say what brute force is, why a fast hash is a poor choice for passwords, and what the cost of BCrypt means? Then
+Can you say what brute force is, why a fast hash is a poor choice for passwords, and what the cost of BCrypt (a slow recipe made for passwords) means? Then
 [skip to 9.3](#login).
 :::
 
 ::: question
-A 4-digit PIN has a fingerprint too, and the thief has copied it. How many guesses must he make, at most? How long does that take on a laptop? And what changes when each guess takes as long as one BCrypt
-check, which is what Lunchbox will use?
+A 4-digit PIN has a fingerprint too, and the thief has copied it. How many guesses must he make, at most? Make a guess before you read on: does the whole search take seconds or days on a laptop? (The run below measures it.) And what changes when each guess takes as long as one check of BCrypt, a recipe made for passwords that is slow on purpose, which Lunchbox will use?
 :::
 
 ::: breath
@@ -396,9 +394,12 @@ setting called the **work factor** says how slow. One honest login pays it once.
 
 ::: build
 **Step 1: the thief's loop.** Here is brute force on a PIN, as a program. The first line plays the victim, who has chosen a PIN and so has a fingerprint. The loop plays the thief: it tries
-every number of the right length, from `000…0` up, and stops when a guess has the stolen fingerprint. A few new small things: `long` is an `int` with room for much bigger numbers (an `int`
-stops at about two billion). `args[0]` is the first word after the program name on the command line (chapter 7 met `args`). `String.valueOf(number)` turns a number into text, and
-the `while` loop puts zeros in front, so that `42` becomes `0042` for a 4-digit PIN.
+every number of the right length, from `000…0` up, and stops when a guess has the stolen fingerprint. The program has four small things that are new:
+
+- `long` is an `int` with room for much bigger numbers (an `int` stops at about two billion).
+- `args[0]` is the first word after the program name on the command line (chapter 7 met `args`).
+- `String.valueOf(number)` turns a number into text.
+- The `while` loop puts zeros in front of that text, so that `42` becomes `0042` for a 4-digit PIN.
 
 ::: piece Piece 50: guess every PIN
 ::: code code/ch9/h/Guess.java title=Guess.java
@@ -406,7 +407,7 @@ the `while` loop puts zeros in front, so that `42` becomes `0042` for a 4-digit 
 
 ::: steps
 `String stolen = Fingerprint.hash(pin)` | What the thief holds: the fingerprint of the PIN, and nothing else. The program knows the PIN only so that it can make this line.
-`limit` | 10 times itself, as many times as the PIN has digits: `10^4` for 4 digits. The number of PINs of that length.
+`limit` | The number of PINs of that length. It starts at 1 and is multiplied by 10 once for each digit, so for 4 digits it is 10 × 10 × 10 × 10.
 `for (long number = 0; number < limit; number++)` | Try every number from 0 up to the last one.
 `while (guess.length() < digits)` | Put zeros in front until the guess has the right length.
 `Fingerprint.hash(guess).equals(stolen)` | One guess costs one fingerprint. Equal means the PIN is found.
@@ -426,7 +427,7 @@ Run it on four PINs: two with 4 digits and two with 6.
   {= round(1000000 / int(grab("ch9-h-guess", r"found after 1000000 guesses, (\d+) ms", 3)) * 1000) =} guesses in each second. (The shorter runs are slower for each guess, because Java has only just started and is still getting
   ready. The longest run shows the real speed.)
 
-So a 6-digit PIN falls in a fraction of a second, and brute force is a real attack against any short secret, however good the hash recipe is. The recipe SHA-256 was made to be fast, for checking big files. A fast recipe helps the thief.
+So a 6-digit PIN falls in a fraction of a second. With a fast recipe, brute force is a real attack against any short secret, however long the fingerprint is. The recipe SHA-256 was made to be fast, for checking big files. A fast recipe helps the thief. Steps 2 and 3 make the recipe slow.
 
 **Step 2: make every guess cost more.** What if one fingerprint took much longer? A simple way: make the fingerprint of the fingerprint, again and again. The number of times is the number of **rounds**. The thief must do the same rounds for every guess.
 
@@ -448,7 +449,7 @@ Ten times the rounds takes about ten times as long. With {= grab("ch9-h-stretch"
 pays it for every guess. For all {= 10**4 =} PINs of 4 digits he now needs about {= 10**4 * int(grab("ch9-h-stretch", r"1000000 rounds: (\d+) ms", 0)) / 1000 =} seconds, and not the {= round(10**4 * int(grab("ch9-h-guess", r"found after 1000000 guesses, (\d+) ms", 3)) / 1000000, 1) =} ms that the same {= 10**4 =} guesses take with plain SHA-256, at the speed of the long run of Step 1.
 
 **Step 3: a recipe made for this.** A loop that you invent yourself is a risk: experts have not checked it. A recipe made for passwords is **BCrypt**. Spring Security has it in a small library, `spring-security-crypto`, behind
-an interface of chapter 3. `PasswordEncoder` has two methods: `encode(password)` makes the stored text, and `matches(typed, stored)` says whether a typed password fits a stored text. The class
+an interface of chapter 3. An **encoder**, here, is an object that turns a password into a stored text and checks a typed password against one. `PasswordEncoder` has two main methods: `encode(password)` makes the stored text, and `matches(typed, stored)` says whether a typed password fits a stored text. (A third method, `upgradeEncoding`, comes in "Change one thing".) The class
 `BCryptPasswordEncoder` is the one implementation we choose. It is not in the JDK, so Lunchbox's `pom.xml` gets one more dependency (Piece 53 shows it). First, a plain program, as in 9.1. The program has to run outside Spring, so Maven copies
 the jars it needs into `target/tools`, as it did for H2 in chapter 6:
 
@@ -473,11 +474,20 @@ the jars it needs into `target/tools`, as it did for H2 in chapter 6:
 
 Four things to read:
 
-1. **The stored text has parts.** The first line is `$2a$`, then the cost {= grab("ch9-s1-bcrypt", r"^\$2a\$(\d+)\$", 0) =}, then `$`, then {= grab("ch9-s1-bcrypt", r"^\$2a\$\d+\$(.{22})", 0) =}, then {= grab("ch9-s1-bcrypt", r"^\$2a\$\d+\$.{22}(\S+)", 0) =}. The 22 characters after the third `$` are the **salt**,
-   and the rest is the fingerprint. BCrypt makes a new random salt for every `encode` and writes it into the stored text itself. We keep nothing separate.
+1. **The stored text has parts**, which the table below the list shows. BCrypt makes a new random salt for every `encode` and writes it into the stored text itself. We keep nothing separate.
 2. **The same password gives two different stored texts** (`same text? ` {= grab("ch9-s1-bcrypt", r"same text\? (\w+)", 0) =}), because each has its own salt. Yet both are accepted by `matches`: it reads the salt out of the text it is given.
 3. **A wrong password gives `false`.**
 4. **The time doubles when the cost goes up by one.** Cost 10 took {= grab("ch9-s1-bcrypt", r"cost 10: (\d+) ms", 0) =} ms, and cost 11 took {= grab("ch9-s1-bcrypt", r"cost 11: (\d+) ms", 0) =} ms. The number of rounds is 2 multiplied by itself *cost* times: cost 10 means 2^10 = {= 2**10 =} rounds of BCrypt's main step.
+
+Here is the first line of the run, cut into its parts. The whole line is {= len(grab("ch9-s1-bcrypt", r"^(\S+)", 0)) =} characters long:
+
+| Part | The characters | What they are |
+|---|---|---|
+| 1 | `{= grab("ch9-s1-bcrypt", r"^(\$2a\$)", 0) =}` | the version of BCrypt's format, with its `$` signs |
+| 2 | `{= grab("ch9-s1-bcrypt", r"^\$2a\$(\d+)\$", 0) =}` | the cost |
+| 3 | `$` | a separator |
+| 4 | `{= grab("ch9-s1-bcrypt", r"^\$2a\$\d+\$(.{22})", 0) =}` | the 22 characters after the third `$`: the **salt** |
+| 5 | `{= grab("ch9-s1-bcrypt", r"^\$2a\$\d+\$.{22}(\S+)", 0) =}` | the rest: the fingerprint, {= len(grab("ch9-s1-bcrypt", r"^\$2a\$\d+\$.{22}(\S+)", 0)) =} characters |
 
 **Step 4: BCrypt in Lunchbox.** Lunchbox needs three things: a table for students, a way to register, and *one* `PasswordEncoder` that all its code shares. The third needs a new mark. In chapter 3, `@Component` on a class we wrote made Spring create one object of
 it, a bean. `BCryptPasswordEncoder` is not our class, so we cannot write `@Component` on it. Instead we write a method that returns the object we want and mark the *method* with **`@Bean`**. Spring calls it once and keeps the result as a bean. The
@@ -535,23 +545,32 @@ Three more files are short. `Student` is the record `Student(String name, String
 ```
 
 ::: steps
-`CREATE TABLE IF NOT EXISTS students` | The table. `name` is the primary key, so two rows cannot have one name. `password_hash` is wide enough for a BCrypt text (100 characters).
+`CREATE TABLE IF NOT EXISTS students` | The table. `name` is the primary key, so two rows cannot have one name. `password_hash` has room for 100 characters, and a BCrypt stored text is {= len(grab("ch9-s1-bcrypt", r"^(\S+)", 0)) =} characters long.
 `Student` | A record, one row of the table. `StudentStore` reads and writes it with `JdbcClient`, as `OrderStore` does for orders.
 `@Valid @RequestBody RegisterRequest request` | The request body, checked as in chapter 4. The record has `@NotBlank` on both fields and `@Size(max = 72)` on the password (the first trap in "When it goes wrong" says why 72).
 `students.find(request.name()).isPresent()` | Is the name taken? Then `NameTakenException`, which `ApiErrors` turns into a 409.
 `encoder.encode(request.password())` | The only place where the password is used. What goes into the table is the result.
 `new Student(request.name(), hash, "STUDENT")` | The role is typed here. A request cannot choose it.
 `new Account(request.name(), "STUDENT")` | The answer: the name and the role. No password, no stored text.
-`application.properties` | The database address ends in `;AUTO_SERVER=TRUE`, so that a second program (the SQL shell below) may open the file while Lunchbox runs. The hours of 8.2 are widened to the whole day, and the limit of 8.3 is raised to 100, so that our tests are not refused. Chapter 8's own values come back in the school's version.
+`application.properties` | Four values differ from chapter 8's file. The list is below the table.
 `ApiErrors` | One new method (above). The 400 message now says "request" and not "order", because a registration is not an order.
 :::
 :::
+
+The `application.properties` of this version differs from chapter 8's file in four values:
+
+1. The database address ends in `;AUTO_SERVER=TRUE`, so that a second program (the SQL shell below) may open the file while Lunchbox runs.
+2. `lunchbox.hours.opens` is `00:00` (chapter 8: `12:40`).
+3. `lunchbox.hours.closes` is `23:59` (chapter 8: `13:00`). Values 2 and 3 widen the hours of 8.2 to the whole day.
+4. `lunchbox.rush.limit` is `100` (chapter 8: `5`).
+
+The hours and the limit are widened so that our tests are not refused. A later run puts the limit back to 5 with a setting on the command line.
 
 ::: run ch9-s1-register show=steps
 :::
 
 Asha registers (201 and a `Location`). The same name again gives 409. Ravi registers with the **same password**, `idli123`. Then the SQL shell of chapter 6 shows the table, which is exactly what a thief would copy:
-Asha's stored text is {= grab("ch9-s1-register", r"Asha \| STUDENT \| (\S+)", 3) =} and Ravi's is {= grab("ch9-s1-register", r"Ravi \| STUDENT \| (\S+)", 3) =}. The passwords are equal. The stored texts are not.
+Asha's stored text starts `{= grab("ch9-s1-register", r"Asha \| STUDENT \| (.{10})", 3) =}…` and Ravi's starts `{= grab("ch9-s1-register", r"Ravi \| STUDENT \| (.{10})", 3) =}…` (the whole texts are in the run above). The passwords are equal. The stored texts are not.
 
 ::: analogy
 A safe with a slow lock. Asha opens the safe once a day, and a lock that takes a second to turn does not trouble her. A burglar who has a million codes to try would need a million seconds. The work factor is the time the lock takes to turn.
@@ -571,7 +590,7 @@ confused: Not a clever trick, and not breaking the recipe. The thief runs the sa
 term: Work factor
 plain: A setting that says how much work one fingerprint takes. In BCrypt it is called the cost. Cost 10 means 2^10 rounds, and each +1 doubles the time.
 textbook: A work factor, or cost parameter, is an adjustable parameter of a password-hashing function that sets the computation needed for one hash. It can be raised as hardware becomes faster.
-letters: BCrypt is named after Blowfish, a scrambling recipe (a cipher) that it is built on, and the *crypt* of old Unix password files (from its public description, not run here).
+letters: BCrypt is named after Blowfish, a scrambling recipe called a **cipher**, that it is built on, and the *crypt* of old Unix password files (from its public description, not run here).
 read: "bee-crypt".
 confused: Not the length of the password, and not the length of the fingerprint. It is the time that one check takes.
 :::
@@ -602,7 +621,7 @@ can use the very same fast program. The salt of 9.1 cannot help against a guess 
 {= round(600 * int(grab("ch9-s1-bcrypt", r"cost 10: (\d+) ms", 0)) / 1000) =} seconds of work for one core. Cost 12 would be four times that, because each +1 doubles. The first rule: raise the cost until a login takes the longest time you are
 happy to give to every login, and then raise it again when computers are faster. (Spring's default is cost 10, which is the `10` that the run shows.)
 
-**Why BCrypt, and not the loop of Step 2?** Our loop works, but nobody has tried to break it, and it does nothing about the salt. BCrypt has been used and attacked in public for many years. It makes the salt itself, writes the salt and the cost into the stored text, and `matches` needs only that text.
+**Why BCrypt, and not the loop of Step 2?** Our loop works, but no expert has examined it, and it does nothing about the salt. BCrypt has been used and attacked in public for many years. It makes the salt itself, writes the salt and the cost into the stored text, and `matches` needs only that text.
 
 **A slow check can also be used against us.** An attacker who sends thousands of login requests makes the server do thousands of slow checks, and the canteen cannot log in. Chapter 8's rate limit is the tool for this. 9.4 shows where it must stand.
 :::
@@ -627,8 +646,8 @@ hint: Then divide the number of PINs by the number of guesses in each second.
 :::
 
 ::: fast
-**Each extra digit multiplies the time by 10.** It works because a PIN with one more digit has 10 times as many possibilities (10 × 10^n = 10^(n+1)): there are ten times as many PINs, and the thief makes the same number of guesses each second. **When it fails:** when the thief does not need to try every PIN
-(the thief of 9.1 found `idli123` in four guesses, because it is on his list), and when the time of one guess changes with the length. Check with the same numbers: 4 digits and 1000 guesses each second need {= 10**4 / 1000 =} seconds, and 5 digits need {= 10**5 / 1000 =} seconds, which is
+**Each extra digit makes the time 10 times as long.** It works because a PIN with one more digit has 10 times as many possibilities (10 × 10^n = 10^(n+1)): there are ten times as many PINs, and the thief makes the same number of guesses each second. **When it fails:** when the thief does not need to try every PIN
+(a password on the thief's list, like `idli123` in 9.1, is found after the {= grab("ch9-h-thief", r"thief made: (\d+)", 0) =} fingerprints of his list, however many digits or letters it has), and when the time of one guess changes with the length. Check with the same numbers: 4 digits and 1000 guesses each second need {= 10**4 / 1000 =} seconds, and 5 digits need {= 10**5 / 1000 =} seconds, which is
 {= 10 * (10**4 / 1000) =}, ten times as much.
 :::
 
@@ -661,12 +680,12 @@ Compare: (a) leaves the shared list and fast guessing open. (b) closes the share
 
 ::: q type=number kind=bcrypt-cost
 q: On one laptop, BCrypt with cost 7 takes 6 ms. If every +1 doubles the time, about how many milliseconds does cost 10 take?
-answer: 6 * 2^3
+answer: =6 * 2**3
 mistake: 18 => That is 6 + 6 + 6: three steps up, each adding 6. Each step up *doubles* the time, so the steps multiply.
 mistake: 12 => That is one doubling. How many steps up are there from cost 7 to cost 10?
 hint: Count the steps from 7 to 10.
 hint: Each step doubles the time, so three steps double it three times: 2 × 2 × 2.
-solution: 10 − 7 = 3 steps up. Three doublings multiply the time by 2^3 = 8. 6 ms × 8 = **48 ms**.
+solution: 10 − 7 = {= 10 - 7 =} steps up. Three doublings multiply the time by 2^3 = {= 2**3 =}. 6 ms × {= 2**3 =} = **{= 6 * 2**3 =} ms**.
 :::
 
 ::: q type=choice kind=which-hash
@@ -690,7 +709,7 @@ solution: A salt makes every row different, so one list cannot serve all rows (9
 :::
 
 The stored text starts `$2a$06$`: the cost is part of it. The encoder of cost 12 read the 6 from the text, did cost-6 work, and answered `true`. So Lunchbox can raise the cost in `PasswordConfig` for *new* passwords with no trouble to the old
-ones. (To give old rows the new cost, you make a new stored text from the typed password when its owner next logs in, because that is the only time Lunchbox has the password. Spring Security has a method for this, `upgradeEncoding`, not run here.)
+ones. (To give old rows the new cost, you make a new stored text from the typed password when its owner next logs in, because that is the only time Lunchbox has the password. Spring Security has a method for this, `upgradeEncoding`, a third method of `PasswordEncoder` that we saw with `javap`, the JDK's tool for reading compiled classes. It is not run here.)
 :::
 
 ::: wrong
@@ -712,20 +731,27 @@ A character can be more than one byte (chapter 1's UTF-8), so `@Size` and the 72
 :::
 
 ::: trap
-**`encode` is not a way to check.** A login written as `encoder.encode(typed).equals(stored)` never succeeds. Each `encode` makes a new random salt, so the two texts differ: look at the first two lines of the BcryptDemo run (`same text? ` {= grab("ch9-s1-bcrypt", r"same text\? (\w+)", 0) =}). The only call that checks is `matches(typed, stored)`.
+**`encode` is not a way to check.** A login written as `encoder.encode(typed).equals(stored)` fails even for the right password. Each `encode` makes a new random salt, so the two texts differ: look at the first two lines of the `BcryptDemo` run (`same text? ` {= grab("ch9-s1-bcrypt", r"same text\? (\w+)", 0) =}). The call that checks is `matches(typed, stored)`.
 :::
 :::
 
-::: real
-Make a copy of Lunchbox 0.9 (the `s1` folder of this chapter's code, or your own with Pieces 52 to 54) and run `./mvnw -q dependency:copy-dependencies -DincludeArtifactIds=h2,spring-security-crypto,commons-logging -DoutputDirectory=target/tools`, then `java -cp "target/tools/*" BcryptDemo.java`.
+::: real in Git Bash
+Make a copy of Lunchbox 0.9 (the `s1` folder of this chapter's code, or your own with Pieces 52 to 54). In its folder, copy the jars that the demo needs, then run the demo:
+
+```
+./mvnw -q dependency:copy-dependencies -DincludeArtifactIds=h2,spring-security-crypto,commons-logging -DoutputDirectory=target/tools
+java -cp "target/tools/*" BcryptDemo.java
+```
+
+In PowerShell, write `.\mvnw.cmd` in place of `./mvnw` and put the two `-D` words in double quotes, so that the commas are not split. The second line is the same. (This book's own runs use Git Bash, so the PowerShell line is not run here.)
 Compare **your** time for cost 10 with the {= grab("ch9-s1-bcrypt", r"cost 10: (\d+) ms", 0) =} ms of the book: is your laptop faster or slower? Work out how many BCrypt checks it can make in one second at cost 10, and
 at cost 12. Then change the loop to go up to cost 14 and say, before you run it, how long it will take.
 :::
 
 ::: hood Where BCrypt's slowness comes from, and what is newer
 BCrypt (a recipe from 1999, from its public description; not run here) is built on a scrambling recipe (a cipher) called Blowfish, whose setup step is slow, and BCrypt repeats that setup {= 2**10 =} times at cost 10. The setup also fills a small table of about 4 kilobytes (a few thousand bytes) that must be read and written all the time. That is awkward for a graphics card, which has thousands of
-simple cores and little memory for each. Newer recipes, **scrypt** and **Argon2**, ask for much more memory on purpose, and the guidance of OWASP (a non-profit group that publishes free security advice; see the field study at the end of the chapter) names Argon2id first. BCrypt remains in wide use
-and is a sound choice if you keep its limits in mind: the cost, and the 72 bytes. Spring Security can also use the newer recipes.
+simple cores and little memory for each. Newer recipes, **scrypt** and **Argon2**, ask for much more memory on purpose, and the guidance of OWASP (a non-profit group that publishes free security advice; see the field study at the end of the chapter) names Argon2id first. BCrypt remains in wide use.
+OWASP names it for legacy systems (older systems, where Argon2id and scrypt are not available), with a cost of 10 or more and the limit of 72 bytes. Spring Security also has classes for the newer recipes.
 :::
 
 ::: keep
@@ -739,7 +765,7 @@ How many guesses do the PINs of n digits need, at most? || 10^n: ten choices for
 Why is SHA-256 a poor hash for passwords? || It is fast, and speed helps the thief: the time of an attack is the number of guesses times the time of one guess.
 What does cost 10 mean in BCrypt, and what does +1 do? || 2^10 rounds. Each +1 doubles the time of one check.
 What is inside a BCrypt stored text? || The version, the cost, a random 22-character salt, and the fingerprint. `matches` needs nothing else.
-Why is `encode(typed).equals(stored)` not a login check? || `encode` makes a new random salt every time, so the texts always differ. Use `matches(typed, stored)`.
+Why is `encode(typed).equals(stored)` not a login check? || `encode` makes a new random salt every time, so the texts differ. Use `matches(typed, stored)`.
 What does `@Bean` on a method do? || Spring calls the method once and keeps the returned object as a bean. It is the way to make a bean of a class that we did not write.
 :::
 :::
@@ -753,7 +779,7 @@ Can you say what the status 401 means, what `curl -u` puts into a request, and w
 :::
 
 ::: question
-Asha has an account, and Lunchbox holds a fingerprint of her password. A request now arrives: `GET /orders`. Is it Asha? The server forgets every request after it has answered (chapter 1), so Asha has to prove who she is again with *each* request.
+Asha has an account, and Lunchbox holds a fingerprint of her password. A request now arrives: `GET /orders`. Is it Asha? HTTP keeps nothing from one request to the next (chapter 1), so with the simplest login Asha has to prove who she is again with *each* request.
 What does she send, and what does Lunchbox do with it, without ever holding her password?
 :::
 
@@ -786,7 +812,7 @@ Everything is closed, even the menu and the registration. The status is **401**,
 Spring Security made a user called `user` with a password that changes at every start. That is only meant for a quick demo. Lunchbox needs its own students, so we do not use it.
 
 **Step 2: what a Basic request carries.** In HTTP Basic the caller writes `name:password`, turns it into letters by a plain rule (called Base64), and sends it in the header `Authorization` of *every* request. `curl -u Asha:idli123` builds that header. Here is the header
-that curl sent, and then the same header decoded again by the shell:
+that curl sent, and then the same header turned back into plain text by the shell:
 
 ::: run ch9-s2-header show=steps step=2
 :::
@@ -794,11 +820,11 @@ that curl sent, and then the same header decoded again by the shell:
 ::: run ch9-s2-header show=steps step=3
 :::
 
-The password is there, as readable as at the start. Base64 is a way to write bytes as letters. It is not a lock: nothing is needed to read it back. Anybody who can see the request can read the password, so HTTP Basic must be sent over an encrypted connection (HTTPS: the same HTTP, inside an encrypted connection),
-and never over plain HTTP in a real service. The runs of this book use plain HTTP, on one laptop only.
+The password is there, as readable as at the start. Base64 is a way to write bytes as letters. It is not a lock: nothing is needed to read it back. Anybody who can see the request can read the password, so in a real service HTTP Basic is used only over an encrypted connection (HTTPS: the same HTTP, inside an encrypted connection).
+The runs of this book use plain HTTP, on one laptop only.
 
 **Step 3: where Spring Security finds the students.** A new part of Spring Security reads the header, looks the name up, and compares fingerprints. The look-up is *our* job, and it is an interface of chapter 3, `UserDetailsService`, with one method:
-`loadUserByUsername(name)` gives back what is stored for the name. We give back the **stored fingerprint**. Spring Security calls `matches` of 9.2 itself, with the password that was typed. Our code never sees the typed password.
+`loadUserByUsername(name)` gives back what is stored for the name. We give back the **stored fingerprint**. Spring Security calls `matches` of 9.2 itself, with the password that was typed. At a login, our code does not see the typed password (only registration does).
 `User.withUsername(...)` is a chain of method calls, as in chapter 8, that builds the answer. `roles(...)` records the role of the student: 9.4 uses it.
 
 ::: piece Piece 55: the students are the users
@@ -811,7 +837,7 @@ and never over plain HTTP in a real service. The runs of this book use plain HTT
 `throw new UsernameNotFoundException(name)` | There is no such name. Spring Security turns this exception into a failed login, which answers 401.
 `User.withUsername(student.name())` | Start to build the answer: a user with this name.
 `.password(student.passwordHash())` | The **stored text**, not the password. It starts with `$2a$` and Spring Security compares it with the `PasswordEncoder` bean of 9.2.
-`.roles(student.role())` | The role. `STUDENT` becomes the authority `ROLE_STUDENT`.
+`.roles(student.role())` | The role. Spring Security keeps it as an **authority**, its word for a permission label. `STUDENT` becomes the authority `ROLE_STUDENT`: the prefix `ROLE_` says that the label is a role.
 `.build()` | Finish the chain and return the object.
 :::
 :::
@@ -831,10 +857,12 @@ is building, and the lambda adds one setting to it. You do not have to write you
 `.requestMatchers(HttpMethod.POST, "/students").permitAll()` | Rule 2: anyone may register. Nobody has an account yet, so registering cannot need one.
 `.anyRequest().authenticated()` | Rule 3: every other request needs a login. This is the line that closes the orders.
 `http.httpBasic(Customizer.withDefaults())` | Switch on HTTP Basic, with its default settings. `Customizer.withDefaults()` means "no changes".
-`http.csrf(csrf -> csrf.disable())` | Switch off one protection, called CSRF protection, that is made for browsers that keep a login in a cookie, and is not right for a phone app that sends its password each time. The first trap in "When it goes wrong" shows what happens without this line.
+`http.csrf(csrf -> csrf.disable())` | Switch off one protection, CSRF protection. The paragraph below the table says what it is. It is made for browsers that keep a login in a cookie, and it is not needed for a phone app that sends its password each time. The first trap in "When it goes wrong" shows what happens without this line.
 `return http.build()` | Build the chain and hand it to Spring, which keeps it as a bean.
 :::
 :::
+
+**What CSRF is.** CSRF is short for cross-site request forgery. A **cookie** is a small text that a server asks the browser to keep, and that the browser then sends back by itself with every later request to that server. If a browser keeps a login in a cookie, a bad web page in another tab can make the browser send a request to the server, for example "cancel order 101", and the browser adds the cookie by itself. The server cannot tell that you did not mean it. A **CSRF token** is a secret random text that the server gives to its own pages, and asks for again with each request that changes data. The bad page cannot read it, so its forged request has no token and is refused. A phone app adds `Authorization` itself, in its own code, so a forged page has nothing to ride on. (A browser that was given a Basic login does add it by itself, so for a page in a browser the question comes back, as the trap in "When it goes wrong" says.)
 
 Start this version (`s2` of the chapter's code), register Asha, and call `/orders` with and without a login, with a wrong password, and with a name that does not exist. Last, she places an order. The two flags of the new commands: `-w "%{http_code}\n"`
 makes curl print the status code after the answer, and `-u name:password` is the Basic login.
@@ -849,10 +877,17 @@ Read the seven requests:
 3. Registering Asha needs no login: Rule 2.
 4. `/orders` as Asha: **200**. The list is empty because nobody has ordered yet.
 5. The wrong password: **{= grab("ch9-s2-login", r"(\d{3})", 4) =}**.
-6. A name that does not exist: **{= grab("ch9-s2-login", r"(\d{3})", 5) =}**. The same status as in 5, and nothing says which of the two was wrong, so nobody can use the login to ask "does this student exist?".
+6. A name that does not exist: **{= grab("ch9-s2-login", r"(\d{3})", 5) =}**. The same status as in 5, and nothing says which of the two was wrong, so the answer of the login does not tell a thief which names exist. (Registration does tell: a name that is taken gets a 409 in 9.2. So this protects the login only.)
 7. An order as Asha: **201**. Asha is logged in, so the order is accepted.
 
-**Step 5: look at the chain itself.** The chain is a list of filters, as in chapter 8. Spring Boot can print it at start, if one logger is switched to DEBUG:
+**Step 5: look at the chain itself.** The chain is a list of filters, as in chapter 8. Spring Boot can print it at start, if two named parts of the program that write log lines are switched to the log level called DEBUG, which asks for more detail than the usual level. Add these two words to the command line, as in chapter 7:
+
+```
+--logging.level.org.springframework.boot.web.servlet=DEBUG
+--logging.level.org.springframework.security.web.DefaultSecurityFilterChain=DEBUG
+```
+
+The first prints the line that starts `Mapping filters`. The second prints the line that starts `Will secure any request`:
 
 ::: run ch9-s2-filters show=server from="Mapping filters" cut=2
 :::
@@ -861,16 +896,21 @@ Read the seven requests:
 :::
 
 The first line is chapter 8's list of filters of the whole server, with one new member: `springSecurityFilterChain`, with `order=-100`. A lower number stands further out, as in 8.1, so Spring Security stands *outside* `timingFilter` (order 1) and `rushLimitFilter` (order 2). 9.4 comes back to this.
-The second line is what is *inside* that one filter: the filters of Spring Security's own chain, in the order a request meets them. Four of them matter now:
+The second line is what is *inside* that one filter: the filters of Spring Security's own chain, in the order a request meets them. Four of them matter now. The first two:
 
 | Filter | What it does for a request |
 |---|---|
 | `SecurityContextHolderFilter` | Sets up the place where "who is calling" is kept for this one request, and clears it at the end |
 | `BasicAuthenticationFilter` | Reads the `Authorization` header. If there is one, it asks `StudentLogin` and the `PasswordEncoder`. A failure stops the request here with 401 |
+
+And the other two:
+
+| Filter | What it does for a request |
+|---|---|
 | `AnonymousAuthenticationFilter` | If nobody logged in, it records the caller as "anonymous", so later filters always have a caller to ask about |
 | `AuthorizationFilter` | The last one. It checks the rules of the chain. 9.4 shows what it does |
 
-(`ExceptionTranslationFilter` turns "not allowed" into the 401 or the 403 that the client sees. The other six do jobs that this chapter does not need.)
+(`ExceptionTranslationFilter` turns "not allowed" into the 401 or the 403 that the client sees. The other {= len(grab("ch9-s2-filters", r"Will secure any request with filters: (.+)").split(", ")) - 5 =} of the {= len(grab("ch9-s2-filters", r"Will secure any request with filters: (.+)").split(", ")) =} filters of the printed list do jobs that this chapter does not need.)
 
 ::: analogy
 A school gate with a visitor book. The guard at the gate is a filter that stands in front of the school. A visitor shows a card with a name and a secret word. The guard looks the name up in the book, which holds only a fingerprint of each secret word. If the card fits, the visitor walks in. Otherwise the guard sends the visitor back to the road with "who are you?", which is 401.
@@ -882,15 +922,15 @@ A school gate with a visitor book. The guard at the gate is a filter that stands
 ::: define authentication
 term: Authentication
 plain: Finding out who is calling. The caller proves a name with a secret that only that person should know, here a password. The answer to a failed proof is 401.
-textbook: Authentication is the process of verifying the identity that a caller claims, by checking credentials the caller presents against stored data.
-letters: Often shortened to "authn", to tell it from authorization ("authz"), the topic of 9.4.
+textbook: Authentication is the process of verifying the identity that a caller asserts, by checking credentials the caller presents against stored data.
+letters: Often shortened to "authn", to tell it from authorization ("authz"), which is the next topic.
 confused: Not the same as authorization, which asks what a known caller may *do* (9.4). A caller can be authenticated and still not allowed.
 :::
 
 ::: define http-basic
 term: HTTP Basic
 plain: A way to log in over HTTP. The caller writes `name:password`, turns it into letters with Base64, and sends it in the `Authorization` header of every request. The server answers 401 with `WWW-Authenticate: Basic` when it is missing or wrong.
-textbook: HTTP Basic authentication is a scheme (RFC 7617) in which the client sends the user name and password, joined with a colon and encoded in Base64, in the Authorization request header. It provides no confidentiality and must be used over TLS.
+textbook: HTTP Basic authentication is a scheme (RFC 7617) in which the client sends the user name and password, joined with a colon and encoded in Base64, in the Authorization request header. It provides no confidentiality, and the RFC says it is not considered secure unless it is used with an external secure system such as TLS (Transport Layer Security, the encryption that HTTPS uses).
 letters: RFC means "request for comments", the name of the numbered documents that define the internet's rules.
 confused: Not safe by itself. Base64 is not encryption, and anyone who sees the request can read the password. It is the simplest real login, and it needs HTTPS.
 :::
@@ -918,19 +958,21 @@ Controller -> Asha: 200 // The controller method does not know about passwords a
 :::
 
 ::: why
-**Why send the password with every request?** HTTP forgets (chapter 1). The server holds nothing between two requests, so each request must carry its own proof. This is the price of the simplest login. Other logins send a short-lived token instead of the password. This book does not build one.
+**Why send the password with every request?** HTTP keeps nothing between two requests (chapter 1). A server may add a memory of its own, called a session, that a cookie points to. HTTP Basic does not use it: each request carries its own proof. This is the price of the simplest login. Other logins send a short-lived token (a secret text) instead of the password. This book does not build one.
 
 **Why 401 and a `WWW-Authenticate` header?** 401 means "I do not know who you are". The header says how to tell: here, with Basic. A browser reads it and shows a box for a name and a password.
 
 **Why does `UserDetailsService` give back the stored fingerprint, and not a yes or a no?** Checking is the job of the `PasswordEncoder`, which has the salt, the cost and the comparison. Our class only has to find the row. That is the whole of what is ours to write, and it
 can be no longer than Piece 55.
 
-**Why the same 401 for a wrong password and for an unknown name?** A different answer tells a thief which names exist. Spring Security goes further: for a name that does not exist, it makes a BCrypt check against a dummy value, so that both answers also take
-the same time (the Under the hood part has the run).
+**Why the same 401 for a wrong password and for an unknown name?** A different answer tells a thief which names exist. Spring Security goes further: for a name that does not exist, it makes a BCrypt check against a dummy value, so that both answers should also take
+about the same time (the Under the hood part has a run of six samples each). This hides the names from the *login*. Registration still says "Name taken" with a 409 (9.2), so a thief can ask that way. A real service has to decide whether that is acceptable.
 
 **Why are the menu and the registration open?** The menu is public. Registering is how an account is made, so asking for an account in order to make one would lock everybody out.
 
-**Why must the order of the rules be right?** The first rule that fits decides, so put the specific rules above `anyRequest()`. A rule written below `anyRequest()` is never reached: Spring Security refuses to start with that mistake, and says so.
+**Why is a wrong login refused even on an open address?** `BasicAuthenticationFilter` stands before `AuthorizationFilter` (Step 5). It reads any `Authorization` header it finds, whatever the address, and a failed check ends the request with 401. The rules (`permitAll` and the others) are read later, so they cannot rescue a request whose login has failed.
+
+**Why must the order of the rules be right?** The first rule that fits decides, so put the specific rules above `anyRequest()`. A rule written below `anyRequest()` could never be reached, so Spring Security refuses to start with that mistake, and says so.
 :::
 
 ::: worked kind=trace-login title="Where does a login fail?"
@@ -939,7 +981,7 @@ the same time (the Under the hood part has the run).
 ::: steps
 `springSecurityFilterChain` has order -100, so it comes before `timingFilter` (order 1) and `rushLimitFilter` (order 2). | A lower order number stands further out (8.1).
 `BasicAuthenticationFilter` reads `Authorization: Basic ...` and finds the name `Asha` and the password `idli124`. | A header is present, so this filter has work to do.
-It asks `StudentLogin.loadUserByUsername("Asha")`. The answer: Asha, the stored text, the role `STUDENT`. | The name exists, so there is a stored text to compare with.
+It asks `StudentLogin` for the name `Asha` (the method `loadUserByUsername`). The answer: Asha, the stored text, the role `STUDENT`. | The name exists, so there is a stored text to compare with.
 `PasswordEncoder.matches("idli124", stored text)` gives `false`. | The fingerprint of `idli124` and the one stored are not the same.
 The login fails. The filter stops the request and answers 401 with `WWW-Authenticate: Basic`. | Authentication failed: we do not know who this is.
 `timingFilter`, `rushLimitFilter` and `OrderController` are never reached. | A filter that stops a request keeps it from every part that is further in.
@@ -949,7 +991,7 @@ The login fails. The filter stops the request and answers 401 with `WWW-Authenti
 
 ::: turn
 ::: q type=choice kind=trace-login
-q: A request is `GET /orders` with `-u Zoya:dosa2024`, and no student called Zoya exists. Which part ends the request, and with what status?
+q: A request is `GET /orders` with `-u Zara:dosa2024`, and no student called Zara exists. Which part ends the request, and with what status?
 choice: `BasicAuthenticationFilter` does, after `StudentLogin` throws `UsernameNotFoundException`, with 401.
 choice: `OrderController` does, with 404, because there is no such student.
 choice: `PasswordEncoder` does, with 403, because the password does not match.
@@ -989,21 +1031,21 @@ With no login the menu answers 200. With a wrong password it answers **401**. In
 
 ::: wrong
 ::: trap
-**The right password, and still 401.** Spring Security checks one more thing on a request that changes data (POST, PUT, DELETE): a token against an attack called CSRF, made for browsers that keep a login in a cookie. A phone app that sends its password each time has no such token. Here is the
-chain of Piece 56 *without* the line `csrf.disable()`. Only `/students` is excused from the check, so that Asha can register at all:
+**The right password, and still 401.** Spring Security checks one more thing on a request that changes data (POST, PUT, DELETE): a CSRF token (Step 4 says what CSRF and a token are). A phone app that sends its password each time has no such token. Here is the
+chain of Piece 56 *without* the line `csrf.disable()`. Only `/students` is excused from the check, so that Asha can register at all. This run also asks Spring Security for log lines at the level DEBUG, to see more:
 
 ::: run ch9-s2x-csrf show=steps
 :::
 
-::: run ch9-s2x-csrf show=server from="Invalid CSRF token" cut=2
+::: run ch9-s2x-csrf show=server from="Invalid CSRF token" cut=4
 :::
 
-Asha registered, but her order got **401**, although her name and password were right. The log names the real reason: no CSRF token. The 401 is misleading, because the token is checked *before* the login is read. Piece 56 switches this protection off: it protects cookies, and Lunchbox's phone app uses none. If you build a browser page on the same
+Asha registered, but her order got **401**, although her name and password were right. The log tells the whole story in four lines. (1) The request has no CSRF token, so it is refused. (2) The refusal is a **403**, as Spring Security means it. (3) The server then asks for its own error page, `GET /error`, to write the answer, and that page needs a login like every other address (Rule 3). (4) That second request is anonymous, because the CSRF check stands before `BasicAuthenticationFilter`, so the login was never read. An anonymous caller at a closed address gets 401. The 403 turned into a 401 on its way out, and the 401 misleads. Piece 56 switches this protection off: it protects logins that a browser keeps in a cookie, and Lunchbox's phone app sends its login in a header each time. If you build a browser page on the same
 server, the question comes back.
 :::
 
 ::: trap
-**A rule below `anyRequest()`.** Rules are read from the top. This order never lets anyone register, because `anyRequest()` takes every request first:
+**A rule below `anyRequest()`.** Rules are read from the top. With this order nobody could register, because `anyRequest()` takes every request first:
 
 ```java
 .anyRequest().authenticated()
@@ -1019,27 +1061,43 @@ Put `anyRequest()` last.
 :::
 :::
 
-::: real
-Build `s2` of the chapter's code (or your own with Pieces 55 and 56). Start it with `PAYMENT_KEY=pay_test_FAKE_0000 java -jar target/lunchbox-0.0.1-SNAPSHOT.jar`. Register yourself with an invented password. Then run `curl -i -u YourName:YourPassword http://localhost:8080/orders` and,
+::: real in Git Bash
+Build `s2` of the chapter's code (or your own with Pieces 55 and 56). Start it with the payment key of chapter 7 written before the command:
+
+```
+PAYMENT_KEY=pay_test_FAKE_0000 java -jar target/lunchbox-0.0.1-SNAPSHOT.jar
+```
+
+Register yourself with an invented password. Then run `curl -i -u YourName:YourPassword http://localhost:8080/orders` and,
 with `-v` in place of `-i`, find the `Authorization:` line. Decode the part after `Basic ` with `echo THE-PART | base64 -d`, and check that your password comes back. Then open `http://localhost:8080/orders` in a browser and see the box that it
 shows (the box is made by the header `WWW-Authenticate`). Do not use a real password anywhere in this chapter.
 :::
 
+::: real in PowerShell
+Use this box if you work in PowerShell. Only three things are different. Start the jar in two steps, `$env:PAYMENT_KEY = "pay_test_FAKE_0000"; java -jar target\lunchbox-0.0.1-SNAPSHOT.jar`, and afterwards remove the variable with `Remove-Item Env:PAYMENT_KEY`. In Windows PowerShell, `curl` is another name for a different command, so write `curl.exe`. To decode the header, write this in place of `base64 -d`:
+
+```
+[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("THE-PART"))
+```
+
+(This book's own runs use Git Bash, so these PowerShell lines are not run here.)
+:::
+
 ::: hood The dummy check, and the one filter that holds all the others
-The timing claim of the Why part can be run. Six requests for a name that exists with a wrong password, and six for a name that does not exist:
+The statement about time in the Why part can be run. Six requests for a name that exists with a wrong password, and six for a name that does not exist:
 
 ::: run ch9-s2-timing show=steps
 :::
 
-The times are in seconds, and the first request of each run is a little slower (Java is warming up). All the rest are in one range, near the {= grab("ch9-s1-bcrypt", r"cost 10: (\d+) ms", 0) =} ms that a cost-10 BCrypt check takes. The two groups cannot be told apart. The class that does the check, `DaoAuthenticationProvider`,
-has a private method `mitigateAgainstTimingAttack` (checked in the jar of Spring Security 7.2.0 with `javap`, the JDK's tool for reading compiled classes). Without such a dummy check, an unknown name would be answered much faster than a wrong password, and the speed would tell a thief which names are real.
+The times are in seconds, and the first request of the first group is a little slower (Java is warming up). All the rest are in one range, near the {= grab("ch9-s1-bcrypt", r"cost 10: (\d+) ms", 0) =} ms that a cost-10 BCrypt check takes. In these twelve samples the two groups look alike. Twelve samples do not prove that no difference exists, and the dummy check has a limit: it uses the cost that the encoder has now, so a stored row made with another cost (as in "Raise the cost later") would take a different time. The class that does the check, `DaoAuthenticationProvider`,
+has a private method `mitigateAgainstTimingAttack` (checked in the jar of Spring Security 7.2.0 with `javap`, the JDK's tool for reading compiled classes). Without such a dummy check, an unknown name would be answered much faster than a wrong password, and the speed could tell a thief which names are real.
 
-The filter `springSecurityFilterChain` of Step 5 is one servlet filter, of the class `FilterChainProxy` (that class is in the jar, checked). It may hold *several* chains and gives each request to the first chain whose matcher fits. This is how one application can have one
+The filter `springSecurityFilterChain` of Step 5 is one servlet filter, of the class `FilterChainProxy` (that class is in the jar, checked). It may hold *several* chains and gives each request to the first chain whose matcher (its test for which requests it takes) fits. This is how one application can have one
 set of rules for `/api/**` and another for the rest. Lunchbox has one chain that fits every request.
 :::
 
 ::: keep
-- **Authentication** answers "who are you?". A failed answer is **401**. With **HTTP Basic**, the caller sends `name:password` (in Base64, which is not a lock) in the `Authorization` header of every request, so it needs HTTPS.
+- **Authentication** answers "who are you?". A failed answer is **401**. With **HTTP Basic**, the caller sends `name:password` (in Base64, which is not a lock) in the `Authorization` header of every request, so a real service needs HTTPS.
 - Spring Security checks the login in the **security filter chain**, one filter of the server (order -100, outside chapter 8's filters). `BasicAuthenticationFilter` reads the header, asks our `UserDetailsService` for the stored fingerprint, and lets the `PasswordEncoder` compare.
 - The rules of the chain are read from the top, and the first that fits decides. `permitAll` for the menu and for registering, `anyRequest().authenticated()` last. A login that is sent is checked even on an open address.
 
@@ -1048,7 +1106,7 @@ What does 401 mean, and what header comes with it? || "I do not know who you are
 What does `curl -u Asha:idli123` send? || The header `Authorization: Basic` and the Base64 of `Asha:idli123`, in every request. Base64 can be read back by anyone.
 Why must HTTP Basic run over HTTPS? || The password is in every request, and Base64 is not encryption. Anyone who can see the request can read the password.
 What does a `UserDetailsService` do? || Gives Spring Security the stored data for a name: the stored fingerprint and the role. Spring Security compares it with the password through the `PasswordEncoder`.
-Why does an unknown name get the same 401 as a wrong password? || So that the answer does not tell a thief which names exist. Spring Security also does a dummy check, so the time is the same too.
+Why does an unknown name get the same 401 as a wrong password? || So that the answer of the login does not tell a thief which names exist (registration still does, with its 409). Spring Security also does a dummy check, and the times were alike in our samples.
 Where does the security filter chain stand, next to chapter 8's filters? || It is one filter of the server, order -100, so it is outside `timingFilter` (1) and `rushLimitFilter` (2).
 Which rule decides when two rules fit? || The first one, reading from the top. `anyRequest()` goes last.
 :::
@@ -1103,7 +1161,12 @@ hint: Add `void change(String dish, int price)` to the `PriceList` interface, an
 :::
 :::
 
-**Step 2: who is staff?** Registration (9.2) always sets the role `STUDENT`, so no request can make a staff member. The canteen's computer person promotes Meera in the database, with the SQL shell of chapter 6: `UPDATE students SET role = 'STAFF' WHERE name = 'Meera'`.
+**Step 2: who is staff?** Registration (9.2) always sets the role `STUDENT`, so no request can make a staff member. Meera first registers like any student, with `POST /students`. Then the **administrator** (the person who looks after Lunchbox's database) promotes her with the SQL shell of chapter 6:
+
+```
+UPDATE students SET role = 'STAFF' WHERE name = 'Meera'
+```
+
 No address of Lunchbox creates staff, so there is nothing for an attacker to call. `StudentLogin` reads the role from the row at *every* login, so the change works at once.
 
 **Step 3: authentication alone is not enough.** The server runs with the chain of 9.3 (a login is needed, nothing more) and the new PUT. A small script, `matrix.sh`, makes three requests for each of three callers, and prints the status codes. The callers are nobody (no login), Asha (a student) and Meera (staff):
@@ -1111,9 +1174,9 @@ No address of Lunchbox creates staff, so there is nothing for an attacker to cal
 ::: run ch9-s3a-matrix show=steps step=4
 :::
 
-The first column is right: the menu is open, and the other two need a login. But look at Asha's row: **200, 200, 200**. She is known, so she passes the one rule that is there (`authenticated()`), and she reads all orders and changes a price. A login says who you are. It does not say what you may do.
+Read it by rows: each row is one caller, and the columns are the three requests. The first row (nobody) is right: the menu is open (200), and the other two need a login (401). But look at Asha's row: **200, 200, 200**. She is known, so she passes the one rule that is there (`authenticated()`), and she reads all orders and changes a price. A login says who you are. It does not say what you may do.
 
-**Step 4: add the sign on each room.** The same chain gets three more rules, one for each address that only staff may use. `hasRole("STAFF")` means "the caller has the role STAFF". The rules are read from the top, so they stand above `anyRequest()`:
+**Step 4: add the sign on each room.** The same chain gets three more rules, one for each address that only staff may use. `hasRole("STAFF")` means "the caller has the role `STAFF`". The rules are read from the top, so they stand above `anyRequest()`:
 
 ::: piece Piece 58: roles in the chain
 ::: code code/ch9/s3/src/main/java/com/example/lunchbox/SecurityConfig.java title=SecurityConfig.java from=code/ch9/s2/src/main/java/com/example/lunchbox/SecurityConfig.java
@@ -1144,7 +1207,7 @@ Start this version (`s3` of the code), promote Meera, and run the same script ag
 
 Asha's row is now **200, 403, 403**: the menu is open to her, and the other two are refused. The 403 says: "I know who you are, and you may not". Meera's row is 200 three times, and her price change shows up on the menu. The caller with no login still gets 401: not known.
 
-**Step 5: where Spring Security stands next to chapter 8's filters.** In 9.3 the chain was outside `timingFilter` and `rushLimitFilter`. What does that mean for a thief who guesses Asha's password? Run eight guesses, with the limit of 8.3 set to 5 in each ten seconds:
+**Step 5: where Spring Security stands next to chapter 8's filters.** In 9.3 the chain was outside `timingFilter` and `rushLimitFilter`. What does that mean for a thief who guesses Asha's password? Run eight guesses. The file of this version says `lunchbox.rush.limit=100` (the list in 9.2), so this run puts the limit back to 5 in each ten seconds with `--lunchbox.rush.limit=5` on the command line, which beats the file (chapter 7):
 
 ::: run ch9-s3-guess show=steps step=2
 :::
@@ -1173,8 +1236,7 @@ The same eight guesses with that line:
 ::: run ch9-s4-guess show=server from=">> GET /orders"
 :::
 
-The first four guesses answer 401 (an answer with no text after the code), and the next four answer 429 with the message of chapter 8. The registration was the first of the five requests that the limit allows. Every guess is in the log, refused ones too, as chapter 8 wanted. The limit now stands in front of the slow BCrypt check, so a thief that sends hundreds of guesses does not
-make the server run hundreds of checks. This is the answer to the last "Why" of 9.2.
+The first four guesses answer 401 (an answer with no text after the code), and the next four answer 429 with the message of chapter 8. The registration was the first of the five requests that the limit allows. Every guess is in the log, refused ones too, as chapter 8 wanted. The limit now stands in front of the slow BCrypt check, so the guesses that come after the limit, from one client address, make the server do no more checks. (A thief who sends from many client addresses is another matter: the limit counts each client address by itself.) This is the answer to the last "Why" of 9.2.
 
 ::: analogy
 A building with a front door and a sign on each room. A person with no pass is sent back at the front door: that is 401. A person with a visitor's pass who tries the staff room finds a sign that says "staff only": that is 403. The pass says who you are, and the sign says where you may go. The person at the front desk who counts how many times
@@ -1187,16 +1249,16 @@ someone knocks stands *outside* the front door, so that the knocking is counted 
 ::: define authorization
 term: Authorization
 plain: Deciding what a known caller may do. The rule looks at who the caller is, here at the caller's role, and at what is asked for, here an address and a method. If the rule says no, the answer is 403.
-textbook: Authorization is the process of determining whether an authenticated principal may perform a requested operation on a resource, by evaluating access rules against the principal's attributes.
+textbook: Authorization is the process of determining whether an authenticated principal (the caller whose identity has been checked) may perform a requested operation on a resource, by evaluating access rules against the principal's attributes.
 letters: Often shortened to "authz".
-confused: Not authentication. 401 asks who you are. 403 says: I know who you are, and the answer is no. A wrong password is never a 403.
+confused: Not authentication. 401 asks who you are. 403 says: I know who you are, and the answer is no. In Spring Security a wrong password is a 401, not a 403. That is Spring's rule here, and it follows RFC 9110: 401 is for a request without valid credentials, and 403 is for a request that the server understood and refuses.
 :::
 
 ::: define role
 term: Role
 plain: A label that says what kind of user someone is, here `STUDENT` or `STAFF`. Rules mention roles, not names, so that a new member of staff needs no new rule.
-textbook: A role is a named set of permissions that is assigned to users. Access rules grant a permission to a role, and a user holds the permissions of the roles assigned to them.
-confused: Not a user and not a group of people: it is a label that the rules read. One person can hold more than one role. In Spring Security, `roles("STAFF")` and `hasRole("STAFF")` agree because Spring adds the same prefix `ROLE_` to both (from the documentation, not run here).
+textbook: A role is a named set of permissions that is assigned to users. Access rules give a permission to a role, and a user holds the permissions of the roles assigned to them.
+confused: Not a user and not a group of people: it is a label that the rules read. One person can hold more than one role. In Spring Security, `roles("STAFF")` and `hasRole("STAFF")` agree because Spring adds the same prefix `ROLE_` to both (seen in the jar of Spring Security with `javap`).
 :::
 :::
 
@@ -1218,9 +1280,9 @@ MenuController -> Caller: 200, the dish with its new price // The method runs.
 ::: why
 **Why two questions, in this order?** A rule that mentions a role needs a caller. So the login comes first. Then the rule has a name and a role to read. A caller that fails the first question never reaches the second.
 
-**Why 403 for Asha and not 401?** 401 means "I do not know who you are", and asking again with the same login will not help. Asha is known. Trying again as Asha will give 403 again. Only a different role will change the answer. The two codes tell a client what to do next: log in, or ask somebody else.
+**Why 403 for Asha and not 401?** 401 means "I do not know who you are", and asking again with the same login will not help. Asha is known. Trying again with the same login will give 403 again. A different login, or a different role for Asha, would change the answer. The two codes tell a client what to do next: log in, or ask somebody else.
 
-**Why must the role come from the table and not from the request?** If the registration request could say `"role":"STAFF"`, every student would be staff after one request. So the role is typed in the code (`"STUDENT"`, Piece 54), and the only way to staff is a change made inside the database.
+**Why must the role come from the table and not from the request?** If the registration request could say `"role":"STAFF"`, every student would be staff after one request. So the role is typed in the code (`"STUDENT"`, Piece 54), and in this app the way to staff is a change made inside the database.
 
 **Why do we write rules for addresses and methods?** The same address means different things to different methods: `GET /orders` reads, `DELETE /orders/101` destroys. A rule per method lets everyone read the menu and only staff change it.
 
@@ -1236,7 +1298,7 @@ log belong *outside* Spring Security. The one property above does that, without 
 ::: steps
 (a) Is there a login? No. The rule for `GET /orders` is `hasRole("STAFF")`, which needs a caller. | Without a login the caller is "anonymous", and anonymous holds no role.
 So the caller is unknown, and the answer is **401**. | 401 is for a caller that is not known.
-(b) Login: right. Asha is known, with the role STUDENT. The rule wants STAFF. | The login passes, and then the rule is asked.
+(b) Login: right. Asha is known, with the role STUDENT. The rule wants STAFF (a role name, written in capitals). | The login passes, and then the rule is asked.
 Known, and not allowed: **403**. | 403 is for a caller that is known and refused.
 (c) Login: right. Meera is known, with the role STAFF. | The rule wants STAFF, and she has it.
 The request reaches the controller: **200**. | Both questions answered yes.
@@ -1275,7 +1337,7 @@ solution: The login is checked first and it fails, so the caller is not known an
 :::
 
 ::: change
-**Promote Asha, with no restart.** Roles are read from the table at every login. Asha is a student and is refused. Then the canteen's computer person changes her row, and Asha asks again with the same password:
+**Promote Asha, with no restart.** Roles are read from the table at every login. Asha is a student and is refused. Then the administrator changes her row, and Asha asks again with the same password:
 
 ::: run ch9-s3-promote show=steps
 :::
@@ -1296,13 +1358,13 @@ First **403**, then, after one `UPDATE` and with no restart of Lunchbox, **200**
 ::: run ch9-s3-bola show=steps step=5
 :::
 
-Asha reads order 101, which is Ravi's, and creates order 102 as Ravi. Roles cannot see this: both are students. The rule needs to know *whose* order it is. This family of mistakes is so common that OWASP, the group of the field study, puts it first in its list of the ten biggest risks for programming interfaces, in the edition of 2023: "API1: Broken Object Level Authorization" (read on 11 December 2026, at api-security.owasp.org; the list may change). The fix is a check in the code: compare the name on the login with the student of the order. "Your piece of Lunchbox" asks you to write it.
+Asha reads order 101, which is Ravi's, and creates order 102 as Ravi. Roles cannot see this: both are students. The rule needs to know *whose* order it is. This family of mistakes is so common that OWASP, the group of the field study, puts it first in its list of the ten biggest risks for programming interfaces, in the edition of 2023: item `API1:2023`, "Broken Object Level Authorization" (read on 11 December 2026, at api-security.owasp.org; the list may change). The fix is a check in the code: compare the name on the login with the student of the order. "Your piece of Lunchbox" asks you to write it.
 :::
 :::
 
-::: real
+::: real in Git Bash
 Take `matrix.sh` from the chapter's code, start the version of Piece 58 and register Asha and Meera with invented passwords (promote Meera with the `UPDATE` of Step 2). Run `bash matrix.sh` and compare *your* three rows with the ones above. Then promote Asha with `UPDATE students SET role = 'STAFF' WHERE name = 'Asha'` and run the script
-again: her row must change with no restart. In the end set her back to `STUDENT`. If your Meera row shows 403, look at the spelling of the role in the table: the rule wants `STAFF`, in capitals.
+again: her row must change with no restart. In the end set her back to `STUDENT`. (In PowerShell, `bash matrix.sh` works if `bash` is on your path; Git for Windows can put it there. Otherwise use Git Bash.) If your Meera row shows 403, look at the spelling of the role in the table: the rule wants `STAFF`, in capitals.
 :::
 
 ::: hood A safer last rule, and what the order number is
@@ -1339,7 +1401,7 @@ Which mistake do roles not catch? || A student reading or ordering in another st
 
 **Safety.** Only your own computer, only your own copy of Lunchbox (`lab` in this chapter's code), only invented passwords. Never send these requests to a server that is not yours: that is an attack on somebody else, and it may be a crime where you live.
 
-**0. The two mistakes.** A developer wanted to look at the students while testing, and left three things behind (and a method `all()` in `StudentStore`, which they use). They are in the `lab` folder, and they are the only difference from the final project of 9.4:
+**0. The two mistakes.** A developer wanted to look at the students while testing, and left four changes behind. Together they make two mistakes. Three of the changes are shown below. The fourth is a method `all()` in `StudentStore`, which the controller calls. They are in the `lab` folder, and, apart from the script `check.sh`, which is new, they are the only difference in the code from the final project of 9.4:
 
 ::: code code/ch9/lab/src/main/java/com/example/lunchbox/DebugController.java title=DebugController.java
 :::
@@ -1352,7 +1414,7 @@ Which mistake do roles not catch? || A student reading or ordering in another st
         System.out.println("new student: " + request);
 ```
 
-The first block is an address that returns every row of the table. The second line, in the security rules of Piece 58, makes every address under `/debug/` open "for testing". The third is a line in the registration code that prints the request, to see what arrives. Build the lab (`./mvnw -q package -DskipTests`) and start it so that its output is also written to a file. The file is how the script will look at the log:
+The first block is an address that returns every row of the table. The second line, in the security rules of Piece 58, makes every address under `/debug/` open "for testing". The third is a line in the registration code that prints the request, to see what arrives. Use Git Bash for the whole lab: `check.sh` is a Bash script that uses `grep`, and Git Bash has both. Build the lab (`./mvnw -q package -DskipTests`) and start it so that its output is also written to a file. The file is how the script will look at the log:
 
 ```
 PAYMENT_KEY=pay_test_FAKE_0000 java -jar target/lunchbox-0.0.1-SNAPSHOT.jar 2>&1 | tee target/lab.log
@@ -1368,7 +1430,7 @@ PAYMENT_KEY=pay_test_FAKE_0000 java -jar target/lunchbox-0.0.1-SNAPSHOT.jar 2>&1
 ::: run ch9-lab-attack show=steps step=2
 :::
 
-A caller with no name and no password has the whole table: the names, the roles and the stored fingerprints. The thief did not need to steal the database. He asked. The BCrypt cost of 9.2 now has to carry all the weight, and it must not have to.
+A caller with no name and no password has the whole table: the names, the roles and the stored fingerprints. The thief did not need to steal the database. He asked. Now the slow check of BCrypt (9.2) is all that stands between the thief and the passwords. It should not have to be.
 
 **2. Attack the log.** Passwords go into the log when somebody prints the request. Search the file for the words that the line printed:
 
@@ -1384,7 +1446,7 @@ The first line is Asha's request, with her password in plain letters. A log is r
 
 The script found {= grab("ch9-lab-attack", r"(\d+) problem", 2) =} problems: the open address and the password in the log. The five other addresses are closed, with 401.
 
-**4. Close both.** Delete `DebugController.java` and the line `.requestMatchers("/debug/**").permitAll()`. Change the printing line so that it prints only the name. Last, make the record hide its own password, so that nobody can leak it by printing it later. The folder `labfixed` has all four changes:
+**4. Close both.** Delete `DebugController.java` and the rule line that opens `/debug/`. Change the printing line so that it prints only the name. Last, make the record hide its own password: its `toString` writes `password=****`, so printing the record later does not show the password. The folder `labfixed` has all four fixes:
 
 ::: code code/ch9/labfixed/src/main/java/com/example/lunchbox/RegisterRequest.java title=RegisterRequest.java from=code/ch9/s4/src/main/java/com/example/lunchbox/RegisterRequest.java
 :::
@@ -1405,24 +1467,24 @@ The script found {= grab("ch9-lab-attack", r"(\d+) problem", 2) =} problems: the
 
 **6. Predict, then check.** Add a new address `GET /students/{name}/hash` that returns one stored fingerprint, and say, before you run the script, whether it passes. (Hint: which rule catches it? Look at the last rule of Piece 58.) Then add a line to `check.sh` for it, so the script tests what you just built.
 
-**What you learned:** a hole is easier to find from the outside, with a script, than by reading code. The first hole of this lab is the kind that OWASP names Security Misconfiguration (settings or rules left wrong; API8 in its list of 2023) and a password in a log. A script that stays in the project turns a fix into a check that can be run again after every change. It will not find a hole that nobody wrote a line for. That is why chapter 10 adds real tests.
+**What you learned:** a hole is easier to find from the outside, with a script, than by reading code. The open `/debug/` address is the kind of fault that OWASP lists as Security Misconfiguration (settings or rules left wrong; item `API8:2023` in its list of 2023, which names unnecessary features that are left enabled). The password in the log is a second fault of its own: a secret written where many people can read it. A script that stays in the project turns a fix into a check that can be run again after every change. It will not find a hole that nobody wrote a line for. That is why chapter 10 adds real tests.
 :::
 
 ## Field study: a leak of fingerprints with no salt
 {id=ch9-field kind=end}
 
 ::: field A leak of passwords, and the guidance written after such leaks
-**The case.** On 5 June 2012, the passwords of nearly 6.5 million LinkedIn accounts were stolen. This is as the page [2012 LinkedIn hack](https://en.wikipedia.org/wiki/2012_LinkedIn_hack) of Wikipedia retells it, read on 11 December 2026. Wikipedia is a secondary source, and the numbers are not checked against LinkedIn's own words. The page says the passwords had been hashed without a salt, so that experts could read many of them back with standard lists of ready-made fingerprints (the thief's list of 9.1). It also says that in May 2016 about 100 million more addresses and hashed passwords turned up, said to come from the same 2012 theft, and that LinkedIn then made the passwords of all users who had not changed them since 2012 stop working.
+**The case.** On 5 June 2012, the passwords of nearly 6.5 million LinkedIn accounts were stolen. This is as the page [2012 LinkedIn hack](https://en.wikipedia.org/wiki/2012_LinkedIn_hack) of Wikipedia tells it, read on 11 December 2026. Wikipedia is a secondary source, and the numbers are not checked against LinkedIn's own words. The page says the passwords had been hashed without a salt, so that experts could read many of them back with standard lists of ready-made fingerprints (the thief's list of 9.1). It also says that in May 2016 another 100 million addresses and hashed passwords turned up, said to come from the same 2012 theft, and that LinkedIn then made the passwords of all users who had not changed them since 2012 stop working.
 
-**The guidance.** OWASP, a non-profit group that publishes free security advice, keeps the [Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html), read on 11 December 2026. It says, in our words: use Argon2id first. If it is not available, use scrypt. BCrypt is for older systems, with a work factor of 10 or more. PBKDF2 (an older recipe that repeats one simple step many times) only where a rule requires it, with 600,000 rounds. Give every password its own random salt. And, since BCrypt reads only 72 bytes, set a longest password length to match. The page may have changed since this was read.
+**The guidance.** OWASP, a non-profit group that publishes free security advice, keeps the [Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html), read on 11 December 2026. It says, in our words: use Argon2id first. If it is not available, use scrypt. BCrypt is for legacy systems (older systems where Argon2id and scrypt are not available), with a work factor of 10 or more. PBKDF2 (an older recipe that repeats one simple step many times) only where a rule requires tools approved under FIPS-140 (a standard of the United States government); then it wants 600,000 rounds when its inner step is SHA-256, and other inner steps need other numbers. Give every password its own random salt. And, since BCrypt reads only 72 bytes, set a longest password length to match. The page may have changed since this was read.
 
-**What it shows.** The one thing that LinkedIn's table did not have was a salt, Step 4 of 9.1. With a salt, the thief could not have made one list to use on every row, and each guess would have been one row's work. The advice since then goes one step further and asks for a slow hash and a work factor, 9.2. Lunchbox's BCrypt, cost 10, is the minimum of this guidance, and BCrypt is not its first choice. The choice is yours to make with your own hardware: the table in 9.2 shows what each extra step of cost costs.
+**What it shows.** The page says that LinkedIn's table had no salt, Step 4 of 9.1. With a salt, the thief could not have made one list to use on every row, and each guess would have been one row's work. The page does not say how fast the hash was. The advice since then goes further and asks for a slow hash and a work factor, 9.2: then every guess costs time as well. Lunchbox's BCrypt, cost 10, is the minimum of this guidance for BCrypt, and BCrypt is not its first choice. The choice is yours to make with your own hardware: the run in 9.2 shows what each extra step of cost costs.
 
 **How would I build this?** Questions, not answers:
 
 1. Which step of 9.1 would have helped LinkedIn's users, and which would not (hint: a user with the password `123456`)?
 2. In 9.2 the cost of 10 took {= grab("ch9-s1-bcrypt", r"cost 10: (\d+) ms", 0) =} ms, and each extra step doubles it. How many milliseconds is cost 13? What does it do to a rush of 600 logins at once?
-3. Spring Security has a class `Argon2PasswordEncoder` in the same library as `BCryptPasswordEncoder` (checked in the jar). What would you change in `PasswordConfig` to use it, and what would happen to the rows that are already stored?
+3. Spring Security has a class `Argon2PasswordEncoder` in the same library as `BCryptPasswordEncoder` (checked in the jar). What would you change in `PasswordConfig` to use it (hint: it needs the library BouncyCastle as one more dependency, as the jar shows), and what would happen to the rows that are already stored?
 4. The 2016 part says LinkedIn made old passwords stop working. What does a service have to be able to do, in its code, to do that to every user at once?
 :::
 
@@ -1430,20 +1492,20 @@ The script found {= grab("ch9-lab-attack", r"(\d+) problem", 2) =} problems: the
 {id=ch9-project kind=end}
 
 ::: project Lunchbox 0.9: a door and a sign
-**What you have now:** students register, and the table keeps a BCrypt stored text with the cost and a random salt inside. Every request meets Spring Security's filter chain, which stands inside chapter 8's timing filter and rate limit (`spring.security.filter.order=3`). `GET /menu` and `POST /students` are open. `PUT /menu/{dish}`, `GET /orders` and `DELETE /orders/{id}` are for the role STAFF. Everything else needs a login. `check.sh` shows that nothing is open that should not be.
+**What you have now:** students register, and the table keeps a BCrypt stored text with the cost and a random salt inside. Every request meets Spring Security's filter chain, which stands inside chapter 8's timing filter and rate limit (`spring.security.filter.order=3`). `GET /menu` and `POST /students` are open. `PUT /menu/{dish}`, `GET /orders` and `DELETE /orders/{id}` are for the role STAFF. Everything else needs a login. `check.sh` tries six addresses with no login, and looks for one test password in the log.
 
 **Finish it:**
 
 1. Close the hole of the Trap in 9.4. Make `GET /orders/{id}` answer 403 unless the caller is the student of that order or has the role STAFF. (Hint: Spring gives a controller method the caller if it has a parameter of the type `Authentication`; its `getName()` is the login name.) Check with the three requests of that Trap.
 2. Take the name of an order from the login, not from the body. In `POST /orders`, answer 403 if `student` in the body is not the login name. Say in one line why a server must not believe a name that the client typed.
-3. Add a rule for passwords: at least 8 characters, and at most 72 *bytes*. (`@Size` counts characters. Count bytes with `getBytes(StandardCharsets.UTF_8).length`.) Say what a password of 40 letters `₹` does.
+3. Add a rule for passwords: at least 8 characters, and at most 72 *bytes*. (`@Size` counts characters. To count bytes, turn the text into bytes with `getBytes(StandardCharsets.UTF_8)` and take the `length` of the result.) Say what a password of 40 letters `₹` does.
 4. Raise the cost to 12 in `PasswordConfig`. Register a new student, log in with her and with Asha (made at cost 10), and write down both times. Say why Asha's login still works.
 5. Break it on purpose. Take `spring.security.filter.order=3` out and run the eight guesses of 9.4 again. Put the line `.anyRequest().authenticated()` *above* the line for `POST /students` and read the error. Take `csrf.disable()` out and say what Asha's order gets. Write one line for each: what you did and what you saw.
 6. Add to `check.sh` a login as Asha and a check that she gets 403 on `GET /orders/` plus the id of another student's order.
 
 **Done when:** `bash check.sh` prints 0 problems; Asha reading Ravi's order gets 403; the eight guesses give four 401 and four 429; and no password appears in the log, in a response or in a file.
 
-**Still wrong:** the logins travel in plain HTTP on your laptop, and HTTP Basic needs HTTPS on a real server; no test checks any of these rules (chapter 10); there is no way to change a password, no lock after many wrong guesses, and no way to log out; changed prices live in a map in memory and are lost at restart; the rate limit counts per address, so a whole school behind one address shares one limit; and a thief that has the table can still guess row by row, only slowly (9.2).
+**Still wrong:** the logins travel in plain HTTP on your laptop, and HTTP Basic needs HTTPS on a real server; no test checks any of these rules (chapter 10); there is no way to change a password, no lock after many wrong guesses, and no way to log out; changed prices live in a map in memory and are lost at restart; the rate limit counts each client address by itself, so a whole school behind one address shares one limit; and a thief that has the table can still guess row by row, only slowly (9.2).
 :::
 
 ## The whole picture
@@ -1456,7 +1518,7 @@ What remains is guessing. **Brute force** tries every candidate secret and has a
 
 Spring Security applies this at the edge of the application. **Authentication** establishes who a caller is. With **HTTP Basic** the caller sends a name and password, Base64-encoded, in the `Authorization` header of every request, which is why it needs an encrypted connection. A `UserDetailsService` supplies the stored text for a name; the `PasswordEncoder` compares; a failure is answered with 401 and the header `WWW-Authenticate`. All of this runs in the **security filter chain**, an ordered list of servlet filters that Spring Security registers as one filter of the server, `springSecurityFilterChain`, with a default order of -100. A filter of chapter 8 with a higher order number stands inside it and never sees a request that it refuses; so the rate limit and the log are given lower numbers, here by setting the order of the chain to 3.
 
-**Authorization** decides what an authenticated caller may do. Each user holds a **role**, read from the table at each login and never from the request, and the rules of the chain grant addresses and methods to roles. A caller that is not known is refused with 401, a caller that is known and not allowed with 403, and the login is checked before the rules. Roles do not see ownership: a student may still read another student's order unless the code compares the login with the owner of the data.
+**Authorization** decides what an authenticated caller may do. Each user holds a **role**, read from the table at each login and never from the request, and the rules of the chain give addresses and methods to roles. A caller that is not known is refused with 401, a caller that is known and not allowed with 403, and the login is checked before the rules. Roles do not see ownership: a student may still read another student's order unless the code compares the login with the owner of the data.
 
 The one real thing that combines the chapter is Lunchbox 0.9 under its own script. `bash check.sh` sends a request with no login to each closed address and searches the log for a password. On the lab version it reports {= grab("ch9-lab-attack", r"(\d+) problem", 2) =} problems, and on the fixed version {= grab("ch9-labfixed-check", r"(\d+) problem", 2) =}. On the fixed version a caller with no login gets 401 on the staff addresses, Asha, a student, gets 403, Meera, who is staff, gets 200, and eight wrong guesses end in four 401 and four 429.
 :::
@@ -1484,8 +1546,8 @@ The one real thing that combines the chapter is Lunchbox 0.9 under its own scrip
 | See the header that was sent | `curl -v -u Asha:idli123 URL`, then find the line `> Authorization: Basic ...` |
 | Decode it | give the part after `Basic ` to the command `base64 -d` (the Real part of 9.3 shows how) |
 | Print the status code after the answer | `curl -sS -w "%{http_code}\n" URL` |
-| Make a student staff | `./sql.sh lunchbox "UPDATE students SET role = 'STAFF' WHERE name = 'Meera'"` |
-| Run the lab's script | `bash check.sh` (Lunchbox running, output also in `target/lab.log`) |
+| Make a student staff (in Git Bash) | `./sql.sh lunchbox "UPDATE students SET role = 'STAFF' WHERE name = 'Meera'"` |
+| Run the lab's script (in Git Bash) | `bash check.sh` (Lunchbox running, output also in `target/lab.log`) |
 
 **Spring and Java**
 
@@ -1511,17 +1573,17 @@ The one real thing that combines the chapter is Lunchbox 0.9 under its own scrip
 | `Can't configure requestMatchers after anyRequest` | a rule stands below `anyRequest()` | put `anyRequest()` last |
 | 401 on a POST with the right password, and `Invalid CSRF token` in the log | the protection for browsers is on | `csrf.disable()` for a phone app (Piece 56) |
 | 403 for Meera | her row says `STUDENT` | `UPDATE students SET role = 'STAFF' ...` |
-| `matches` is always false after `encode(typed).equals(stored)` | `encode` makes a new salt each time | use `matches(typed, stored)` |
+| a login written as `encode(typed).equals(stored)` fails for the right password | `encode` makes a new salt each time | use `matches(typed, stored)` |
 :::
 
 ## Practice paper
 {id=ch9-paper kind=end}
 
 ::: paper Chapter 9 · 30 marks · 45 minutes
-**Q1. (5 marks)** A stolen table has the rows (Kiran, 8d3f21), (Lata, c9a0b7), (Mohan, 8d3f21). Each fingerprint is made by SHA-256 with no salt, and is shortened here to six characters. What can the thief say, for sure, before he looks at any list? Why can Lunchbox check a login at all without keeping the password?
+**Q1. (5 marks)** A stolen table has the rows (Rohan, 8d3f21), (Mira, c9a0b7), (Arjun, 8d3f21). Each fingerprint is made by SHA-256 with no salt, and is shortened here to six characters (treat equal short codes as equal fingerprints). What can the thief conclude, before he looks at any list? Why can Lunchbox check a login at all without keeping the password?
 
 ::: fold Model answer and marking
-Kiran and Mohan have the same password (2), because the same text always gives the same fingerprint (1). Lata's differs, so her password is different (not asked, no mark). Lunchbox hashes the password that was typed, and compares the result with the stored fingerprint (1). It never needs the password itself (1).
+Rohan and Arjun almost certainly have the same password (2), because the same text always gives the same fingerprint and, in practice, two different texts do not give the same one (1). Mira's differs, so her password is different (not asked, no mark). Lunchbox hashes the password that was typed, and compares the result with the stored fingerprint (1). It never needs the password itself (1).
 :::
 
 **Q2. (5 marks)** A thief has a list of 1,000 common passwords. The table has 600 rows. How many fingerprints does he have to make if the table has no salt, and how many if every row has its own salt? Say what the salt does not do.
@@ -1561,11 +1623,11 @@ An address left open (1): delete the controller and the rule that opens it, so t
 ::: cheat Chapter 9 on one page
 **The picture:** a door and a sign. First "who are you?" (authentication, wrong or missing: **401**). Then "may you do this?" (authorization, known but not allowed: **403**).
 
-**Keep a fingerprint, not the password:** a hash is the same for the same text and cannot be run backwards. A salt (random, different for each user, stored beside it, not secret) stops one list from fitting every row. A slow hash (work factor) makes each guess cost time: BCrypt cost *c* is 2^*c* rounds, +1 doubles. PIN of *n* digits: 10^*n* guesses at most.
+**Keep a fingerprint, not the password:** a hash is the same for the same text and has no known practical way back. A salt (random, different for each user, stored beside it, not secret) stops one list from fitting every row. A slow hash (work factor) makes each guess cost time: BCrypt cost *c* is 2^*c* rounds, +1 doubles. PIN of *n* digits: 10^*n* guesses at most.
 
 **Use BCrypt:** `PasswordEncoder` with `encode` to store and `matches(typed, stored)` to check, one bean from `@Bean new BCryptPasswordEncoder()`. Never `encode(typed).equals(stored)`. At most 72 bytes.
 
-**HTTP Basic:** header `Authorization: Basic base64(name:password)` in every request: `curl -u name:password`. Base64 is not a lock: HTTPS only. A wrong login gets 401, even on an open address.
+**HTTP Basic:** header `Authorization: Basic base64(name:password)` in every request: `curl -u name:password`. Base64 is not a lock: in a real service, HTTPS only. A wrong login gets 401, even on an open address.
 
 **The chain:** `SecurityFilterChain` bean. Rules from the top, first fit decides, `anyRequest()` last. `permitAll()` for `GET /menu` and `POST /students`; `hasRole("STAFF")` for price change, all orders and cancel. Roles come from the table, never from the request. `csrf.disable()` for a phone app, not for a page that uses cookies.
 
@@ -1573,5 +1635,5 @@ An address left open (1): delete the controller and the rule that opens it, so t
 
 **Never:** keep a password, log a request that holds one, leave a `/debug/` address open, take the role or the student name from the request body, send a Basic login over plain HTTP in production.
 
-**Traps seen:** `SHA-265` is not an algorithm; `==` between two fingerprints is always false; a password over 72 bytes is a 500; 401 on a right password may be CSRF; a rule below `anyRequest()` stops the start; logged in is not allowed to see this order.
+**Traps seen:** `SHA-265` is not an algorithm; `==` between two fingerprints made one after the other is false; a password over 72 bytes is a 500; 401 on a right password may be CSRF; a rule below `anyRequest()` stops the start; logged in is not allowed to see this order.
 :::

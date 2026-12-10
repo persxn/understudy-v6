@@ -183,7 +183,7 @@ step_timeout = 600
 [ch9-s2x-csrf]
 cwd = "code/ch9/s2x"
 setup = ["mkdir -p target", "rm -f target/lunchbox.mv.db target/lunchbox.trace.db"]
-start = "PAYMENT_KEY=pay_test_FAKE_0000 java -jar target/lunchbox-0.0.1-SNAPSHOT.jar --logging.level.org.springframework.security.web.csrf=DEBUG"
+start = "PAYMENT_KEY=pay_test_FAKE_0000 java -jar target/lunchbox-0.0.1-SNAPSHOT.jar --logging.level.org.springframework.security=DEBUG"
 ready = "Started LunchboxApplication"
 timeout = 90
 pause = 1

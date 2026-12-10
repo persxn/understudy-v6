@@ -31,7 +31,7 @@ teaches = ["hash", "salt"]
 features = []
 glossed = []
 libraries = ["MessageDigest", "HexFormat"]
-words = ["cryptographic", "zoya", "nisha", "quin", "fips", "javadoc", "encrypt"]
+words = ["cryptographic", "fips", "javadoc", "encrypt"]
 
 [[section]]
 id = "slow"
@@ -41,7 +41,7 @@ teaches = ["brute-force", "work-factor"]
 features = []
 glossed = []
 libraries = ["PasswordEncoder", "@Bean"]
-words = ["bcrypt", "bcrypt's", "blowfish", "studentcontroller", "studentstore", "passwordencoder", "encode", "multiplies", "encoder", "bcryptdemo", "kilobytes", "scrypt", "argon", "owasp"]
+words = ["bcrypt", "bcrypt's", "blowfish", "studentcontroller", "studentstore", "passwordencoder", "encode", "encoder", "bcryptdemo", "kilobytes", "scrypt", "argon", "owasp"]
 
 [[section]]
 id = "login"
@@ -51,7 +51,7 @@ teaches = ["authentication", "http-basic", "security-filter-chain"]
 features = []
 glossed = ["lambdas"]
 libraries = ["UserDetailsService"]
-words = ["decoded", "authn", "authz", "authenticated", "basicauthenticationfilter", "studentlogin", "loaduserbyusername", "usernamenotfoundexception", "csrf", "matcher"]
+words = ["authn", "authz", "authenticated", "basicauthenticationfilter", "studentlogin", "loaduserbyusername", "usernamenotfoundexception", "csrf", "matcher", "decoded"]
 
 [[section]]
 id = "roles"
@@ -61,4 +61,4 @@ teaches = ["authorization", "role"]
 features = []
 glossed = []
 libraries = ["hasRole"]
-words = ["authorizationfilter", "exceptiontranslationfilter", "retells", "pbkdf", "misconfiguration", "kiran", "lata", "mohan", "lata's"]
+words = ["authorizationfilter", "exceptiontranslationfilter", "pbkdf", "bouncycastle", "misconfiguration"]
