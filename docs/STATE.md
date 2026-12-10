@@ -1,9 +1,9 @@
 # State (update before every stop)
 
 **Status:** WORKING on the build phase. Deliverable 1 done (docs/REVIEW-1.md); Deliverable 2 done (docs/PRODUCT-PLAN.md); W1, W2, W3-core, W4, W5, W8 pilot done.
-**Next step:** measure the outline step: a Sonnet sub-agent writes spring-boot ch6 ("Remembering things": SQL by
-hand, then Spring Data, transactions) at 60-90 minutes, outline first; log cost (`us cost`), then a reader-attack score;
-compare with ch4/ch5 (plan section 1). Start it in a fresh 5-hour window. Waiting on the owner: GitHub repo for Pages?
+**Next step:** after the ch6 fix pass: (1) build check: at most 4 new things per section (terms + language features +
+new library names from the outline); (2) learn skill: attack each section as it is written; (3) measure on ch7 in a fresh
+window. Waiting on the owner: GitHub repo for Pages?
 
 ## Environment
 - Repo: C:\Users\Calamity\understudy. JDK: C:\Users\Calamity\understudy-tools\jdk-25.0.5.1+2 (Temurin 25 LTS, portable).
@@ -45,3 +45,4 @@ compare with ch4/ch5 (plan section 1). Start it in a fresh 5-hour window. Waitin
 - 2026-12-10 17:40: owner: pause until 7:55 PM. Hourly heartbeat removed; the 19:55 one-shot recreates it, then starts the ch6 measurement. (Crons are session-only: keep this Claude session open.)
 - 2026-12-10 19:56: resumed. Heartbeat recreated. RUNNING: Sonnet sub-agent writes spring-boot ch6 outline-first; `us cost` open ("ch6 by a Sonnet sub-agent"). After: us cost stop (fresh snapshot), reader-attack score, compare with ch4/ch5.
 - 2026-12-10 20:30: ch6 written outline-first (29 window points, 64 calls, 86 KB); tooling friction fixed (project refresh, no-chapter guard, honest stop label, needs= hint). Reader-attack score running.
+- 2026-12-10 20:40: ch6 first draft 6/10 (outline step did not raise it). Fix pass RUNNING (us cost open "ch6 fix pass"). Next: per-section attack while writing + a build cap of 4 new things per section (plan section 1).
