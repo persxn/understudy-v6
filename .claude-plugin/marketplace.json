@@ -1,7 +1,14 @@
 {
   "name": "understudy",
-  "owner": { "name": "Understudy" },
+  "description": "Understudy: write offline, AI-free study books with real program output, live worked examples and self-checking practice.",
+  "owner": {
+    "name": "Understudy"
+  },
   "plugins": [
-    { "name": "understudy", "source": "./plugin", "description": "The Understudy writer: plan, write and check study books with the `us` engines." }
+    {
+      "name": "understudy",
+      "source": "./plugin",
+      "description": "The Understudy writer: plan, write and check study books with the `us` engines."
+    }
   ]
 }

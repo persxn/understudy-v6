@@ -1,0 +1,12 @@
+{
+ "id": "ch7-s1-dot",
+ "when": "2026-12-10",
+ "steps": [
+  {
+   "cmd": "lunchbox.discount=5 java -jar target/lunchbox-0.0.1-SNAPSHOT.jar",
+   "out": "/usr/bin/bash: line 1: lunchbox.discount=5: command not found",
+   "exit": 127
+  }
+ ],
+ "hash": "419bc302a2218e32"
+}

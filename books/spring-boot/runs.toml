@@ -686,3 +686,223 @@ steps = ['''./sql.sh big "EXPLAIN ANALYZE SELECT * FROM big WHERE id = 50000"'''
 cwd = "code/ch6/s1"
 steps = ['''./sql.sh big "CREATE INDEX idx_student ON big (student)"''',
  '''./sql.sh big "EXPLAIN ANALYZE SELECT * FROM big WHERE student = 'student50000'"''']
+
+# ---------------------------------------------------------------- chapter 7
+[ch7-s1-package]
+cwd = "code/ch7/s1"
+steps = ["./mvnw -q package -DskipTests"]
+step_timeout = 600
+
+[ch7-s1-file]
+cwd = "code/ch7/s1"
+setup = ["mkdir -p target", "rm -f target/lunchbox.mv.db target/lunchbox.trace.db"]
+start = "java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
+ready = "Started LunchboxApplication"
+timeout = 90
+pause = 1
+steps = ["curl -sS http://localhost:8080/menu"]
+
+[ch7-s1-arg]
+cwd = "code/ch7/s1"
+setup = ["mkdir -p target", "rm -f target/lunchbox.mv.db target/lunchbox.trace.db"]
+start = "java -jar target/lunchbox-0.0.1-SNAPSHOT.jar --lunchbox.discount=5"
+ready = "Started LunchboxApplication"
+timeout = 90
+pause = 1
+steps = ["curl -sS http://localhost:8080/menu",
+ '''curl -sS -X POST -H "Content-Type: application/json" -d '{"student":"Asha","lines":[{"dish":"Idli","quantity":2},{"dish":"Dosa","quantity":1}]}' http://localhost:8080/orders''']
+
+[ch7-s1-env]
+cwd = "code/ch7/s1"
+setup = ["mkdir -p target", "rm -f target/lunchbox.mv.db target/lunchbox.trace.db"]
+start = "LUNCHBOX_DISCOUNT=5 java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
+ready = "Started LunchboxApplication"
+timeout = 90
+pause = 1
+steps = ["curl -sS http://localhost:8080/menu"]
+
+[ch7-s1-both]
+cwd = "code/ch7/s1"
+setup = ["mkdir -p target", "rm -f target/lunchbox.mv.db target/lunchbox.trace.db"]
+start = "LUNCHBOX_DISCOUNT=10 java -jar target/lunchbox-0.0.1-SNAPSHOT.jar --lunchbox.discount=5"
+ready = "Started LunchboxApplication"
+timeout = 90
+pause = 1
+steps = ["curl -sS http://localhost:8080/menu"]
+
+[ch7-s1-typo]
+cwd = "code/ch7/s1"
+setup = ["mkdir -p target", "rm -f target/lunchbox.mv.db target/lunchbox.trace.db"]
+start = "LUNCHBOX_DISCOUNTS=5 java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
+ready = "Started LunchboxApplication"
+timeout = 90
+pause = 1
+steps = ["curl -sS http://localhost:8080/menu"]
+
+[ch7-s1-wild]
+cwd = "code/ch7/s1"
+setup = ["mkdir -p target", "rm -f target/lunchbox.mv.db target/lunchbox.trace.db"]
+start = "java -jar target/lunchbox-0.0.1-SNAPSHOT.jar --lunchbox.discount=50"
+ready = "Started LunchboxApplication"
+timeout = 90
+pause = 1
+steps = ["curl -sS http://localhost:8080/menu"]
+
+[ch7-s2-package]
+cwd = "code/ch7/s2"
+steps = ["./mvnw -q package -DskipTests"]
+step_timeout = 600
+
+[ch7-s2-run]
+cwd = "code/ch7/s2"
+setup = ["mkdir -p target", "rm -f target/lunchbox.mv.db target/lunchbox.trace.db"]
+start = "java -jar target/lunchbox-0.0.1-SNAPSHOT.jar --lunchbox.discount=5"
+ready = "Started LunchboxApplication"
+timeout = 90
+pause = 1
+steps = ["curl -sS http://localhost:8080/menu"]
+
+[ch7-s2-wild]
+cwd = "code/ch7/s2"
+setup = ["mkdir -p target", "rm -f target/lunchbox.mv.db target/lunchbox.trace.db"]
+start = "java -jar target/lunchbox-0.0.1-SNAPSHOT.jar --lunchbox.discount=50"
+ready = "Started LunchboxApplication"
+timeout = 90
+pause = 1
+
+[ch7-s2-word]
+cwd = "code/ch7/s2"
+setup = ["mkdir -p target", "rm -f target/lunchbox.mv.db target/lunchbox.trace.db"]
+start = "java -jar target/lunchbox-0.0.1-SNAPSHOT.jar --lunchbox.discount=five"
+ready = "Started LunchboxApplication"
+timeout = 90
+pause = 1
+
+[ch7-lab-env]
+cwd = "code/ch7/s2"
+setup = ["mkdir -p target", "rm -f target/lunchbox.mv.db target/lunchbox.trace.db"]
+start = "LUNCHBOX_DISCOUNT=50 java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
+ready = "Started LunchboxApplication"
+timeout = 90
+pause = 1
+
+[ch7-s3-package]
+cwd = "code/ch7/s3"
+steps = ["./mvnw -q package -DskipTests"]
+step_timeout = 600
+
+[ch7-s3-none]
+cwd = "code/ch7/s3"
+setup = ["mkdir -p target", "rm -f target/lunchbox.mv.db target/lunchbox.trace.db"]
+start = "java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
+ready = "Started LunchboxApplication"
+timeout = 90
+pause = 1
+steps = ["curl -sS http://localhost:8080/menu"]
+
+[ch7-s3-exam]
+cwd = "code/ch7/s3"
+setup = ["mkdir -p target", "rm -f target/lunchbox.mv.db target/lunchbox.trace.db"]
+start = "java -jar target/lunchbox-0.0.1-SNAPSHOT.jar --spring.profiles.active=exam-week"
+ready = "Started LunchboxApplication"
+timeout = 90
+pause = 1
+steps = ["curl -sS http://localhost:8080/menu"]
+
+[ch7-s3-dev]
+cwd = "code/ch7/s3"
+setup = ["mkdir -p target", "rm -f target/lunchbox.mv.db target/lunchbox.trace.db"]
+start = "SPRING_PROFILES_ACTIVE=dev java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
+ready = "Started LunchboxApplication"
+timeout = 90
+pause = 1
+steps = ['''curl -sS -X POST -H "Content-Type: application/json" -d '{"student":"Asha","lines":[{"dish":"Idli","quantity":2}]}' http://localhost:8080/orders''',
+ "ls target/lunchbox.mv.db"]
+
+[ch7-s3-over]
+cwd = "code/ch7/s3"
+setup = ["mkdir -p target", "rm -f target/lunchbox.mv.db target/lunchbox.trace.db"]
+start = "SPRING_PROFILES_ACTIVE=exam-week LUNCHBOX_DISCOUNT=10 java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
+ready = "Started LunchboxApplication"
+timeout = 90
+pause = 1
+steps = ["curl -sS http://localhost:8080/menu"]
+
+[ch7-s4-package]
+cwd = "code/ch7/s4"
+steps = ["./mvnw -q package -DskipTests"]
+step_timeout = 600
+
+[ch7-s4-missing]
+cwd = "code/ch7/s4"
+setup = ["mkdir -p target", "rm -f target/lunchbox.mv.db target/lunchbox.trace.db"]
+start = "java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
+ready = "Started LunchboxApplication"
+timeout = 90
+pause = 1
+
+[ch7-s4-leak]
+cwd = "code/ch7/s4"
+setup = ["mkdir -p target", "rm -f target/lunchbox.mv.db target/lunchbox.trace.db"]
+start = "PAYMENT_KEY=pay_test_FAKE_0000 java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
+ready = "Started LunchboxApplication"
+timeout = 90
+pause = 1
+
+[ch7-s5-package]
+cwd = "code/ch7/s5"
+steps = ["./mvnw -q package -DskipTests"]
+step_timeout = 600
+
+[ch7-s5-masked]
+cwd = "code/ch7/s5"
+setup = ["mkdir -p target", "rm -f target/lunchbox.mv.db target/lunchbox.trace.db"]
+start = "PAYMENT_KEY=pay_test_FAKE_0000 java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
+ready = "Started LunchboxApplication"
+timeout = 90
+pause = 1
+
+[ch7-s5-blank]
+cwd = "code/ch7/s5"
+setup = ["mkdir -p target", "rm -f target/lunchbox.mv.db target/lunchbox.trace.db"]
+start = "PAYMENT_KEY= java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
+ready = "Started LunchboxApplication"
+timeout = 90
+pause = 1
+
+[ch7-s5-dev]
+cwd = "code/ch7/s5"
+setup = ["mkdir -p target", "rm -f target/lunchbox.mv.db target/lunchbox.trace.db"]
+start = "java -jar target/lunchbox-0.0.1-SNAPSHOT.jar --spring.profiles.active=dev"
+ready = "Started LunchboxApplication"
+timeout = 90
+pause = 1
+
+[ch7-s5-missing]
+cwd = "code/ch7/s5"
+setup = ["mkdir -p target", "rm -f target/lunchbox.mv.db target/lunchbox.trace.db"]
+start = "java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
+ready = "Started LunchboxApplication"
+timeout = 90
+pause = 1
+
+[ch7-s1-word]
+cwd = "code/ch7/s1"
+setup = ["mkdir -p target", "rm -f target/lunchbox.mv.db target/lunchbox.trace.db"]
+start = "java -jar target/lunchbox-0.0.1-SNAPSHOT.jar --lunchbox.discount=five"
+ready = "Started LunchboxApplication"
+timeout = 90
+pause = 1
+
+[ch7-s1-dot]
+cwd = "code/ch7/s1"
+steps = ["lunchbox.discount=5 java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"]
+
+[ch7-s3-typo]
+cwd = "code/ch7/s3"
+setup = ["mkdir -p target", "rm -f target/lunchbox.mv.db target/lunchbox.trace.db"]
+start = "java -jar target/lunchbox-0.0.1-SNAPSHOT.jar --spring.profiles.active=exam-weak"
+ready = "Started LunchboxApplication"
+timeout = 90
+pause = 1
+steps = ["curl -sS http://localhost:8080/menu"]

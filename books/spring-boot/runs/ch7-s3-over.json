@@ -1,0 +1,18 @@
+{
+ "id": "ch7-s3-over",
+ "when": "2026-12-10",
+ "steps": [
+  {
+   "cmd": "curl -sS http://localhost:8080/menu",
+   "out": "[{\"name\":\"Idli\",\"price\":20},{\"name\":\"Dosa\",\"price\":30},{\"name\":\"Vada\",\"price\":15}]",
+   "exit": 0
+  }
+ ],
+ "server": {
+  "cmd": "SPRING_PROFILES_ACTIVE=exam-week LUNCHBOX_DISCOUNT=10 java -jar target/lunchbox-0.0.1-SNAPSHOT.jar",
+  "out": "\n  .   ____          _            __ _ _\n /\\\\ / ___'_ __ _ _(_)_ __  __ _ \\ \\ \\ \\\n( ( )\\___ | '_ | '_| | '_ \\/ _` | \\ \\ \\ \\\n \\\\/  ___)| |_)| | | | | || (_| |  ) ) ) )\n  '  |____| .__|_| |_|_| |_\\__, | / / / /\n =========|_|==============|___/=/_/_/_/\n\n :: Spring Boot ::                (v4.2.0)\n\nStarting LunchboxApplication v0.0.1-SNAPSHOT using Java 25.0.5.1 with PID 2192 (C:\\Users\\you\\understudy\\books\\spring-boot\\code\\ch7\\s3\\target\\lunchbox-0.0.1-SNAPSHOT.jar started by you in C:\\Users\\you\\understudy\\books\\spring-boot\\code\\ch7\\s3)\nThe following 1 profile is active: \"exam-week\"\nBootstrapping Spring Data JDBC repositories in DEFAULT mode.\nFinished Spring Data repository scanning in 27 ms. Found 1 JDBC repository interface.\nTomcat initialized with port 8080 (http)\nStarting service [Tomcat]\nStarting Servlet engine: [Apache Tomcat/11.0.27]\nRoot WebApplicationContext: initialization completed in 1065 ms\nHikariPool-1 - Starting...\nHikariPool-1 - Added connection conn0: url=jdbc:h2:file:./target/lunchbox user=SA\nHikariPool-1 - Start completed.\nTomcat started on port 8080 (http) with context path '/'\nStarted LunchboxApplication in 2.545 seconds (process running for 2.91)\nInitializing Spring DispatcherServlet 'dispatcherServlet'\nInitializing Servlet 'dispatcherServlet'\nCompleted initialization in 1 ms",
+  "stopped_by_runner": true,
+  "exit": null
+ },
+ "hash": "1b34c8fa4963086d"
+}

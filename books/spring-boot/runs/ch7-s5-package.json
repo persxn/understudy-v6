@@ -1,0 +1,12 @@
+{
+ "id": "ch7-s5-package",
+ "when": "2026-12-10",
+ "steps": [
+  {
+   "cmd": "./mvnw -q package -DskipTests",
+   "out": "",
+   "exit": 0
+  }
+ ],
+ "hash": "e5d778a73cd56682"
+}

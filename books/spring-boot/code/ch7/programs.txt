@@ -1,0 +1,151 @@
+=== project s1 from ch6/s7
+--- src/main/resources/application.properties
+spring.application.name=lunchbox
+spring.datasource.url=jdbc:h2:file:./target/lunchbox
+spring.datasource.username=sa
+spring.sql.init.mode=always
+logging.level.org.springframework.jdbc.core.JdbcTemplate=DEBUG
+logging.pattern.console=%msg%n
+lunchbox.discount=0
+--- src/main/java/com/example/lunchbox/NormalPrices.java
+package com.example.lunchbox;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+@Component
+public class NormalPrices implements PriceList {
+    private final int discount;
+
+    public NormalPrices(@Value("${lunchbox.discount}") int discount) {
+        this.discount = discount;
+    }
+
+    public int priceOf(String dish) {
+        if (dish.equals("Idli")) return 30 - discount;
+        if (dish.equals("Dosa")) return 40 - discount;
+        if (dish.equals("Vada")) return 25 - discount;
+        throw new UnknownDishException(dish);
+    }
+}
+=== project s2 from ch7/s1
+--- src/main/java/com/example/lunchbox/LunchboxSettings.java
+package com.example.lunchbox;
+
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.validation.annotation.Validated;
+
+@ConfigurationProperties("lunchbox")
+@Validated
+public record LunchboxSettings(@Min(0) @Max(20) int discount) {
+}
+--- src/main/java/com/example/lunchbox/LunchboxApplication.java
+package com.example.lunchbox;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
+
+@SpringBootApplication
+@ConfigurationPropertiesScan
+public class LunchboxApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(LunchboxApplication.class, args);
+    }
+}
+--- src/main/java/com/example/lunchbox/NormalPrices.java
+package com.example.lunchbox;
+
+import org.springframework.stereotype.Component;
+
+@Component
+public class NormalPrices implements PriceList {
+    private final LunchboxSettings settings;
+
+    public NormalPrices(LunchboxSettings settings) {
+        this.settings = settings;
+    }
+
+    public int priceOf(String dish) {
+        if (dish.equals("Idli")) return 30 - settings.discount();
+        if (dish.equals("Dosa")) return 40 - settings.discount();
+        if (dish.equals("Vada")) return 25 - settings.discount();
+        throw new UnknownDishException(dish);
+    }
+}
+=== project s3 from ch7/s2
+--- src/main/resources/application.properties
+spring.application.name=lunchbox
+spring.datasource.url=jdbc:h2:file:./target/lunchbox
+spring.datasource.username=sa
+spring.sql.init.mode=always
+logging.pattern.console=%msg%n
+lunchbox.discount=0
+--- src/main/resources/application-exam-week.properties
+lunchbox.discount=5
+--- src/main/resources/application-dev.properties
+spring.datasource.url=jdbc:h2:mem:lunchbox
+logging.level.org.springframework.jdbc.core.JdbcTemplate=DEBUG
+=== project s4 from ch7/s3
+--- src/main/resources/application.properties
+spring.application.name=lunchbox
+spring.datasource.url=jdbc:h2:file:./target/lunchbox
+spring.datasource.username=sa
+spring.sql.init.mode=always
+logging.pattern.console=%msg%n
+lunchbox.discount=0
+payment.key=${PAYMENT_KEY}
+--- src/main/java/com/example/lunchbox/PaymentSettings.java
+package com.example.lunchbox;
+
+import jakarta.validation.constraints.NotBlank;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.validation.annotation.Validated;
+
+@ConfigurationProperties("payment")
+@Validated
+public record PaymentSettings(@NotBlank String key) {
+}
+--- src/main/java/com/example/lunchbox/PaymentClient.java
+package com.example.lunchbox;
+
+import org.springframework.stereotype.Component;
+
+@Component
+public class PaymentClient {
+
+    public PaymentClient(PaymentSettings settings) {
+        System.out.println("Payment client ready with " + settings);
+    }
+}
+=== project s5 from ch7/s4
+--- src/main/resources/application.properties
+spring.application.name=lunchbox
+spring.datasource.url=jdbc:h2:file:./target/lunchbox
+spring.datasource.username=sa
+spring.sql.init.mode=always
+logging.pattern.console=%msg%n
+lunchbox.discount=0
+--- src/main/java/com/example/lunchbox/PaymentSettings.java
+package com.example.lunchbox;
+
+import jakarta.validation.constraints.NotBlank;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.validation.annotation.Validated;
+
+@ConfigurationProperties("payment")
+@Validated
+public record PaymentSettings(@NotBlank String key) {
+
+    @Override
+    public String toString() {
+        return "PaymentSettings[key=****]";
+    }
+}
+--- src/main/resources/application-dev.properties
+spring.datasource.url=jdbc:h2:mem:lunchbox
+logging.level.org.springframework.jdbc.core.JdbcTemplate=DEBUG
+payment.key=pay_test_FAKE_0000

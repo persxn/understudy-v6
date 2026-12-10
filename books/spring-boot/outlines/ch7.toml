@@ -1,0 +1,47 @@
+# Chapter 7, Configuration. The one picture: a ladder of places. Spring reads the same setting name from several places,
+# from the top rung down, and the first place that has the name wins.
+# Rung order shown by real runs: command line, then environment variable, then application-<profile>.properties,
+# then application.properties (inside the jar). Other places exist (a fold names some); only these four are claimed.
+# Story: Lunchbox 0.6 types the prices in NormalPrices. The canteen wants exam-week prices (5 off each dish) without a rebuild.
+# Rule 12 scan of the code, section by section:
+#   7.1 `@Value("${lunchbox.discount}")` on a constructor parameter: an annotation (ch2) on a parameter, with a `${name}` hole.
+#       Glossed in the steps row where it first appears. Java: `30 - discount`, a field, a constructor (ch3). Nothing else new.
+#   7.2 a record with annotated components (ch4: OrderRequest), `@ConfigurationProperties` on it, `@Validated` (like `@Valid`
+#       of ch4, put on the class), `@ConfigurationPropertiesScan` on the application class. `.discount()` is a record reader (ch4).
+#   7.3 profiles are files and one setting, no new Java. `${PAYMENT_KEY}` is a placeholder (a hole filled from another setting;
+#       7.1 glosses it in the steps row of `@Value`, glosses=placeholder). A real run shows the binder LEAVES an unresolved
+#       placeholder as text, so a missing key does not fail: that is the trap; the fix is to leave the name out of the file.
+#       `@Override` on `toString()` (NEW, glossed in plain words: "I replace a method the record already has"; counted as the
+#       fourth new thing). `System.out.println("..." + settings)` (strings, ch1) calls `toString`; records print as Name[field=value] (ch4).
+# No lambdas, generics, threads, streams, inheritance with `extends`, or varargs in the new code.
+# Words: only the words the plain-word report flags need listing; the others are common English or taught terms.
+
+[[section]]
+id = "sources"
+question = "The canteen wants every dish 5 rupees cheaper in exam week, from Monday, and back to normal after. Rebuilding and uploading a new jar for each switch is slow and risky. How can the same jar show different prices?"
+picture = "a ladder of places: Spring looks for a setting name from the top rung down (command line, environment variable, the file inside the jar), and the first rung that has it wins"
+teaches = ["property", "environment-variable", "property-source"]
+features = []
+glossed = []
+libraries = ["@Value"]
+words = ["placeholder", "underscore", "underscores", "env", "semicolon"]
+
+[[section]]
+id = "typed"
+question = "Someone starts Lunchbox with --lunchbox.discount=50 by mistake, and the menu shows prices below zero. How can Lunchbox refuse a bad setting, and refuse it before the first student sees it?"
+picture = "a box with a shape: the settings are one record with typed fields, and a bad value is turned away at the door when the program starts"
+teaches = ["configuration-properties", "binding"]
+features = []
+glossed = []
+libraries = ["@ConfigurationPropertiesScan", "@Validated"]
+words = ["lunchboxsettings"]
+
+[[section]]
+id = "profiles"
+question = "On your laptop you want a throw-away database and SQL in the log. In exam week you want the discount. On the server you want a payment key that is in no file at all. How does one jar know which situation it is in, and where does the key live?"
+picture = "one named bundle of settings per situation (a profile), laid on top of the base file; and a secret that is in no file, only in the environment, found by its name"
+teaches = ["profile", "secret", "placeholder"]
+features = []
+glossed = []
+libraries = ["@Override"]
+words = ["hyphen"]

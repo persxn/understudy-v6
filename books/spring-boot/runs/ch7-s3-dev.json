@@ -1,0 +1,23 @@
+{
+ "id": "ch7-s3-dev",
+ "when": "2026-12-10",
+ "steps": [
+  {
+   "cmd": "curl -sS -X POST -H \"Content-Type: application/json\" -d '{\"student\":\"Asha\",\"lines\":[{\"dish\":\"Idli\",\"quantity\":2}]}' http://localhost:8080/orders",
+   "out": "{\"id\":101,\"student\":\"Asha\",\"total\":60}",
+   "exit": 0
+  },
+  {
+   "cmd": "ls target/lunchbox.mv.db",
+   "out": "ls: cannot access 'target/lunchbox.mv.db': No such file or directory",
+   "exit": 2
+  }
+ ],
+ "server": {
+  "cmd": "SPRING_PROFILES_ACTIVE=dev java -jar target/lunchbox-0.0.1-SNAPSHOT.jar",
+  "out": "\n  .   ____          _            __ _ _\n /\\\\ / ___'_ __ _ _(_)_ __  __ _ \\ \\ \\ \\\n( ( )\\___ | '_ | '_| | '_ \\/ _` | \\ \\ \\ \\\n \\\\/  ___)| |_)| | | | | || (_| |  ) ) ) )\n  '  |____| .__|_| |_|_| |_\\__, | / / / /\n =========|_|==============|___/=/_/_/_/\n\n :: Spring Boot ::                (v4.2.0)\n\nStarting LunchboxApplication v0.0.1-SNAPSHOT using Java 25.0.5.1 with PID 17856 (C:\\Users\\you\\understudy\\books\\spring-boot\\code\\ch7\\s3\\target\\lunchbox-0.0.1-SNAPSHOT.jar started by you in C:\\Users\\you\\understudy\\books\\spring-boot\\code\\ch7\\s3)\nThe following 1 profile is active: \"dev\"\nBootstrapping Spring Data JDBC repositories in DEFAULT mode.\nFinished Spring Data repository scanning in 28 ms. Found 1 JDBC repository interface.\nTomcat initialized with port 8080 (http)\nStarting service [Tomcat]\nStarting Servlet engine: [Apache Tomcat/11.0.27]\nRoot WebApplicationContext: initialization completed in 1118 ms\nHikariPool-1 - Starting...\nHikariPool-1 - Added connection conn0: url=jdbc:h2:mem:lunchbox user=SA\nHikariPool-1 - Start completed.\nTomcat started on port 8080 (http) with context path '/'\nStarted LunchboxApplication in 2.55 seconds (process running for 2.934)\nInitializing Spring DispatcherServlet 'dispatcherServlet'\nInitializing Servlet 'dispatcherServlet'\nCompleted initialization in 1 ms\nExecuting SQL update and returning generated keys\nExecuting prepared SQL statement [INSERT INTO \"ORDERS\" (\"STUDENT\", \"TOTAL\") VALUES (?, ?)]\nExecuting prepared SQL update\nExecuting prepared SQL statement [INSERT INTO order_lines (order_id, dish, quantity) VALUES (?, ?, ?)]",
+  "stopped_by_runner": true,
+  "exit": null
+ },
+ "hash": "2f53343ea9958a73"
+}
