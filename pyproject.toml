@@ -3,7 +3,7 @@ name = "understudy"
 version = "0.6.0"
 description = "Engines that build offline, AI-free study books: real output, checks, reader, print."
 requires-python = ">=3.11"
-dependencies = ["markdown>=3.5", "playwright>=1.40", "wordfreq>=3.0", "pypdfium2>=4", "pillow>=10"]
+dependencies = ["markdown>=3.5", "playwright>=1.40", "wordfreq>=3.0", "pypdfium2>=4", "pillow>=10", "mcp>=2.3"]
 
 [project.scripts]
 us = "understudy.cli:main"

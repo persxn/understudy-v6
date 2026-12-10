@@ -39,3 +39,4 @@ compare with ch4/ch5 (plan section 1). Start it in a fresh 5-hour window. Waitin
 - 2026-12-10 18:00: ch5 first draft 6/10 (ch4 was 5/10) at 11 points; fix pass RUNNING (us cost open "ch5 fix pass"). Next after it: us cost stop, us all, commit, then the outline-before-prose step (plan section 1) as the next lever.
 - 2026-12-10 18:10: ch5 fix pass done (3 points); whole ch5 ≈17 points vs ch4 ≈29. Next: outline-before-prose step (plan section 1).
 - 2026-12-10 18:25: outline-before-prose step built (`us outline`, checked by `us chapter`; learn skill step 3). ch5 outline drafted.
+- 2026-12-10 17:00: W12 MCP server done (understudy/mcp_server.py, MCP SDK 2.3 MCPServer). One-shot cron at 19:55 starts the ch6 measurement in the fresh window.
