@@ -1,0 +1,12 @@
+{
+ "id": "ch4-s2-uncaught-package",
+ "when": "2026-12-10",
+ "steps": [
+  {
+   "cmd": "./mvnw -q package -DskipTests",
+   "out": "",
+   "exit": 0
+  }
+ ],
+ "hash": "5975775fc7767f48"
+}

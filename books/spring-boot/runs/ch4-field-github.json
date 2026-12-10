@@ -1,0 +1,12 @@
+{
+ "id": "ch4-field-github",
+ "when": "2026-12-10",
+ "steps": [
+  {
+   "cmd": "curl -sS -i https://api.github.com/orders/1",
+   "out": "HTTP/1.1 404 Not Found\nContent-Type: application/json; charset=utf-8\n\n{\n  \"message\": \"Not Found\",\n  \"documentation_url\": \"https://docs.github.com/rest\",\n  \"status\": \"404\"\n}\n(20 long or private lines removed by the author)",
+   "exit": 0
+  }
+ ],
+ "hash": "dda94d32f3e2af58"
+}

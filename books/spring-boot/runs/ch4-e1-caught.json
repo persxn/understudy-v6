@@ -1,0 +1,12 @@
+{
+ "id": "ch4-e1-caught",
+ "when": "2026-12-10",
+ "steps": [
+  {
+   "cmd": "java Caught.java",
+   "out": "Idli: 30\nSkipped. No such dish: Pizza\nVada: 25",
+   "exit": 0
+  }
+ ],
+ "hash": "7f3603e0b15f0599"
+}

@@ -1,0 +1,12 @@
+{
+ "id": "ch4-e1-crash",
+ "when": "2026-12-10",
+ "steps": [
+  {
+   "cmd": "java Crash.java",
+   "out": "Idli: 30\nException in thread \"main\" java.lang.IllegalArgumentException: No such dish: Pizza\n\tat Crash.priceOf(Crash.java:7)\n\tat Crash.main(Crash.java:12)",
+   "exit": 1
+  }
+ ],
+ "hash": "e28058be1b61c077"
+}

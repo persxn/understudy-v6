@@ -1,0 +1,12 @@
+{
+ "id": "ch4-e1-unwind",
+ "when": "2026-12-10",
+ "steps": [
+  {
+   "cmd": "java Unwind.java",
+   "out": "a: before calling b\nb: before calling c\nc: before the throw\na: caught c failed\na: done",
+   "exit": 0
+  }
+ ],
+ "hash": "33d20d89d01c58bb"
+}

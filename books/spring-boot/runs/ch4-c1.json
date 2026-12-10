@@ -1,0 +1,12 @@
+{
+ "id": "ch4-c1",
+ "when": "2026-12-10",
+ "steps": [
+  {
+   "cmd": "java Records.java",
+   "out": "Dish[name=Idli, price=30]\nIdli costs 30\nEqual? true\nSame object? false",
+   "exit": 0
+  }
+ ],
+ "hash": "8d740ccd4ef9995a"
+}

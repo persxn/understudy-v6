@@ -16,6 +16,12 @@ SNAP = Path(os.path.expanduser("~/satyameva-recon/usage.json"))
 
 def snapshot():
     d = json.loads(SNAP.read_text(encoding="utf-8-sig"))
+    # written_at is local time as epoch (PowerShell 5.1); a reading older than 5 minutes is not a measurement
+    off = dt.datetime.now().astimezone().utcoffset().total_seconds()
+    age = time.time() - (d.get("written_at", 0) - off)
+    if age > 300:
+        raise SystemExit(f"cost: the usage snapshot is {int(age)} s old (the status line only refreshes while the session is active); "
+                         "say anything in the session, then run this again")
     return {"five": d.get("five_hour_pct") or 0, "five_reset": d.get("five_hour_resets_at"),
             "week": d.get("seven_day_pct") or 0, "week_reset": d.get("seven_day_resets_at"), "t": time.time()}
 

@@ -1,0 +1,12 @@
+{
+ "id": "ch4-e1-declared",
+ "when": "2026-12-10",
+ "steps": [
+  {
+   "cmd": "java Declared.java",
+   "out": "Idli: 30\nCaught: No such dish: Pizza",
+   "exit": 0
+  }
+ ],
+ "hash": "6c0807e3f3b9af98"
+}

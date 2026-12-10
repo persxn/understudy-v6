@@ -1,0 +1,12 @@
+{
+ "id": "ch4-e1-unwind-nocatch",
+ "when": "2026-12-10",
+ "steps": [
+  {
+   "cmd": "java UnwindNoCatch.java",
+   "out": "a: before calling b\nb: before calling c\nc: before the throw\nException in thread \"main\" java.lang.IllegalStateException: c failed\n\tat UnwindNoCatch.c(UnwindNoCatch.java:5)\n\tat UnwindNoCatch.b(UnwindNoCatch.java:10)\n\tat UnwindNoCatch.a(UnwindNoCatch.java:16)\n\tat UnwindNoCatch.main(UnwindNoCatch.java:22)",
+   "exit": 1
+  }
+ ],
+ "hash": "8e8ef3539b9b42d7"
+}

@@ -278,3 +278,149 @@ start = "java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
 ready = "Same MenuService"
 timeout = 90
 steps = ["curl -sS http://localhost:8080/menu"]
+
+# ---------------- chapter 4
+[ch4-c1]
+cwd = "code/ch4/c1"
+steps = ["java Records.java"]
+
+[ch4-e1-crash]
+cwd = "code/ch4/e1"
+steps = ["java Crash.java"]
+
+[ch4-e1-caught]
+cwd = "code/ch4/e1"
+steps = ["java Caught.java"]
+
+[ch4-e1-nothrows]
+cwd = "code/ch4/e1"
+steps = ["java NoThrows.java"]
+
+[ch4-e1-declared]
+cwd = "code/ch4/e1"
+steps = ["java Declared.java"]
+
+[ch4-e1-unwind]
+cwd = "code/ch4/e1"
+steps = ["java Unwind.java"]
+
+[ch4-e1-unwind-nocatch]
+cwd = "code/ch4/e1"
+steps = ["java UnwindNoCatch.java"]
+
+[ch4-s0-package]
+cwd = "code/ch4/s0"
+steps = ["./mvnw -q package -DskipTests"]
+step_timeout = 600
+
+[ch4-s0-run]
+cwd = "code/ch4/s0"
+start = "java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
+ready = "Started LunchboxApplication"
+timeout = 90
+steps = ['''curl -sS -i -X POST -H "Content-Type: application/json" -d '{"student":"Asha","lines":[{"dish":"Idli","quantity":2},{"dish":"Dosa","quantity":1}]}' http://localhost:8080/orders''']
+
+[ch4-s1-package]
+cwd = "code/ch4/s1"
+steps = ["./mvnw -q package -DskipTests"]
+step_timeout = 600
+
+[ch4-s1-run]
+cwd = "code/ch4/s1"
+start = "java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
+ready = "Started LunchboxApplication"
+timeout = 90
+steps = ["curl -sS http://localhost:8080/menu",
+ '''curl -sS -i -X POST -H "Content-Type: application/json" -d '{"student":"Asha","lines":[{"dish":"Idli","quantity":2},{"dish":"Dosa","quantity":1}]}' http://localhost:8080/orders''']
+
+[ch4-s1-wrong]
+cwd = "code/ch4/s1"
+start = "java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
+ready = "Started LunchboxApplication"
+timeout = 90
+steps = ['''curl -sS -i -X POST -H "Content-Type: application/json" -d '{"student":"Asha", "lines":[' http://localhost:8080/orders''',
+ '''curl -sS -i -X POST -H "Content-Type: text/plain" -d '{"student":"Asha","lines":[]}' http://localhost:8080/orders''',
+ '''curl -sS -i -X POST -H "Content-Type: application/json" -d '{"student":"Asha","lines":[{"dish":"Idli","quantity":"two"}]}' http://localhost:8080/orders''',
+ '''curl -sS -i -X POST -H "Content-Type: application/json" -d '{"student":"Asha"}' http://localhost:8080/orders''',
+ '''curl -sS -X POST -H "Content-Type: application/json" -d '{"student":"Asha","lines":[{"dish":"Idli","quantity":-3}]}' http://localhost:8080/orders''',
+ '''curl -sS -X POST -H "Content-Type: application/json" -d '{"student":"Asha","lines":[{"dish":"Pizza","quantity":1}]}' http://localhost:8080/orders''',
+ '''curl -sS -X POST -H "Content-Type: application/json" -d '{"student":"Asha","lines":[{"dish":"Idli","qty":2}]}' http://localhost:8080/orders''',
+ '''curl -sS -X POST -H "Content-Type: application/json" -d '{"student":"Asha","lines":[{"dish":"Idli","quantity":2,"note":"no chutney"}]}' http://localhost:8080/orders''']
+
+[ch4-s2-uncaught-package]
+cwd = "code/ch4/s2-uncaught"
+steps = ["./mvnw -q package -DskipTests"]
+step_timeout = 600
+
+[ch4-s2-uncaught-run]
+cwd = "code/ch4/s2-uncaught"
+start = "java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
+ready = "Started LunchboxApplication"
+timeout = 90
+steps = ['''curl -sS -i -X POST -H "Content-Type: application/json" -d '{"student":"Asha","lines":[{"dish":"Pizza","quantity":1}]}' http://localhost:8080/orders''']
+
+[ch4-s2-package]
+cwd = "code/ch4/s2"
+steps = ["./mvnw -q package -DskipTests"]
+step_timeout = 600
+
+[ch4-s2-run]
+cwd = "code/ch4/s2"
+start = "java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
+ready = "Started LunchboxApplication"
+timeout = 90
+steps = ['''curl -sS -i -X POST -H "Content-Type: application/json" -d '{"student":"Asha","lines":[{"dish":"Idli","quantity":2},{"dish":"Dosa","quantity":1}]}' http://localhost:8080/orders''',
+ '''curl -sS -i -X POST -H "Content-Type: application/json" -d '{"student":"Asha","lines":[{"dish":"Pizza","quantity":1}]}' http://localhost:8080/orders''',
+ '''curl -sS -i -X POST -H "Content-Type: application/json" -d '{"student":"Asha"}' http://localhost:8080/orders''',
+ "curl -sS -i http://localhost:8080/orders/101"]
+
+[ch4-s3-package]
+cwd = "code/ch4/s3"
+steps = ["./mvnw -q package -DskipTests"]
+step_timeout = 600
+
+[ch4-s3-run]
+cwd = "code/ch4/s3"
+start = "java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
+ready = "Started LunchboxApplication"
+timeout = 90
+steps = ['''curl -sS -i -X POST -H "Content-Type: application/json" -d '{"student":"Asha","lines":[{"dish":"Idli","quantity":2},{"dish":"Dosa","quantity":1}]}' http://localhost:8080/orders''',
+ '''curl -sS -i -X POST -H "Content-Type: application/json" -d '{"student":"","lines":[{"dish":"Idli","quantity":0},{"dish":"Dosa","quantity":11}]}' http://localhost:8080/orders''',
+ '''curl -sS -i -X POST -H "Content-Type: application/json" -d '{"student":"Asha"}' http://localhost:8080/orders''',
+ '''curl -sS -i -X POST -H "Content-Type: application/json" -d '{"student":"Asha","lines":[{"dish":"Pizza","quantity":1}]}' http://localhost:8080/orders''',
+ '''curl -sS -i -X POST -H "Content-Type: application/json" -d '{"student":"Asha", "lines":[' http://localhost:8080/orders''',
+ '''curl -sS -X POST -H "Content-Type: application/json" -d '{"student":" ","lines":[{"dish":"Vada","quantity":12},{"dish":"","quantity":2}]}' http://localhost:8080/orders''']
+
+[ch4-s3-lab-package]
+cwd = "code/ch4/s3-lab"
+steps = ["./mvnw -q package -DskipTests"]
+step_timeout = 600
+
+[ch4-s3-lab-run]
+cwd = "code/ch4/s3-lab"
+start = "java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
+ready = "Started LunchboxApplication"
+timeout = 90
+steps = ['''curl -sS -X POST -H "Content-Type: application/json" -d '{"student":"Asha","lines":[{"dish":"Dosa","quantity":10},{"dish":"Dosa","quantity":10},{"dish":"Dosa","quantity":10},{"dish":"Dosa","quantity":10},{"dish":"Dosa","quantity":10}]}' http://localhost:8080/orders''',
+ '''curl -sS -X POST -H "Content-Type: application/json" -d '{"student":"Asha","lines":[{"dish":"Dosa","quantity":10},{"dish":"Dosa","quantity":10},{"dish":"Dosa","quantity":10},{"dish":"Dosa","quantity":10},{"dish":"Dosa","quantity":10},{"dish":"Dosa","quantity":10}]}' http://localhost:8080/orders''']
+
+[ch4-c1-components]
+cwd = "code/ch4/c1"
+steps = ["java Components.java"]
+
+[ch4-field-github]
+cwd = "code/ch4/c1"
+steps = ["curl -sS -i https://api.github.com/orders/1"]
+drop = ["^(?!content-type)[a-z0-9-]+:\\s"]
+
+[ch4-s3-novalid-package]
+cwd = "code/ch4/s3-novalid"
+steps = ["./mvnw -q package -DskipTests"]
+step_timeout = 600
+
+[ch4-s3-novalid-run]
+cwd = "code/ch4/s3-novalid"
+start = "java -jar target/lunchbox-0.0.1-SNAPSHOT.jar"
+ready = "Started LunchboxApplication"
+timeout = 90
+steps = ['''curl -sS -X POST -H "Content-Type: application/json" -d '{"student":"Asha","lines":[{"dish":"Idli","quantity":-3}]}' http://localhost:8080/orders''']

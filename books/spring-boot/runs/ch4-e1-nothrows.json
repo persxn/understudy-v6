@@ -1,0 +1,12 @@
+{
+ "id": "ch4-e1-nothrows",
+ "when": "2026-12-10",
+ "steps": [
+  {
+   "cmd": "java NoThrows.java",
+   "out": "NoThrows.java:5: error: unreported exception Exception; must be caught or declared to be thrown\n        throw new Exception(\"No such dish: \" + dish);\n        ^\n1 error\nerror: compilation failed",
+   "exit": 1
+  }
+ ],
+ "hash": "25ae79f21094fe26"
+}

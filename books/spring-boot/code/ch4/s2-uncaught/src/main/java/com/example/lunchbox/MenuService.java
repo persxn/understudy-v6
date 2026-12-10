@@ -1,0 +1,21 @@
+package com.example.lunchbox;
+
+import org.springframework.stereotype.Service;
+
+@Service
+public class MenuService {
+    private final PriceList prices;
+
+    public MenuService(PriceList prices) {
+        this.prices = prices;
+    }
+
+    public Dish[] menu() {
+        String[] names = { "Idli", "Dosa", "Vada" };
+        Dish[] dishes = new Dish[names.length];
+        for (int i = 0; i < names.length; i++) {
+            dishes[i] = new Dish(names[i], prices.priceOf(names[i]));
+        }
+        return dishes;
+    }
+}
