@@ -50,7 +50,7 @@ dispatcherservlet      x1   first in ch2 · 2.4 Controllers: one Java method per
 yourcode               x2   first in ch2 · 2.4 Controllers: one Java method per route
 menucontroller         x1   first in ch2 · 2.4 Controllers: one Java method per route
 getters                x19  first in ch2 · 2.5 Answering with JSON
-constructor            x89  first in ch2 · 2.5 Answering with JSON
+constructor            x90  first in ch2 · 2.5 Answering with JSON
 getter's               x1   first in ch2 · 2.5 Answering with JSON
 unordered              x1   first in ch2 · 2.5 Answering with JSON
 booleans               x6   first in ch2 · 2.5 Answering with JSON

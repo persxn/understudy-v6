@@ -52,6 +52,10 @@ turned away with an error reply.
 Every section of this chapter is about one gate: what it checks, what it does when the check fails, and what the
 phone sees.
 
+The gates are numbered in the order a request meets them. The sections are not. We teach gate 1 (4.1), then gate 3
+(4.2), then gate 2 (4.3), because the error replies of gate 2 are made with exceptions, and 4.2 is where exceptions
+are taught.
+
 ::: readiness
 Can you read a `@GetMapping` method and say which request it answers, and what it returns? || `@GetMapping("/menu") public Dish[] menu()` answers `GET /menu` and returns the menu, which Spring turns into JSON. If not, revise 2.4 and 2.5. || order-in
 Do you know what a status code is, and why 404 and 405 differ? || The three-digit number in a response's first line. 404: no such address. 405: the address exists but not for that method. || order-in
@@ -103,7 +107,7 @@ it before your method runs. A **record** is the shortest way to write that objec
 :::
 
 Spring gave us the text unchanged: **{= grab("ch4-s0-run", r"Got (\d+) characters", 0) =} characters**. To find
-Asha's name in it we would have to cut the text by hand: find the quotes, skip the commas, cope with a name that
+Asha's name in it we would have to cut the text by hand: find the quotes, skip the commas, still be right when a name
 contains a comma. That is the work we want done *for* us. (The reply came back as `text/plain` because our method
 returned a `String`; compare the next run.)
 
@@ -117,11 +121,11 @@ write a class that only carries data:
 :::
 
 ::: steps
-`record Dish(String name, int price) { }` | One line replaces the fields, the constructor and the getters. The names in the brackets are the **components**.
+`record Dish(String name, int price) { }` | One line replaces the fields, the constructor and the getters. The names inside the round brackets ( ) are the **components**.
 `new Dish("Idli", 30)` | Used exactly like a class: `new`, then the values in order.
 `idli.name()` | Reading a component: the component's own name, with no `get` in front.
 `System.out.println(idli)` | Java writes a readable `toString` for you.
-`idli.equals(another)` | And an `equals` that compares the *contents*, not the identity.
+`idli.equals(another)` | And an `equals` that compares the *contents*, not whether the two names point to the same object.
 :::
 :::
 
@@ -162,8 +166,9 @@ Three things to read:
 
 - `/menu` prints the **same JSON as in chapter 3**, though `Dish` is now a record. Same names, same output.
 - Asha's order came back as **`{= grab("ch4-s1-run", r"total.:(\d+)", 1) =}`**: 2 Idli at 30, plus 1 Dosa at 40.
-  We wrote no code to read the JSON. Spring built an `OrderRequest` first.
-- The status line says `200`. Something was created, but 200 does not say so. 4.2 fixes that.
+  We wrote no code to read the JSON. Spring did it with Jackson, the library that reads and writes JSON (2.1, 2.5),
+  and built an `OrderRequest` first.
+- The status line says `200`, which only means "it worked". A more exact code exists for a new order; 4.2 uses it.
 
 ::: analogy
 A paper order form has boxes: *name*, then rows of *dish* and *how many*. The record is the form's layout. The JSON
@@ -201,6 +206,9 @@ confused: Java also has its own, older "serialization" of objects into bytes. Th
 :::
 
 ::: watch
+Who is who: **Router** is Spring's `DispatcherServlet` from 2.3, the part that finds the handler method for each
+request. **Jackson** is the library that reads and writes JSON. The other lanes are `curl` and our own classes.
+
 ::: seq title="One order, step by step"
 lanes: curl | Router | Jackson | OrderController | OrderService
 curl -> Router: POST /orders + JSON text // The body is just text, after the headers.
@@ -220,11 +228,12 @@ Router -> curl: 200 OK + JSON text // Jackson goes the other way now: serializat
 **Why `POST` with a body, and not `GET /order?student=Asha&dish=Idli&quantity=2`?** Three reasons. A URL is for
 *which thing*, not for the data; an order with ten lines would make a very long, ugly address. A `GET` must be safe to
 repeat: browsers retry it, caches store it (1.6). Placing an order is not safe to repeat, since two requests would
-mean two orders. And addresses are written into logs, where an order has no business being.
+mean two orders. And addresses are written into the server's log, the text it prints about every request. An order should not be
+copied there.
 
 **Why does the `Content-Type` header matter?** Spring keeps a list of readers (JSON, plain text, forms…) and
-picks one by that header. No header, or one it has no reader for, and Spring cannot know how to read the bytes.
-It refuses with **415 Unsupported Media Type** (see "When it goes wrong").
+picks one by that header. With no header, or with a header that has no reader, Spring cannot know how to read the bytes.
+So it refuses with **415 Unsupported Media Type** (see "When it goes wrong").
 
 **Why a record and not a class?** Both work. A request is data that arrives once and is only read, so a record's
 promise is exactly right: made once, never changed. And there is nothing to write: no getters and no setters.
@@ -280,7 +289,7 @@ Component `quantity` has no value, and an `int` cannot hold "nothing". | Jackson
 q: `record Dish(String name, int price)`. The body is `{"price":40,"name":"Dosa","spicy":true}`. What does `price()` return, and what happens to `spicy`?
 choice: 40, and `spicy` is ignored, because no component has that name
 choice: 40, but Spring answers 400 because of `spicy`
-choice: 0, because `price` comes before `name` in the record but after it in the JSON
+choice: 0, because `price` is the second component in the record but the first key in the JSON
 answer: 1
 hint: Does Jackson match by position or by name?
 hint: What did the real run do with the key `note`?
@@ -312,7 +321,7 @@ was read as usual.
 
 ::: wrong
 ::: trap
-**The JSON is cut off** (a bracket never closes). Jackson cannot read it, so no `OrderRequest` is built, and Spring
+**The JSON is cut off** (the closing `]` and `}` never arrive). Jackson cannot read it, so no `OrderRequest` is built, and Spring
 answers for us. Our method never runs:
 
 ::: run ch4-s1-wrong show=steps step=1
@@ -331,7 +340,8 @@ body**:
 ::: run ch4-s1-wrong show=steps step=2
 :::
 
-`415 Unsupported Media Type`. The `Accept` line says which types *would* have worked.
+`415 Unsupported Media Type`. In the reply, the `Accept` header (a reply header here) lists which types *would*
+have worked.
 :::
 
 ::: trap
@@ -342,11 +352,14 @@ body**:
 
 ::: run ch4-s1-wrong show=server from="Cannot map" cut=2
 :::
+
+This is Spring Boot 4, with Jackson 3: a missing `int` is refused. Spring Boot 3, with Jackson 2, silently used 0
+instead.
 :::
 
 ::: trap
 **A missing text or array becomes `null`, and then our own code crashes.** The phone leaves out `lines`.
-Jackson is happy (a `String` or an array *can* be `null`), but `OrderService` then loops over nothing:
+Jackson is happy (a `String` or an array *can* be `null`), but `OrderService` then tries to loop over `null`, and that crashes:
 
 ::: run ch4-s1-wrong show=steps step=4
 :::
@@ -354,9 +367,8 @@ Jackson is happy (a `String` or an array *can* be `null`), but `OrderService` th
 ::: run ch4-s1-wrong show=server from="Request processing failed" cut=6
 :::
 
-A **500** is *our* crash, not the sender's mistake, and the phone learns nothing. (`<local3>` is the compiler's hidden
-copy of `lines`, made for the `for` loop: the message says that copy is `null`.) 4.2 explains the log lines, and 4.3
-stops this at the door.
+A **500** is *our* crash, not the sender's mistake, and the phone learns nothing. (The odd name `<local3>` in the
+message stands for `lines`: see "Under the hood" below.) 4.2 explains the log lines, and 4.3 stops this at the door.
 :::
 
 ::: trap
@@ -375,14 +387,14 @@ know. 4.2 and 4.3 fix both.
 :::
 
 ::: real
-Write Asha's order into a file `order.json`, with your own name and dishes. Windows' command windows treat quotes
-differently from Git Bash, so let `curl` read the body from the file with `@`:
+Write Asha's order into a file `order.json`, with your own name and dishes. Quotes inside a command work differently in
+the Windows Command Prompt than in other terminals, so let `curl` read the body from the file with `@`. Here `@` means
+"read the body from this file"; it is not an annotation like `@PostMapping`:
 
 `curl -sS -i -X POST -H "Content-Type: application/json" -d @order.json http://localhost:8080/orders`
 
 Then send it three more times: once with a name but no `lines`, once with `"quantity":-1`, once with a dish
-that is not on the menu. Which of your three bad orders does Lunchbox accept? (All three are accepted or crash until
-4.3.)
+that is not on the menu. Which of your three bad orders does Lunchbox accept?
 :::
 
 ::: hood How Jackson knows a record's names
@@ -400,11 +412,15 @@ the JSON, and calls the record's constructor with them in that order. That is wh
 extra settings. An ordinary class has to give Jackson a way in (a no-argument constructor plus setters, or constructor
 parameter names kept in the compiled file). Going the other way, from a `Receipt` to text, Jackson reads the same
 components: that is why `Receipt` came out as `{"student":…,"total":…}`.
+
+One odd name from the 500 trap above: `<local3>`. For a `for` loop over an array, the compiler makes a hidden copy of
+the array. The copy has no name of its own, so Java's error message can only call it `<local3>`. The message says
+that copy, which is `lines`, is `null`.
 :::
 
 ::: keep
 - `@RequestBody` hands the request's body to a parameter. Spring picks the reader by `Content-Type`, and a **record** parameter is built from the JSON (**deserialization**) by matching *names*.
-- A record is a class that only carries data: components in brackets, constructor, `name()` readers, `equals` and `toString` for free.
+- A record is a class that only carries data: components in round brackets, constructor, `name()` readers, `equals` and `toString` for free.
 - Text and arrays can be `null`; an `int` cannot be missing. Nothing yet stops a wrong order (-3 Idli, a Pizza); that is gates 2 and 3.
 
 ::: cards
@@ -462,7 +478,7 @@ Read it from the top:
 
 - `Idli: 30` printed. The first call worked.
 - The next line says **what** went wrong (`IllegalArgumentException`) and **why** (`No such dish: Pizza`).
-- The lines starting `at` are the **stack trace**: the methods that were running, most recent call first. `priceOf` (line 7, the `throw`) was called by `main` (line 12).
+- The lines starting `at` are the **stack trace**: the methods that were running when it was thrown, most recent call first. `priceOf` (line 7, the `throw`) was called by `main` (line 12).
 - `Vada: 25` never printed. The throw stopped `main` too, because nobody caught it.
 
 **Step 2: catching it.** `try` marks code that might throw. `catch` says what to do if it does:
@@ -492,7 +508,16 @@ Same program, one change, and now `Pizza` costs one skipped line instead of the 
 ::: run ch4-e1-nothrows
 :::
 
-Java sorts exceptions into two groups. `IllegalArgumentException` is **unchecked**: you may throw it from anywhere.
+**A small idea first: kinds of kinds.** Every dosa is a dish. Imagine a made-up class `Dish` and a class `Dosa`
+(Lunchbox's real `Dish` is a record, so it stays as it is). In Java we write `class Dosa extends Dish`, and
+`extends` means "is a kind of". Whatever a `Dish` can do, a `Dosa` can do too, and a `Dosa` fits wherever a `Dish` is
+asked for. We say `Dosa` is *below* `Dish` (Java calls this *inheritance*). Exceptions are arranged the same way:
+`IllegalArgumentException` is a kind of `RuntimeException`, and `RuntimeException` is a kind of `Exception`. A `catch`
+for a kind also catches every kind below it, so `catch (Exception e)` catches nearly everything. That is all of this
+idea that the chapter needs.
+
+Java sorts exceptions into two groups. `IllegalArgumentException` is **unchecked**, like every kind below
+`RuntimeException`: you may throw it from anywhere.
 `Exception` itself is **checked**: the compiler makes every method that can throw it either catch it or *announce* it
 with `throws`:
 
@@ -503,8 +528,9 @@ with `throws`:
 :::
 
 `throws Exception` in a method's header says "I may throw this, and I do not handle it: whoever calls me must".
-In chapter 1, `main` made network calls that can throw checked exceptions, and nobody calls `main`, so it passed the
-problem on to the program as a whole: `main` said `throws Exception`, and the program stopped if something failed.
+In chapter 1, `main` made network calls that can throw checked exceptions. No method of ours calls `main`: Java itself
+does. So `main` passed the problem on to Java with `throws Exception`. An exception that leaves `main` goes to Java,
+which stops the program and prints the exception.
 
 **Step 4: in Lunchbox, with nobody catching.** `NormalPrices` now throws for an unknown dish:
 
@@ -519,7 +545,7 @@ problem on to the program as a whole: `main` said `throws Exception`, and the pr
 
 The phone gets **500 Internal Server Error** and no reason. The server's log has the reason: the same exception,
 and in the stack trace, the line of our own code that was running. Nobody in our code caught it, so it climbed out of
-the controller, up into Spring and Tomcat, and they answered 500.
+the controller, up into Spring and Tomcat (the web server inside our app, 2.3), and they answered 500.
 
 **Step 5: catch it where we know what to say.** The controller knows it is answering a request, so it knows what
 to do: answer 400. And now the good order can answer 201:
@@ -535,11 +561,11 @@ to do: answer 400. And now the good order can answer 201:
 :::
 
 ::: steps
-`ResponseEntity<?>` | A response we build ourselves: status, headers and body in one object. The `?` means "any kind of body": a `Receipt` when it works, an `ErrorReply` when it does not.
+`ResponseEntity<?>` | A response we build ourselves: status, headers and body in one object. Write it exactly like this for now. The `<?>` lets the body be either record: a `Receipt` when it works, an `ErrorReply` when it does not. The angle brackets are explained in chapter 5.
 `try { … } catch (IllegalArgumentException e)` | Everything that can fail (pricing) is inside the `try`.
 `ResponseEntity.created(where).body(receipt)` | Status **201 Created**, a `Location` header with the new order's address, and the receipt as the body.
 `ResponseEntity.badRequest().body(new ErrorReply(e.getMessage()))` | Status **400 Bad Request**, with our own message as the body.
-`lastNumber.incrementAndGet()` | Order numbers 101, 102, …: one more than the last. An `AtomicInteger` is a counter that stays correct when many requests add to it at the same moment.
+`lastNumber.incrementAndGet()` | Order numbers 101, 102, …: one more than the last. An `AtomicInteger` is a counter that stays correct when many requests add to it at the same moment. (Why a plain `int` is not enough: see "Why it is what it is" below.)
 :::
 :::
 
@@ -573,9 +599,9 @@ above that matches its kind, and the cooks it passes on the way stop what they w
 ::: names
 ::: define exception
 term: Exception
-plain: An object that means "something went wrong". `throw` sends it up the chain of method calls; its stack trace lists the methods it passed through.
+plain: An object that means "something went wrong". `throw` sends it up the chain of method calls. Its stack trace lists the methods that were running when it was thrown.
 textbook: An exception is an object, a subclass of `Throwable`, that signals an abnormal condition. When it is thrown, normal execution of the current method stops and the runtime looks for a matching `catch` in the calling methods. Checked exceptions must be caught or declared with `throws`; unchecked ones (`RuntimeException` and its subclasses) need not be.
-letters: *Stack trace*: the list of method calls that were active when the exception was made.
+letters: *Stack trace*: the list of method calls that were running when the exception was thrown.
 read: "throw an exception"; `throws` in a header: "this method throws…".
 confused: `throw` (an action, in a method body) is not `throws` (a promise, in a method header). And an exception is not an *error* in the sense of a mistake in the code: it is a signal.
 :::
@@ -590,7 +616,7 @@ confused: A `catch` for one kind does not catch other kinds. And an empty `catch
 ::: define response-entity
 term: ResponseEntity
 plain: A response you build yourself: the status code, the headers and the body in one object. Return it from a handler method when the status must be your choice.
-textbook: `ResponseEntity` represents the whole HTTP response: status code, headers and body. Returning it from a handler method gives the method full control over all three, where a plain return value always means status 200 with that value as the body.
+textbook: `ResponseEntity` represents the whole HTTP response: status code, headers and body. Returning it from a handler method gives the method full control over all three, where a plain return value normally means status 200 with that value as the body (an annotation such as `@ResponseStatus` can change that).
 read: "response entity".
 confused: Not an alternative to records: the body *inside* a `ResponseEntity` is still an ordinary object (a record), which Spring turns into JSON.
 :::
@@ -613,7 +639,8 @@ confused: Not an alternative to records: the body *inside* a `ResponseEntity` is
 ::: why
 **Why an exception, and not a special return value such as -1?** `priceOf` returns an `int`, and every `int` could be
 a price. Whatever number we chose to mean "no such dish" would need an `if` in *every* caller, and one forgotten `if`
-is silent: the -1 would be added into a total, just as -3 Idli gave a total of -90 in 4.1. An exception cannot be
+is silent: the -1 would be added into a total as if it were a price, and the total would be wrong with no
+warning. (In 4.1 the quantity -3 did the same kind of harm: a total of -90, and nobody complained.) An exception cannot be
 ignored by forgetting: if nobody catches it, the program stops, loudly.
 
 **Why does it climb, instead of being dealt with where it happens?** The method that finds the problem rarely knows
@@ -626,15 +653,25 @@ change it and try again. **5xx**: our code failed; nothing the sender can change
 treat them differently: a typo in a dish name is not an emergency, a crash is. "No such dish" is the sender's
 mistake, so it is a 4xx.
 
-**Why 201 and not 200, and what is `Location` for?** 200 means "worked". 201 means "worked, and *something new now
-exists*". The HTTP standard (RFC 9110, section 15.3.2, read on 10 December 2026) says that the new thing is
-identified by the `Location` header, or, when there is none, by the address of the request. So a good `POST` that
-creates something sends 201 and says where to find it.
+**Why 201 and not 200, and what is `Location` for?** 200 means "worked". 201 means "worked, and *something new was
+made*"; in Lunchbox that is a new order number. The HTTP standard says that the new thing is identified by the
+`Location` header, or, when there is none, by the address of the request. (The standard is RFC 9110, section 15.3.2,
+read on 10 December 2026. An RFC is one of the numbered documents that define internet standards.) So a good `POST`
+that creates something sends 201 and says where to find it.
 
-**Why `AtomicInteger` and not a plain `int`?** The bean is shared: many requests may ask for the next number at the
-same moment, and a plain `int` could hand two students the same number. In chapter 3 you learned never to keep
-*per-request* data in a bean; a counter is shared data on purpose, so it must be safe to share. Chapter 13 shows how,
-and chapter 6 replaces it with numbers from a database.
+**Why `AtomicInteger` and not a plain `int`?** The bean is shared, and Tomcat runs each request on its own worker, a
+thread (2.4, "Which thread runs your method?"). So two requests can ask for the next number at the same instant. Say
+the counter is at 101. A plain `int` takes three small steps: read the number, add 1, write it back. Now two students
+order at the same instant:
+
+1. Both threads read the counter, and both see 101.
+2. Both add 1, and both get 102.
+3. Both write 102 back, and both students are given order number 102.
+
+An `AtomicInteger` does the read, the add and the write as one step that cannot be cut in half, so the second student
+gets 103. In chapter 3 you learned never to keep *per-request* data in a bean; a counter is shared data on purpose, so
+it must be safe to share. Chapter 13 teaches threads properly, and chapter 6 replaces this counter with numbers from a
+database.
 :::
 
 ::: worked kind=status-pick title="Which status for which problem?"
@@ -644,7 +681,7 @@ and chapter 6 replaces it with numbers from a database.
 ::: steps
 Ask 1: did the request work, and did it create something? | If yes: **201**.
 Ask 2: if not, who must change something? The sender's request is wrong: **4xx**. Our code is wrong: **5xx**. | The first digit is the fault.
-(a) Worked, and a new order exists → **201**. | `ResponseEntity.created(…)`.
+(a) Worked, and a new order number was given out → **201**. | `ResponseEntity.created(…)`.
 (b) The sender's text cannot be read → **400**. | Spring answers this itself (4.1).
 (c) The request names a dish that does not exist → the sender's mistake → **400**. | Our `catch` builds it.
 (d) Our code crashed; the sender did nothing wrong → **500**. | Nothing in the request would fix it.
@@ -676,9 +713,9 @@ After the `catch` block `a` carries on and prints `a: done`. | Fifth line.
 
 ::: turn
 ::: q type=choice kind=status-pick
-q: A student sends a perfectly good order, but the canteen's database (chapter 6) is switched off, so Lunchbox cannot save it. Which kind of status should the phone get?
+q: A student sends a perfectly good order, but the kitchen computer that stores orders is switched off, so Lunchbox cannot save the order. Which kind of status should the phone get?
 choice: 2xx, because the request itself was fine
-choice: 4xx, because the phone could not find the database
+choice: 4xx, because the phone asked for something that is not available
 choice: 5xx, because the failure is on Lunchbox's side
 answer: 3
 hint: Could the student change anything in the order to make it work?
@@ -687,7 +724,7 @@ solution: The order was fine and the failure is ours, so it is a **5xx**. A 4xx 
 :::
 
 ::: q type=number kind=unwind
-q: Take `Unwind.java` and delete the `try`/`catch` from `a()`, so that `a()` just prints `a: before calling b`, calls `b()`, prints `a: b returned`, and prints `a: done`. Everything else is unchanged. How many of the program's own lines print before it crashes?
+q: Take `Unwind.java` and delete the `try`/`catch` from `a()`, so that `a()` just prints `a: before calling b`, calls `b()`, prints `a: b returned`, and prints `a: done`. Everything else is unchanged. How many `println` lines print before the error message?
 answer: 3
 hint: Follow the call stack down: which methods print something before the throw?
 hint: The throw is in `c()`. Nobody catches it, so no line after it, in any method, ever runs.
@@ -719,7 +756,7 @@ the trace shows the whole chain it climbed: `c`, `b`, `a`, `main`.
 ::: wrong
 ::: trap
 **A `catch` for the wrong kind.** Our controller catches `IllegalArgumentException`. The phone leaves out `lines`,
-which is a different failure, a `NullPointerException`, so it sails past the `catch`:
+which is a different failure, a `NullPointerException`, so the `catch` does not take it:
 
 ::: run ch4-s2-run show=steps step=3
 :::
@@ -728,11 +765,11 @@ which is a different failure, a `NullPointerException`, so it sails past the `ca
 :::
 
 A 500 again, and the stack trace shows our own line. A `catch` stops exactly the kinds it names: this is a feature
-(you do not want to hide bugs), and 4.3 shuts this particular door properly.
+(you do not want to hide bugs), and 4.3 fixes this case properly.
 :::
 
 ::: trap
-**Sending every exception's message to the phone.** It is tempting to write `catch (Exception e)` and answer
+**Sending every exception's message to the phone.** It is tempting to write `catch (Exception e)`, which catches almost every kind of exception, and answer
 `e.getMessage()`. For our own `IllegalArgumentException` that is fine: we wrote the text for readers. For a
 `NullPointerException` the message is `{= grab("ch4-s2-run", r"NullPointerException: (Cannot read[^\n]*?is null)") =}`. That is Java talking to developers; it
 tells a stranger how our code is built. Catch the kinds you wrote the messages for, and let the rest be 500s.
@@ -776,8 +813,8 @@ undone when an unchecked exception climbs out of it.
 
 ::: cards
 What does `throw` do? || Creates and sends an exception up the call stack. The current method stops at that line.
-What does `catch (IllegalArgumentException e)` catch? || Exceptions of that kind (and kinds below it). Other kinds pass through.
-What is a stack trace? || The list of method calls that were running when the exception was made, most recent call first, with file and line.
+What does `catch (IllegalArgumentException e)` catch? || Exceptions of that kind, and of every kind that `extends` it (the kinds below it). Other kinds pass through.
+What is a stack trace? || The list of method calls that were running when the exception was thrown, most recent call first, with file and line.
 What does `throws Exception` in a method header mean? || "I may throw this checked exception and I do not handle it; my caller must."
 Which status for a successful `POST` that creates something? || 201 Created, with a `Location` header giving its address.
 What does the first digit of a status say? || 2: worked. 4: the sender's request is wrong. 5: the server's failure.
@@ -793,23 +830,27 @@ Can you put rules on a record, switch them on with `@Valid`, and answer every fa
 :::
 
 ::: question
-Gate 2, the rules, does not exist yet, so a quantity of -3 gives a total of -90 and a 201, and a missing `lines` gives a
-500 and a stack trace. And gate 3's replies are a mess: Lunchbox now speaks in two shapes: Spring's own `{"timestamp":…,"status":…,"error":…,"path":…}` and our
-`{"error":…}`. Every new controller with its own `try`/`catch` would invent a third.
+Gate 2, the rules, does not exist yet. So a quantity of -3 gives a total of -90 and a 201. A missing `lines` gives a
+500 and a stack trace.
+
+The replies of gate 3 are a mess too. Lunchbox now has two layouts for an error. One is Spring's own:
+`{"timestamp":…,"status":…,"error":…,"path":…}`. The other is ours: `{"error":…}`. Every new controller with its own
+`try`/`catch` would invent a third layout.
 
 How do we refuse bad data *before* our code runs, giving every reason at once, and how do we give every error the
-same shape from one place?
+same layout from one place?
 :::
 
 ::: breath
 Write the rules on the record (`@NotBlank`, `@Min(1)`) and put `@Valid` on the parameter: Spring checks every rule
-before your method runs and refuses the request itself, listing every rule that is broken. Then put all error replies
-in one `@RestControllerAdvice` class, in a standard shape called a problem detail.
+before your method runs, and throws an exception if any rule is broken. Then put all error replies in one
+`@RestControllerAdvice` class of ours, `ApiErrors`: it answers that exception with a 400 that lists every broken rule,
+in a standard shape called a problem detail.
 :::
 
 ::: build
-**Step 1: write the rules next to the data.** One new line in `pom.xml` brings the checking library (a *starter*,
-as in 2.3):
+**Step 1: write the rules next to the data.** One new `<dependency>` block in `pom.xml` brings the checking library
+(a *starter*, as in 2.3):
 
 ::: src xml title="pom.xml: one new dependency"
 <dependency>
@@ -829,7 +870,7 @@ as in 2.3):
 ::: steps
 `@NotBlank String student` | A rule (a **constraint**): not `null`, not empty and not only spaces.
 `@NotEmpty @Valid OrderLine[] lines` | `@NotEmpty`: not `null`, and at least one line. `@Valid`: "and check the rules inside each line too".
-`@Min(1) @Max(10) int quantity` | At least 1 plate, at most 10. The 1 is plain sense (we saw -90). The 10 is the canteen's rule, not Java's.
+`@Min(1) @Max(10) int quantity` | At least 1 plate, at most 10. Fewer than 1 plate makes no sense (we saw a total of -90). The 10 is the canteen's rule, not Java's.
 `@Valid @RequestBody OrderRequest request` | Switch the checking on for this parameter. It runs after Jackson built the record and before our method.
 no `try`, no `catch` | The controller is short again: it only handles an order that is already known to be good.
 :::
@@ -845,8 +886,8 @@ no `try`, no `catch` | The controller is short again: it only handles an order t
 :::
 
 ::: steps
-`class UnknownDishException extends RuntimeException` | `extends` means "is a kind of". Ours is a kind of `RuntimeException`, so it is unchecked, and Java and Spring treat it as an exception.
-`super("No such dish: " + dish)` | Hand the message up to `RuntimeException`, so that `getMessage()` returns it.
+`class UnknownDishException extends RuntimeException` | `extends` means "is a kind of" (see "kinds of kinds" in 4.2). Ours is a kind of `RuntimeException`, so it is unchecked, and Java and Spring treat it as an exception.
+`super("No such dish: " + dish)` | `super(…)` calls the constructor of the kind above (here `RuntimeException`) and hands it the message, so that `getMessage()` returns it.
 `@RestControllerAdvice` | "The methods of this class speak for every controller."
 `@ExceptionHandler(UnknownDishException.class)` | "Call this method when that kind of exception comes out of any controller." Its return value is the reply.
 `ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, …)` | A problem detail with status 400 and a `detail` sentence.
@@ -878,9 +919,9 @@ phone can mark all three boxes at once. The missing `lines`, which was a 500 wit
 `Content-Type: application/problem+json`. And no controller code was written for any of it.
 
 ::: analogy
-Think of the school gate. The guard has a list (the rules) and checks every bag at the gate *before* anyone enters
-(the `@Valid`). A refusal slip is never written by the guard: it comes from one office with one form, the same for
-every gate (the advice).
+Think of the guard at the school entrance. The guard has a list (the rules) and checks every bag *before* anyone goes
+in (the `@Valid`). A refusal slip is never written by the guard: it comes from one office with one form, the same for
+every entrance (the advice).
 **Where it stops being true:** a guard can only check what is on the list. "Does this dish exist?" is not on it, because
 only the menu knows that. It stays in the service, which throws `UnknownDishException` for the advice to answer.
 :::
@@ -913,6 +954,9 @@ confused: A `ProblemDetail` is not an exception: it is the body you build *from*
 :::
 
 ::: watch
+New lanes: **Validator** is the checking code that `spring-boot-starter-validation` brings. `ApiErrors` is our own class
+from Piece 23. `Router` is the same as in 4.1.
+
 ::: seq title="An order with a broken rule"
 lanes: curl | Router | Validator | OrderController | ApiErrors
 curl -> Router: POST /orders, one line has quantity 0 // An order that is readable JSON but breaks a rule.
@@ -946,7 +990,7 @@ checks only what you mark. The price: if you forget it, nothing is checked and n
 
 **Why a problem detail?** A client written to read errors from one API can read them from every API that follows the
 standard, and the `application/problem+json` type tells it so. `title` is a short name for the kind of problem, `detail`
-explains *this* occurrence, and `status` repeats the code, because the body sometimes travels without the status line.
+explains *this* occurrence, and `status` repeats the code, because sometimes a program keeps only the body, for example in a log.
 
 **Why a fixed sentence for unreadable JSON?** The log in 4.1 shows what Jackson says: *Unexpected end-of-input: expected
 close marker for Array*. That is for developers and it names internals. We log it, and send the phone a sentence we wrote.
@@ -978,8 +1022,10 @@ The real run confirms the count:
 ::: run ch4-s3-run show=steps step=6
 :::
 
-(Compare with the earlier run: the **order of the list is not promised**. The rules are checked in no fixed order,
-so do not write code that depends on it.)
+(Look at the order of this `broken` list: `lines[1].dish` is first, and `student`, the first field in the JSON, is
+second. In the earlier reply for three broken rules (the second request of the first run in this section) the list
+happened to follow the JSON. The **order of the list is not promised**: the checker reports the rules in no fixed
+order, so do not write code that depends on it.)
 
 ::: turn
 ::: q type=number kind=broken-rules
@@ -1016,13 +1062,14 @@ with -3 Idli:
 
 ::: wrong
 ::: trap
-**A warning about `@Valid` on an array.** The server log of the real run above carries this line:
+**A warning about `@Valid` on an array.** The server log of the real run above carries this warning. (`HV000271` is only its code: HV stands for Hibernate
+Validator, the checking library that the starter brings.)
 
 ::: run ch4-s3-run show=server from="HV000271" cut=2
 :::
 
-The rules worked (the run listed `lines[0].quantity`), but the library prefers `@Valid` *inside* a container's brackets,
-as in `List<@Valid OrderLine>`. Arrays have no brackets of that kind, and lists arrive in chapter 5, so for now we
+The rules worked (the run listed `lines[0].quantity`), but the library prefers `@Valid` *inside* a container's angle brackets `< >`,
+as in `List<@Valid OrderLine>`. Arrays have no angle brackets, and lists arrive in chapter 5, so for now we
 keep the array and the warning, and we will use the list spelling then.
 :::
 
@@ -1060,12 +1107,12 @@ now, which is why the last run in this section is a problem detail, not Spring's
 :::
 
 ::: keep
-- Write rules as constraints on the record (`@NotBlank`, `@NotEmpty`, `@Min`, `@Max`) and switch them on with **`@Valid`** on the parameter. Spring then answers 400 itself and lists every broken rule.
+- Write rules as constraints on the record (`@NotBlank`, `@NotEmpty`, `@Min`, `@Max`) and switch them on with **`@Valid`** on the parameter. Spring then checks them and throws before your method runs; `ApiErrors` answers 400 and builds the list of every broken rule.
 - Put every error reply in one **`@RestControllerAdvice`**: one `@ExceptionHandler` method per kind of exception, each returning a **`ProblemDetail`** (`application/problem+json`).
 - Validation checks the *shape* of data. Facts only the program knows (does the dish exist?) are exceptions from the service.
 
 ::: cards
-What does `@Valid` on a `@RequestBody` parameter do? || Runs the record's constraints after Jackson built it and before the method runs; broken rules give 400.
+What does `@Valid` on a `@RequestBody` parameter do? || Runs the record's constraints after Jackson built it and before the method runs; a broken rule makes Spring throw, and our advice answers 400.
 What does `@RestControllerAdvice` do? || Makes the class's `@ExceptionHandler` methods answer exceptions from every controller.
 Name the members of a problem detail. || `type`, `title`, `status`, `detail`, `instance`, plus extra members (ours: `broken`).
 What media type does a problem detail use? || `application/problem+json`.
@@ -1182,10 +1229,10 @@ must change something: 4 for the sender, 5 for the server.
 Handling every case by hand repeats itself and leaves gaps: a missing field still ended as a crash with a 500. The
 remedy begins with **validation**: constraints such as `@NotBlank`, `@NotEmpty`, `@Min` and `@Max` are written as
 annotations on the record's components, and `@Valid` on the parameter makes Spring check them after deserialization and
-before the method runs, refusing the request with a list of every broken rule. The second part is a **controller advice**:
+before the method runs, and throws an exception when a rule is broken. The second part is a **controller advice**:
 a `@RestControllerAdvice` class whose `@ExceptionHandler` methods answer exceptions from every controller, each
 returning a **problem detail**, the standard error shape of RFC 9457, with the members `title`, `status` and `detail`,
-served as `application/problem+json`. Business facts that only the program knows, such as whether a dish exists, stay
+served as `application/problem+json`. The advice also builds the list of every broken rule. Business facts that only the program knows, such as whether a dish exists, stay
 in the service as exceptions of their own kind, and the advice turns them into replies.
 
 The result is Lunchbox 0.4: `POST /orders` with a good order answers 201, a `Location` and a receipt; the same request
@@ -1243,7 +1290,7 @@ trace.
 | Cannot map null into type int | a primitive component has no value in the JSON | send it, or fix its name |
 | `Content-Type '…' is not supported` (415) | no reader for that type | send `application/json` |
 | `NullPointerException` in the log, status 500 | a field was `null` and our code used it | validate it at the door |
-| HV000271 … @Valid on a container … | `@Valid` on an array or list is old style: it still works, but is discouraged | `List<@Valid X>` (chapter 5) |
+| `HV000271` … @Valid on a container … | a warning code (HV: Hibernate Validator, the checking library): `@Valid` on an array or list is old style; it still works, but is discouraged | `List<@Valid X>` (chapter 5) |
 :::
 
 ## Practice paper
@@ -1257,7 +1304,7 @@ exception. Give one example of each kind.
 `throw` is a statement that creates and sends an exception, stopping the current method (1). `throws` is part of a
 method header that announces a checked exception the method does not handle (1). A checked exception must be caught or
 declared with `throws`, or the program does not compile (1), for example `Exception` (1). An unchecked one
-(`RuntimeException` and its kinds) need not be, for example `IllegalArgumentException` (1).
+(`RuntimeException` and the kinds below it) need not be, for example `IllegalArgumentException` (1).
 :::
 
 **Q2. (6 marks)** Method `p()` calls `q()`, which calls `r()`. `r()` throws `IllegalStateException`. Only `p()` has a
@@ -1316,16 +1363,17 @@ manage it? Every exit is an error reply; make them all the same shape.
 
 **Data in:** `@PostMapping("/orders") … place(@Valid @RequestBody OrderRequest request)`. A **record** is the request
 class: `record OrderLine(String dish, int quantity) { }`. JSON key = component name; order does not matter; extra keys
-are ignored; a missing `int` is a 400; a missing text or array is `null`.
+are ignored; a missing `int` is a 400 (Spring Boot 4); a missing text or array is `null`, which our rules (4.3) turn into a 400,
+and which crashes our code with a 500 if no rule checks it.
 
 **Data out:** return a record (200) or a `ResponseEntity`: `created(uri).body(r)` → 201 + `Location`;
 `badRequest().body(r)` → 400. First digit: 2 worked, 4 the sender's fault, 5 ours.
 
 **Exceptions:** `throw new X("why")` stops the method; it climbs the call stack, stopping each method, until a
-`catch (X e)` of the same kind (or a parent kind). Checked (`Exception`) need `throws` or a `catch`; unchecked
-(`RuntimeException` and kids) do not. Read a stack trace top-down: what, why, then the `at` lines, most recent call first.
+`catch (X e)` of the same kind (or a kind above it). Checked (`Exception`) need `throws` or a `catch`; unchecked
+(`RuntimeException` and the kinds below it) do not. Read a stack trace top-down: what, why, then the `at` lines, most recent call first.
 
-**Rules:** `@NotBlank` `@NotEmpty` `@Min(1)` `@Max(10)` `@Size(max=30)` on record components; **`@Valid`** on the parameter
+**Rules:** `@NotBlank` `@NotEmpty` `@Min(1)` `@Max(10)` on record components (and `@Size(max = 5)`, from the lab); **`@Valid`** on the parameter
 (and on nested components) or nothing is checked. `spring-boot-starter-validation` brings them.
 
 **One place for errors:** `@RestControllerAdvice` + `@ExceptionHandler(X.class)` returning `ProblemDetail`
@@ -1335,5 +1383,5 @@ are ignored; a missing `int` is a 400; a missing text or array is `null`.
 forget `@Valid`.
 
 **Traps seen:** 400 unreadable JSON · 415 wrong `Content-Type` · 500 `NullPointerException` for a missing field ·
--90 total from quantity -3 · `HV000271` warning for `@Valid` on an array.
+-90 total from quantity -3 · a log warning (code `HV000271`) for `@Valid` on an array.
 :::
