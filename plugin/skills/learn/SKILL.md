@@ -34,11 +34,15 @@ Show the plan and its metro map (`us build <book>`, then `site/<book>/index.html
 
 For each chapter, in order:
 1. `us cost start <book> "chN"`.
-2. Write the code and the real runs first (`books/<book>/code/…`, `runs.toml`, then `us run <book>`), so the
-   text is written around real output. Read the outputs with `us showrun <book> <ids>`.
-3. Write `chN.md` with the **write-section** skill (load it: it holds the standard and the syntax).
-4. `us all <book>` (or `us build` + `us view` for books without a smoke test). Fix every error; read every
-   warning; read `plainword-report.txt` and gloss or replace every word a first-timer would not know.
+2. Write the chapter's code first, **all in one file**, `books/<book>/code/chN/programs.txt` (projects copied from
+   an earlier one with `=== project s1 from ch3/s1`, then `--- path` + whole file; single files with
+   `=== file name/X.java`; see `understudy/chapter.py`), and its runs in `runs.toml`. Then **`us chapter <book> chN`**:
+   one call writes the programs, runs what changed, builds, and prints every run's exit codes and first output line,
+   this chapter's warnings and its uncommon words. Use `us showrun <book> <ids>` only for outputs you will quote.
+3. Write `chN.md` with the **write-section** skill (load it: it holds the standard and the syntax). Scan the code for
+   unmet language features first (rule 12).
+4. `us chapter <book> chN --view` until it reports 0 errors, 0 warnings, no unexplained words and 0 view problems;
+   then `us all <book>` once.
 5. Run the **attack** skill on the chapter, apply its fixes, rebuild.
 6. `us cost stop <book>`; commit; tell the person in two lines what the chapter now lets them do, and the link.
 

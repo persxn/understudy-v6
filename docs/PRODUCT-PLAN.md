@@ -38,7 +38,7 @@ Pro window: about **one 2-hour chapter per Pro window, against a target of six o
 size:
 1. **Fewer round trips.** 136 tool calls each re-send the growing context. A `us chapter <book> <n>` command that
    creates the projects, runs, builds and checks in one call (from a spec of the chapter's programs) should cut this
-   several times. This becomes feature **W13**.
+   several times. This becomes feature **W13** (**done** 2026-12-10: `programs.txt` + `us chapter`).
 2. **Smaller chapters.** At the 60–90 minute size the `learn` skill now asks for, the same cost covers about twice
    as many chapters.
 3. **Less reading.** The sub-agent read a whole earlier chapter for conventions; the skills now carry the conventions,

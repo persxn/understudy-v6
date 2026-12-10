@@ -1,8 +1,7 @@
 # State (update before every stop)
 
 **Status:** WORKING on the build phase. Deliverable 1 done (docs/REVIEW-1.md); Deliverable 2 done (docs/PRODUCT-PLAN.md); W1, W2, W3-core, W4, W5, W8 pilot done.
-**Next step:** W13 (`us chapter`: create/run/check a chapter's
-programs in one call), then the next Sonnet chapter (spring-boot ch5) to test whether the improved skills cut the
+**Next step:** the next Sonnet chapter (spring-boot ch5) to test whether the improved skills cut the
 attack-fix cost. Waiting on the owner: create a GitHub repo for Pages (public or private)?
 
 ## Environment
@@ -34,3 +33,4 @@ attack-fix cost. Waiting on the owner: create a GitHub repo for Pages (public or
 - 2026-12-10 16:05: Sonnet sub-agent wrote spring-boot ch4 from the skills: all checks pass; cost 15 window points, 2 week points (PRODUCT-PLAN section 1). Reader-attack on ch4 running.
 - 2026-12-10 16:40: ch4 reader-attack 5/10 -> fix pass -> 6/10 -> third pass (11 edits). Full chapter cost ~29 window points. Plan section 1 updated; next features W13 (one-call chapter build), W14 (feature-before-taught check).
 - 2026-12-10 16:55: W14 done (language-feature-before-taught check; spring-boot declares where each feature is taught).
+- 2026-12-10 17:05: W13 done (`programs.txt` + `us chapter <book> chN [--view]`); learn skill uses it.
