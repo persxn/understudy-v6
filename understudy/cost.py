@@ -22,8 +22,9 @@ def snapshot():
     if age > 300:
         raise SystemExit(f"cost: the usage snapshot is {int(age)} s old (the status line only refreshes while the session is active); "
                          "say anything in the session, then run this again")
-    return {"five": d.get("five_hour_pct") or 0, "five_reset": d.get("five_hour_resets_at"),
-            "week": d.get("seven_day_pct") or 0, "week_reset": d.get("seven_day_resets_at"), "t": time.time()}
+    raw = d.get("_raw") or {}   # trust the raw values (the status-line script turns a raw 1 into 100)
+    return {"five": (raw.get("five_hour") or {}).get("used_percentage", d.get("five_hour_pct")) or 0, "five_reset": d.get("five_hour_resets_at"),
+            "week": (raw.get("seven_day") or {}).get("used_percentage", d.get("seven_day_pct")) or 0, "week_reset": d.get("seven_day_resets_at"), "t": time.time()}
 
 
 def source_bytes(book):

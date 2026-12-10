@@ -16,7 +16,9 @@ now = time.time()
 off = dt.datetime.now().astimezone().utcoffset().total_seconds()
 age = now - (d.get("written_at", 0) - off)
 loc = lambda e: dt.datetime.fromtimestamp(e).strftime("%a %d %b %H:%M") if e else "?"
-f, w = d.get("five_hour_pct") or 0, d.get("seven_day_pct") or 0
+raw = d.get("_raw") or {}   # the status-line script turns a raw 1 into 100 (fraction guess): trust the raw value
+f = (raw.get("five_hour") or {}).get("used_percentage", d.get("five_hour_pct")) or 0
+w = (raw.get("seven_day") or {}).get("used_percentage", d.get("seven_day_pct")) or 0
 fr, wr = d.get("five_hour_resets_at"), d.get("seven_day_resets_at")
 resume = loc(fr + 300) if fr else "?"
 print(f"5h {f}% (resets {loc(fr)}, resume {resume}) | week {w}% (resets {loc(wr)}) | snapshot {int(age)}s old")
