@@ -44,13 +44,25 @@ For each chapter, in order:
    glosses (scan the code: rule 12), and the uncommon words it will introduce (the check only tests that each word
    flagged by `us words` is listed; explaining it at first use is still your job). This is the cheapest place to catch a
    jump: if a section needs four new ideas, split it now. `us chapter` checks the prose against the outline.
-4. Write `chN.md` with the **write-section** skill (load it: it holds the standard and the syntax), following the
-   outline, **one section at a time**: after each section, run its self-check (write-section) and fix it before the next.
+4. Write `chN.md` with the **write-section** skill (load it: it holds the standard and the syntax; read its
+   `traps.md` once), following the outline, **one section at a time**: after each section, run `us lint <book> chN`
+   and the judgement self-check (write-section), and fix before the next.
    In the outline, list a section's new library names under `libraries`; the check caps terms + features + libraries at 4.
-5. `us chapter <book> chN --view` until it reports 0 errors, 0 warnings, no unexplained words and 0 view problems;
-   then `us all <book>` once.
-6. Run the **attack** skill on the chapter, apply its fixes, rebuild.
+5. `us chapter <book> chN --view` until it reports 0 errors, 0 warnings, no unexplained words, 0 view problems, and
+   every lint item handled; then `us all <book>` once.
+6. Run the **attack** skill: independent reader → verified fix → re-score (target 8.5).
 7. `us cost stop <book>`; commit; tell the person in two lines what the chapter now lets them do, and the link.
+
+## 3a. Two writers at once (when the person asks for speed)
+
+- Each chapter's runs go in `runs.d/chN.toml`, never `runs.toml`; the lead (not a writer) edits `book.toml`.
+- Server runs queue on a lock (one port); build and view lock `site/`. Short waits are normal.
+- Touch only your chapter's files. Never kill every Java process (`taskkill /IM java.exe`): the runner stops its
+  own servers, and a blanket kill breaks the other writer's run.
+- A chapter that builds on the previous chapter's code waits for that chapter's final project; write the parts
+  that do not need it (plain-Java pieces, the outline) first.
+- Prose `{= =}` is Python: `**` for powers, `int(grab(...))` before arithmetic. A build error in your chapter stops
+  the whole book: fix it before anything else.
 
 ## 4. Budget
 

@@ -1,9 +1,9 @@
 title = "Spring Boot, from your first server to production"
 promise = "From Class X Java to building, testing, securing, deploying and debugging real web services."
-chapters = ["ch1", "ch2", "ch3", "ch4", "ch5", "ch6", "ch7", "ch8", "ch9"]
+chapters = ["ch1", "ch2", "ch3", "ch4", "ch5", "ch6", "ch7", "ch8", "ch9", "ch10"]
 assumed = ["class", "object", "method", "loop", "array", "string"]
 colours = ["#ff5c39", "#2b6bff", "#00b37e", "#ffbe0b", "#9b5de5", "#f15bb5", "#00bbf9", "#fb8500"]
-planned = [[10, "Testing"], [11, "Shipping it"], [12, "Watching it run"], [13, "Many requests at once"], [14, "Talking to other services"], [15, "Capstone"]]
+planned = [[11, "Shipping it"], [12, "Watching it run"], [13, "Many requests at once"], [14, "Talking to other services"], [15, "Capstone"]]
 plain_ok = ["lunchbox", "idli", "dosa", "vada", "samosa", "chai", "garam", "masala", "kulfi", "devanagari", "cloudflare", "wikimedia", "wikitech", "wikipedia", "temurin", "adoptium", "postgresql", "tomcat", "jackson", "logback", "gradle", "maven", "netflix", "devclass", "techblog", "jdk", "jvm", "jit", "ipv", "pid", "rfc", "ascii", "unicode", "docker", "mvc", "curl", "mvnw", "pom", "json", "utf", "http", "https", "html", "javascript", "github", "edge", "springframework", "qos", "slf", "databind", "fowler", "jakarta", "servlet", "lunchbox's", "tomcat's", "asha", "asha's", "orderrequest", "orderstore", "ordernotfoundexception", "meera", "eye-dem-poh-tent", "ordercontroller", "apierrors", "problemdetail", "methodargumentnotvalidexception", "validator", "hibernate", "unsupported", "hikaricp", "gitlab", "postmortem", "jdbcclient", "ess-queue-ell", "skee-muh", "ri-poz-i-tor-ee", "tran-zak-shun"]
 assumed_features = ["classes", "loops", "arrays", "strings"]
 

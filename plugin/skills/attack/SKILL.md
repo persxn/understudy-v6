@@ -5,14 +5,16 @@ description: Use after writing or changing an Understudy chapter, or when the pe
 
 # Attack: read the chapter as the people who will use it
 
-1. Run `us build <book>` and read `build-report.txt` and `plainword-report.txt` first: fix what the programs already
-   found.
+1. Run `us chapter <book> chN` and `us lint <book> chN` first: fix what the programs already found, so the reader
+   spends its tokens only on what needs judgement.
 2. Launch **one cheap sub-agent** (Sonnet, or Haiku for short chapters) with only the chapter file, and this brief:
    *"Read `<path>` as a reader who knows only `<book.toml assumed>` and this book's earlier chapters, on a phone, in
-   English that may not be their first language. List at most 30 places they would stop, with line number, exact
-   words, type (UNDEFINED WORD, JUMP, LONG, AMBIGUOUS, WRONG, QUESTION-UNFAIR) and a one-sentence fix. Then the 3
-   biggest problems. Under 900 words. Read-only."* Directives (`:::`), `{= =}` and `::: run` are explained in the
-   write-section skill; tell the agent that `{= =}` is a computed number and runs show real output.
+   English that may not be their first language. First read `plugin/skills/write-section/traps.md`. Give a score out
+   of 10 for 'this reader could follow every line on a phone' (strict). List at most 20 places they would stop, with
+   line number, exact words, type (UNDEFINED WORD, JUMP, LONG, AMBIGUOUS, WRONG, QUESTION-UNFAIR, CLAIM) and a
+   one-line fix; then every technical claim you believe is false or overstated. Under 700 words. Read-only."*
+   Directives (`:::`), `{= =}` and `::: run` are explained in the write-section skill; tell the agent that `{= =}` is
+   a computed number (Python) and runs show real output it cannot see. Save the findings to `docs/attack-chN.md`.
 3. **Verify every finding before applying it.** Sub-agents are sometimes wrong (for example, about what a program
    prints). Check against the code and the real run.
 4. Then read the chapter yourself as the other five readers, quickly:
@@ -24,6 +26,10 @@ description: Use after writing or changing an Understudy chapter, or when the pe
 5. Apply fixes with a small script **saved as a file** (write it with your file-writing tool, then run it) of exact
    `(old, new)` pairs that refuses to write unless each matches once (see `books/spring-boot/fixes/` for examples).
    Do not pass code through shell heredocs: backslashes and `$` get changed on the way, silently.
-6. **Errors become checks.** For every class of mistake found twice, add a check to `understudy/build.py` or
-   `plainword.py` and a test in `tests/`, so it cannot happen again.
-7. If the person sends "Lost me here" notes (an exported JSON file), treat each note as a finding at that section.
+6. **Re-score after the fix** (cheap): a second reader gets the chapter and `docs/attack-chN.md`, checks each finding
+   is fixed, reads for new faults, and gives a new score. Target: 7.5 for a first draft, 8.5 after the fix. Below 8:
+   one more fix pass on what is left, no more. Record both scores in `docs/findings-log.md`.
+7. **Errors become checks.** Tag each verified finding with its class in `docs/findings-log.md`. A class found in
+   three chapters becomes a rule in `understudy/lint.py` (with a test) or, if a program cannot see it, a line in
+   `traps.md`. This is how the system gets better without spending more tokens per chapter.
+8. If the person sends "Lost me here" notes (an exported JSON file), treat each note as a finding at that section.

@@ -101,6 +101,13 @@ def main():
     from understudy import outline
     ops = outline.check(book, ch)
     print(f"outline: {len(ops)} problem(s)" + "".join("\n  " + p for p in ops[:20]))
+    from understudy import lint
+    its = sorted(lint.lint(book, ch).get(ch, []))
+    counts = {}
+    for _, code, _ in its:
+        counts[code] = counts.get(code, 0) + 1
+    print(f"lint: {len(its)} item(s) " + ", ".join(f"{k} {v}" for k, v in sorted(counts.items()))
+          + "  (`us lint " + book + " " + ch + "` lists them; ABSOLUTE: soften or give the reason)")
     if "--view" in sys.argv:
         v = sh(["understudy.view", book, "--pages", f"{ch}.html,index.html"]); print(v.stdout.strip())
 

@@ -139,23 +139,29 @@ before its section, explain it in plain words there and add `glosses=<term-id>` 
 
 ## Self-check after EVERY section (before writing the next)
 
-These are the faults reviewers found in every Sonnet-written chapter so far (4, 5, 6). Reread the section you just
-wrote against this list and fix what you find, before the next section builds on it:
+Before the first section, read `traps.md` (beside this file): the faults independent readers found in chapters 4–9.
 
-1. **Counts.** Every "three writes", "four statements", "two ways" matches what the code and the run actually show.
-2. **Forward references.** Nothing is used that a *later* section or chapter introduces (tables, classes, exceptions,
-   settings). If it must appear, say "(section X explains it)".
-3. **Features in one row.** Any new Java or library feature explained in a single `::: steps` row or table cell
-   gets a short plain-words explanation of its own (rule 12).
-4. **Overclaims.** "Always", "never", "works in both", "the compiler will…", "Spring lists…": true *exactly*, for
-   this version, as the run shows? Narrow it or prove it with a run.
+After each section, two steps, in this order:
+
+**A. The machine (free).** `us lint <book> chN` and look only at items in the lines you just wrote. Fix each, or
+leave it knowing why (an ABSOLUTE that is exactly true stays). It catches: unexplained capital-letter names and
+everyday words used technically, "N things:" lists of another length, absolutes, `^` in `{= =}`, questions using a
+term taught later, pointers to later sections, Bash-only commands, inline code too wide for a phone, crowded
+paragraphs.
+
+**B. Your judgement**, on what no program can see. Reread the section once against:
+1. **Claims.** Every technical statement true *exactly*, for this version, as a run or a dated source shows. Name the
+   condition ("with the default settings", "in practice", "Spring's rule, not HTTP's").
+2. **Counts the lint cannot see.** "the other six", "the ninth request", "two mistakes": count from the run.
+3. **Each question answerable** from what is above it, with every value in its own text.
+4. **Features in one row.** A new Java or library feature explained in a single `::: steps` row gets its own sentence.
 5. **Claims about changes.** "The controller does not change": check the diffs you show.
 6. **Shown, not only told.** Every setting, property or command the text mentions is shown, with its real output.
-7. **Idioms and one-meaning words** (rules 13–14).
+7. **One meaning per word**, and no idioms (rules 13–14). Our own UI words ("fold") named as the page shows them.
 8. **New things.** At most 4 per section (terms + language features + new library names); the build warns past that.
 
 ## Before you finish a section
 
-`us build <book>`: 0 errors. Read the warnings and `plainword-report.txt`. Every part present; every number from a
+`us chapter <book> chN`: 0 errors, 0 warnings, lint items in this section handled. Read `plainword-report.txt`. Every part present; every number from a
 run or a computation; every question has a worked twin before it; every term has its card; every picture readable at
 360 px (`us view <book>`).

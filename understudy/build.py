@@ -45,6 +45,8 @@ SAFE.update(abs=abs, round=round, len=len, int=int, min=min, max=max, sum=sum, s
 
 
 def calc(expr):
+    if "^" in re.sub(r"""r?"[^"]*"|r?'[^']*'""", "", expr):
+        problem(f"{{= {expr.strip()} =}}: `^` is XOR in a prose number; write ** for a power")
     v = eval(expr, {"__builtins__": {}}, SAFE)
     if isinstance(v, float):
         v = int(v) if v.is_integer() else round(v, 4)

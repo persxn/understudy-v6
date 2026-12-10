@@ -9,12 +9,13 @@
   us chapter <book> <chN> [--view]   write programs, run, build, report this chapter (W13)
   us outline <book> <chN> [--draft]  check the prose against the chapter outline, or draft one
   us gif <book>/<page> "<selector>" <out.gif>   a stepper as a shareable GIF
+  us lint <book> [chN]   mechanical faults reader attacks keep finding (free)
   us shot …  us showrun …  us usage
 """
 import runpy, sys
 
 COMMANDS = {"all": "all", "run": "run", "build": "build", "view": "view", "smoke": "smoke", "pdf": "pdf",
-            "words": "plainword", "shot": "shot", "showrun": "showrun", "usage": "usage", "cost": "cost", "zip": "pack", "chapter": "chapter", "outline": "outline", "gif": "gif"}
+            "words": "plainword", "shot": "shot", "showrun": "showrun", "usage": "usage", "cost": "cost", "zip": "pack", "chapter": "chapter", "outline": "outline", "gif": "gif", "lint": "lint"}
 
 
 def main():
