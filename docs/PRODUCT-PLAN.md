@@ -63,10 +63,10 @@ Cost is in % of one week of the owner's Max 5x plan, from the Deliverable 1 meas
 
 | # | Feature | What it gives the reader / the writer | Cost |
 |---|---|---|---|
-| **W1** | **Package and CLI**: `tools/*.py` → `understudy` package, `us run/build/check/pdf/view/smoke/all`, tests | one command, one line per stage; installable; tested | 2% |
-| **W2** | **Maths engine**: one safe expression language implemented identically in Python and JS, with a shared test file | "your own numbers" boxes and sliders that compute exactly what the book computed | 3% |
-| **W3** | **Worked-example specs**: a worked example written once as variables + steps (`what \| why`, with `{= =}`) → the printed example, a "re-solve with your numbers" widget, and **fresh practice questions** with computed answers and matched mistakes | kills hand arithmetic; every question has a worked twin by construction; endless practice | 4% |
-| **W4** | **Figure engine**: small specs (bars and zones, boxes and arrows, stacks, layered message diagrams, tables of bits) → SVG that lays out at 360 px and prints in black and white with patterns | the one picture of each section, without hand-written SVG | 3% |
+| **W1** | **Package and CLI**: `tools/*.py` → `understudy` package, `us run/build/check/pdf/view/smoke/all`, tests | one command, one line per stage; installable; tested | 2% · **done** |
+| **W2** | **Maths engine**: one safe expression language implemented identically in Python and JS, with a shared test file | "your own numbers" boxes and sliders that compute exactly what the book computed | 1.5% (reuse v5.3 uxl) |
+| **W3** | **Worked-example specs**: a worked example written once as variables + steps (`what \| why`, with `{= =}`) → the printed example, a "re-solve with your numbers" widget, and **fresh practice questions** with computed answers and matched mistakes | kills hand arithmetic; every question has a worked twin by construction; endless practice | 3% |
+| **W4** | **Figure engine**: small specs (bars and zones, boxes and arrows, stacks, layered message diagrams, tables of bits) → SVG that lays out at 360 px and prints in black and white with patterns | the one picture of each section, without hand-written SVG | 2% (reuse v5.3 us_draw) |
 | **W5** | **Cost log and budget guard**: per-chapter usage from the status-line snapshot; warns when a section runs over its budget | §7 measured, not hoped | 0.5% |
 | **W6** | **Code-trace stepper**: a program + an input → a recorded trace (line, variables, arrays, call stack, output) by running it instrumented; rendered as a stepper (and GIF) | "watch it work" for every algorithm, from real execution | 4% |
 | **W7** | **Code pieces from one file**: one annotated final program → piece files, diffs, "try it first" stubs, runs of each piece, the file map | Deliverable 1's hand-made piece folders, generated | 2% |
@@ -75,7 +75,27 @@ Cost is in % of one week of the owner's Max 5x plan, from the Deliverable 1 meas
 | **W10** | **Publish**: GitHub Pages workflow, shelf page with a book-to-book map, one-file zip per book | "send the link to a friend" | 1.5% |
 | **W11** | **Motion extras**: GIF export of any stepper (Pillow), Manim templates (equation rewrite, point on a curve, limit) with an SVG-frames fallback when Manim is absent | shareable animations; 3Blue1Brown-style maths where it pays | 3% |
 | **W12** | **MCP server**: `run`, `build`, `check`, `figure`, `trace` as tools for Claude desktop and web | Understudy outside Claude Code | 1.5% |
-| | **Total** | | ≈ 31.5% |
+| | **Total** | | ≈ 28% |
+
+### 4a. What the two studies changed (JojoCode, old Understudy v5.3)
+
+Both were read by sub-agents with tight briefs; the old skills, rules and writing instructions were not opened.
+Both repositories belong to the owner (v5.3 is MIT, © persxn), so code can be reused.
+
+| Source | Take | Into | Effect |
+|---|---|---|---|
+| v5.3 `uxl` (Python + JS twins, ≈570 cross-checked cases, ≈90 functions incl. distributions, matrices, `substitute` for printed working) | **reuse the code**, add work caps, fix one Python/JS truthiness difference, add units | W2 | W2 cost 3% → **1.5%** |
+| v5.3 `explore.js` + `plot.js` + `us_explore.py` (spec → sliders, live outputs, "check your working", static SVG chart, Python cross-check of the JS numbers) | **reuse the code** as the widget half of W3 | W3 | W3 cost 4% → **3%** |
+| v5.3 `us_draw` + `us_render` (text spec → SVG for flow, tree, layers, sequence, memory, graph; overlap and contrast checks; auto alt text) | **reuse the code**, raise its arbitrary caps, add the 360 px and black-and-white rules, drop Linux-only exporters | W4 | W4 cost 3% → **2%** |
+| v5.3 `us_motion` (frames → GIF under 1.5 MB) and the pool/index frame format | reuse the GIF path; keep the idea | W11 | – |
+| v5.3 jargon check's "decoded within two sentences" rule | add to `us words` as a second pass | W1 follow-up | small |
+| v5.3 A4 panel cheat-sheet layout | the idea | W9 | – |
+| JojoCode **scenes**: objects with a base state + steps of sparse changes + a caption; `resolveAt` replays patches; plain SVG + CSS transitions; "all steps as text" | **reuse the data format**; one generic scene stepper replaces our separate `seq` and `frames` and prints as a list | W6 | one stepper for everything |
+| JojoCode **trace format** (line, event, stack delta, heap patches, stdout per step; golden Python traces) and its `sys.settrace` tracer | reuse the format; record Python traces at build time; Java via JDI later | W6 | W6 stays 4% |
+| JojoCode **quiz grader**: exact-set multi-select MCQ, "predict the output" questions graded leniently, seeded per-reader option shuffle, plain-text authoring shorthand, checkpoint pass marks | port to plain JS; **predict-the-output answers come from our real runs** | W3 | new question type for free |
+| JojoCode Catppuccin tokens, Markdown parser, streaks, ratings, Docker judge | not needed (our look is neobrutalist; judging code needs a server) | – | – |
+
+Revised total: **≈ 28%** of a week (from ≈ 31.5%).
 
 **Order and why.** W1 first (everything after builds on it). W2 → W3 next: they remove the most model tokens
 per section and make the "fresh questions" promise real. W4 and W5 before the pilot, so W8 measures the new

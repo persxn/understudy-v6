@@ -1,9 +1,9 @@
 # State (update before every stop)
 
-**Status:** WORKING on Deliverable 2 (product plan). Deliverable 1 is done: see docs/REVIEW-1.md.
-**Next step:** Deliverable 2. Study JojoCode (C:\Users\Calamity\Desktop\jojocode) and the old Understudy v5.3
-engines (find them; do NOT read the old skills, rules or writing instructions), then write docs/PRODUCT-PLAN.md.
-Whole pipeline: `us all spring-boot` (one line per stage).
+**Status:** WORKING on the build phase. Deliverable 1 done (docs/REVIEW-1.md); Deliverable 2 done (docs/PRODUCT-PLAN.md); W1 done.
+**Next step:** build W2 (maths engine: port v5.3 uxl from C:/Users/Calamity/Downloads/understudy-v5.3-clean.zip,
+scripts/engines/uxl.py + reader/src/uxl.js only; add work caps, fix Python/JS truthiness, shared tests),
+then W3, W4, W5, W8 per docs/PRODUCT-PLAN.md. Whole pipeline: `us all spring-boot`.
 
 ## Environment
 - Repo: C:\Users\Calamity\understudy. JDK: C:\Users\Calamity\understudy-tools\jdk-25.0.5.1+2 (Temurin 25 LTS, portable).
@@ -24,3 +24,4 @@ Whole pipeline: `us all spring-boot` (one line per stage).
 
 ## Published preview
 - Private artifact: https://claude.ai/artifact/Qt3CGzceDboHJc1M3x7G6w (slug c162794b-20b8-45ea-ba98-afd449862714). Republish with publish_files + base_version from get_artifact.
+- 2026-12-10: W1 (package, `us` CLI, tests); studies of JojoCode + v5.3 folded into PRODUCT-PLAN; Class X attack on ch1 fixed (39 edits).
