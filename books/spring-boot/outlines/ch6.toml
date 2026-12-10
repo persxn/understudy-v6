@@ -1,21 +1,23 @@
-# Chapter 6, Remembering things. The one picture: a register (a ruled page). One row per order, one column per fact.
+# Chapter 6, Remembering things. The one picture: a register (a page with lines drawn on it). One row per order, one column per fact.
 # Rule 12 scan of the code, section by section:
 #   6.1 no Java. Terminal commands and SQL only. Nothing to gloss.
 #   6.2 JdbcClient: a chain of method calls (seen as ResponseEntity.created(..).body(..) in ch4), `Receipt.class`
 #       (seen in `LunchboxApplication.class` since ch2: said again in plain words), List<Receipt> (ch5), records (ch4).
 #   6.3 @Transactional and @Id (annotations, ch2), `interface X extends Y<A, B>` (interfaces ch3, extends ch4, generics ch5),
-#       Optional<Receipt> (NEW: feature `optional`, taught here with the null problem of ch5's Map.get).
+#       Optional<Receipt> (NEW: feature `optional`, taught in the steps row where `find` first uses it, with the null problem of ch5's Map.get).
+#   6.3 is kept small: transactions and the repository (with its entity) are the core. The proxy is a "stand-in" in the text and
+#       is named only in the Under-the-hood fold. Derived queries and JPA are two short, labelled side notes.
 #   No lambdas, no threads, no streams, no varargs. The old `synchronized` store methods are removed (a transaction replaces them).
 # Words: only the words the plain-word report flags need listing; the others are common English or taught terms.
 
 [[section]]
 id = "table"
 question = "Lunchbox was restarted for an update, and every order placed so far was gone. Where can an order live so that it is still there when the program starts again?"
-picture = "a register: a ruled page with one column per fact (id, student, total) and one row per order; four SQL statements write and read it"
+picture = "a register: a page with lines drawn on it, one column per fact (id, student, total) and one row per order; five terminal commands carry the SQL that writes and reads it"
 teaches = ["table", "sql", "primary-key"]
 features = []
 glossed = []
-words = []
+words = ["powershell"]
 
 [[section]]
 id = "jdbc"
@@ -28,7 +30,7 @@ words = []
 
 [[section]]
 id = "transaction"
-question = "An order is saved in two tables, and the third write fails. The phone sees an error. What is left in the database, and how do we make it all or nothing?"
+question = "An order is saved in two tables, and the last write fails. The phone sees an error. What is left in the database, and how do we make it all or nothing?"
 picture = "one group drawn around the writes: everything inside it is kept together, or none of it is"
 teaches = ["transaction", "repository", "entity"]
 features = ["optional"]

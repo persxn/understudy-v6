@@ -37,7 +37,7 @@ artifactid             x8   first in ch2 · 2.1 Someone else's code: libraries a
 enforcer               x1   first in ch2 · 2.1 Someone else's code: libraries and Maven
 getdeclaredmethods     x1   first in ch2 · 2.2 Labels a program can read: annotations
 unlabelled             x1   first in ch2 · 2.2 Labels a program can read: annotations
-lookup                 x18  first in ch2 · 2.2 Labels a program can read: annotations
+lookup                 x21  first in ch2 · 2.2 Labels a program can read: annotations
 unzip                  x1   first in ch2 · 2.3 Your first Spring Boot application
 configures             x3   first in ch2 · 2.3 Your first Spring Boot application
 descriptor             x1   first in ch2 · 2.3 Your first Spring Boot application
@@ -103,6 +103,7 @@ slipprinter            x1   first in ch3 · Practice paper
 screenprinter          x1   first in ch3 · Practice paper
 stateless              x1   first in ch3 · Practice paper
 replaceable            x1   first in ch3 · The whole picture
+powershell             x2   first in ch6 · 6.1 A table is a register
 rollback               x13  first in ch6 · 6.3 All or nothing, and the shortcut
 tiffin                 x2   first in ch6 · 6.3 All or nothing, and the shortcut
-jpa                    x5   first in ch6 · 6.3 All or nothing, and the shortcut
+jpa                    x4   first in ch6 · 6.3 All or nothing, and the shortcut

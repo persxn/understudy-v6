@@ -13,7 +13,7 @@ update, and every order placed so far is gone. The canteen would have to ask 600
 This chapter gives Lunchbox a memory that stays: a database on disk. It does this in three steps. First you write the
 instructions to the database by hand. Then Lunchbox sends them for you. Then Spring Data writes the simple ones.
 
-**The one picture of this chapter: a register.** A school register is a ruled page. Each column has a heading. Each
+**The one picture of this chapter: a register.** A school register is a page with lines drawn on it. Each column has a heading. Each
 student has one row. Lunchbox's orders fit the same page: one row for each order, one column for each fact about it.
 The database keeps this page in a file. The program can stop; the page stays.
 
@@ -83,7 +83,7 @@ there when the program starts again? And how can the canteen ask for "all of Ash
 :::
 
 ::: breath
-Keep the orders on a ruled page in a file on disk: one row for each order, one column for each fact. You write to the
+Keep the orders on a page with lines drawn on it, in a file on disk: one row for each order, one column for each fact. You write to the
 page and read from it with short instructions, and the file stays when the program stops.
 :::
 
@@ -110,8 +110,20 @@ Maven can copy a dependency's jar into a folder of your choice. This command put
 ::: run ch6-s1-tools show=steps
 :::
 
-(It prints nothing when it works.) Now a helper file of one line. A file of terminal commands is called a shell script.
-Save it as `sql.sh` in the project folder. On Linux or macOS, run `chmod +x sql.sh` once, so that the file may be run:
+::: steps
+`./mvnw` | The Maven Wrapper of chapter 2. (On Windows, in Command Prompt or in PowerShell, another terminal that comes with Windows, write `mvnw.cmd`.)
+`-q` | Quiet: print only errors. That is why the run above shows no output: when it works, Maven says nothing.
+`dependency:copy-dependencies` | A Maven task: copy the jars that the project depends on into a folder.
+`-DincludeArtifactIds=h2` | Copy only the library named `h2`. The other jars are left out. (`-D` gives Maven a setting for this one run.)
+`-DoutputDirectory=target/tools` | The folder to copy into. Maven makes it if it is not there.
+:::
+
+Look in `target/tools`. It now holds one file, whose name starts with `h2-` and ends with `.jar`.
+
+Now a helper file of one line. A file of terminal commands is called a shell script. Save it as `sql.sh` in the project
+folder. On Linux or macOS, run `chmod +x sql.sh` once, so that the file may be run. On Windows, use Git Bash (the terminal
+that comes with Git for Windows): `./sql.sh` works there as written, with no `chmod`. In Command Prompt or PowerShell,
+write `bash sql.sh` where this chapter writes `./sql.sh`:
 
 ::: code code/ch6/s1/sql.sh title=sql.sh
 :::
@@ -124,8 +136,9 @@ Save it as `sql.sh` in the project folder. On Linux or macOS, run `chmod +x sql.
 `-sql "$2"` | The SQL to run. `$2` is the second word you type, in double quotes.
 :::
 
-**Step 4: four statements.** SQL is written as **statements**: each one is an instruction to the database. The first one
-makes the page. Everything after `orders (` is a list of columns, each with a name and what it holds:
+**Step 4: five commands.** SQL is written as **statements**: each one is an instruction to the database. Each `./sql.sh`
+line below is a terminal command that carries one statement or more. The first command makes the page. Everything after
+`orders (` is a list of columns, each with a name and what it holds:
 
 ::: run ch6-s1-sql show=steps step=1
 :::
@@ -134,13 +147,13 @@ makes the page. Everything after `orders (` is a list of columns, each with a na
 same `null` as in chapter 5. `PRIMARY KEY` marks the column whose value is different in every row. `Update count: 0`
 means that no row has changed: the page is new and empty. (The milliseconds differ on every run.)
 
-The second statement adds one row. The values come in the order of the columns, and text is in single quotes:
+The second command adds one row. The values come in the order of the columns, and text is in single quotes:
 
 ::: run ch6-s1-sql show=steps step=2
 :::
 
-`Update count: 1`: one row was added. Three more at once, separated by `;`, and then the statement that reads the whole
-page back. `*` means "every column":
+`Update count: 1`: one row was added. The third command carries three statements, separated by `;`: three more rows. The
+fourth command reads the whole page back. `*` means "every column":
 
 ::: run ch6-s1-sql show=steps step=3
 :::
@@ -152,7 +165,7 @@ Look at what happened between those commands. Each command started the Shell pro
 printing. Yet the table was still there each time. It is in the file `target/register.mv.db`, and not in the memory of any
 program. The page stays.
 
-The fourth statement asks a question. `WHERE` keeps only the rows for which a condition is true:
+The fifth command asks a smaller question. `WHERE` keeps only the rows for which a condition is true:
 
 ::: run ch6-s1-sql show=steps step=5
 :::
@@ -198,10 +211,10 @@ confused: Not a password and not a secret. It is only the name tag of a row. Als
 :::
 
 ::: watch
-The five statements of this section, as a conversation between the terminal and the table. The page changes only when a
-statement changes it.
+The five commands of this section, and a sixth that is refused, as a conversation between the terminal and the table. The
+page changes only when a statement changes it.
 
-::: seq title="Four statements and a refusal"
+::: seq title="Five commands and a refusal"
 lanes: Terminal | Table orders
 Terminal -> Table orders: CREATE TABLE orders (...) // The page is made: three column headings and no rows.
 Terminal -> Table orders: INSERT ... VALUES (101, 'Asha', 100) // One row is added at the bottom.
@@ -221,9 +234,10 @@ losing data in a crash are hard to write and easy to get wrong. A database has h
 people for many years. Lunchbox only has to send statements.
 
 **Why does `WHERE` not need a loop?** The database does the loop for you, and it can do better than a loop. In chapter 5 a
-`List` search looked at about half the items, and a `HashMap` looked at about one. The primary key of a table has a helper
-structure, called an index, that works like the map: a lookup by `id` does not read every row. The lab at the end of the
-chapter measures it.
+`List` search looked at about half the items. The primary key of a table has a helper structure, called an **index**. It
+is not a `HashMap`, which works out where a key is. It is a *tree*: the ids are kept in order, and each step of the
+search rules out most of the rows, like opening a dictionary in the middle and then choosing one half. A lookup by `id`
+walks down a few levels and does not read every row. The lab at the end of the chapter counts the rows read.
 
 **Why must the primary key be different in every row?** So that "order 101" means one order. A `DELETE` or a `SELECT`
 that names the id must act on that row and no other. If two rows could share an id, "cancel order 101" would be unclear.
@@ -242,7 +256,7 @@ keyword. `student = Asha` would look for a column called `Asha`.
 var: s = 600 | 1..2000
 var: d = 5 | 1..200
 var: l = 2 | 1..6
-ask: A school has {s} students. Each places one order every school day, and every order has {l} lines. Each order is one row of the table `orders`, and each line is one row of a table `order_lines`. After {d} school days, how many rows does `order_lines` hold?
+ask: A school has {s} students. Each places one order every school day, and every order has {l} lines. Each order is one row of the table `orders`, and each line is one row of a table `order_lines` (6.3 makes it). After {d} school days, how many rows does `order_lines` hold?
 step: One day adds {s} orders, so {s} rows to `orders`. | Each order is one row of `orders`.
 step: {d} days add {s} × {d} = {= s*d =} rows to `orders`. | The rows of earlier days stay. A table only grows, unless rows are deleted.
 step: Every order has {l} lines, and each line is one row of `order_lines`: {= s*d =} × {l} = {= s*d*l =}. | `order_lines` has one row for every *line*, not one for every order.
@@ -369,12 +383,12 @@ one, `WHERE student = 'Asha'` must read every row (a "table scan"). An index can
 `CREATE INDEX`, at the cost of extra work on every `INSERT`. The lab compares the two on 100,000 rows.
 
 H2 does not write every change to disk at the instant it happens. By default it flushes changes about every half second.
-That is why the runs of this chapter wait two seconds before they stop the program. A cut in the power loses at most that
-last moment, and never leaves the file broken.
+So the runs in this book wait two seconds after the last request, and only then stop Lunchbox: the last change has time to
+reach the file. A cut in the power loses at most that last moment, and never leaves the file broken.
 :::
 
 ::: keep
-- A **table** is a ruled page in a database file: one row for each order, one column for each fact. It stays when the program stops.
+- A **table** is a page with lines drawn on it, in a database file: one row for each order, one column for each fact. It stays when the program stops.
 - **SQL** is the language of the statements: `CREATE TABLE`, `INSERT INTO … VALUES`, `SELECT … FROM … WHERE`, `DELETE FROM … WHERE`. Text is in single quotes.
 - A **primary key** is a column whose value is different in every row. The database refuses a row that repeats it.
 
@@ -408,8 +422,9 @@ Lunchbox sends SQL to the database as text, and the database keeps the table in 
 
 ::: build
 **Step 1: the plan.** Only `OrderStore` needs to change. It is the one class that keeps orders, and the controller
-only calls its four methods: `save`, `all`, `find` and `remove`. If the four methods keep their names, the controller
-does not know that anything changed. This is why chapter 3 split the program into parts.
+only calls its four methods: `save`, `all`, `find` and `remove`. If the four methods keep their names and their
+parameters, the controller does not know that anything changed. (Step 5 changes one parameter list, and then the
+controller changes too.) This is why chapter 3 split the program into parts.
 
 **Step 2: three small settings.** Spring needs to know which database to open, and it needs the table to exist.
 Both are small files in `src/main/resources`. First the settings:
@@ -431,12 +446,13 @@ Second, the file that makes the table. It holds the same statement as 6.1:
 `IF NOT EXISTS` is needed because this file runs at *every* start. The first time, the table is made. The second time, it
 is already there, and the statement does nothing, instead of failing.
 
-**Step 3: the new `OrderStore`.** Here it is. All its Java is from earlier chapters. The `Map` is gone. Each method holds
-one SQL statement:
+**Step 3: the new `OrderStore`.** Here it is. The `Map` is gone, and each method holds one SQL
+statement. Two things in the Java are new: the chain of calls that starts with `jdbc.sql` and goes on with `.param`, and
+`Receipt.class`. The table under the code explains each. The rest is from earlier chapters:
 
 ::: piece Piece 31: Lunchbox keeps its orders in a table
 ::: try
-goal: Replace the `Map` in `OrderStore` by SQL sent through `JdbcClient`. The four methods keep their names, so the controller does not change.
+goal: Replace the `Map` in `OrderStore` by SQL sent through `JdbcClient`. The four methods keep their names and their parameters, so the controller does not change.
 expect: Place an order with `curl`, stop Lunchbox, start it again, and `GET /orders` still lists the order.
 hint: The constructor takes a `JdbcClient jdbc`, the same way `OrderController` takes an `OrderService` (chapter 3).
 hint: `jdbc.sql("INSERT INTO orders (id, student, total) VALUES (:id, :student, :total)")`, then one `.param(name, value)` for each name, then `.update()`.
@@ -448,14 +464,17 @@ hint: For reading, end with `.query(Receipt.class).list()`. For `find`, throw `O
 
 ::: steps
 `private final JdbcClient jdbc;` | Spring Boot makes a `JdbcClient` bean from the settings above. The constructor asks for it, and Spring passes it in (chapter 3).
-`jdbc.sql("INSERT INTO orders (id, student, total) VALUES (:id, :student, :total)")` | The SQL as text. `:id`, `:student` and `:total` are *names with a colon*: places to be filled in. The call is a chain of method calls, like `ResponseEntity.created(where).body(receipt)` in chapter 4.
+`jdbc.sql(` | **New: a chain of calls.** `sql` takes the SQL text and gives back an object. Calling `.param` on it fills one place and gives back an object again, and the last call, `.update()`, runs the statement. Each call works on what the one before gave back. Chapter 4 had a shorter chain: `ResponseEntity.created(where).body(receipt)`.
+`INSERT INTO orders (id, student, total)` | The first half of the SQL text: the table, and its columns in order.
+`VALUES (:id, :student, :total)` | The second half: one place for each column. `:id`, `:student` and `:total` are *names with a colon*: places to be filled in.
 `.param("id", receipt.id())` | Fill the place `:id` with a value. The database gets the text and the values separately.
 `.update()` | Run a statement that changes data, and give back how many rows changed. The name says "update", but it runs `INSERT` and `DELETE` too.
 `SELECT id, student, total FROM orders ORDER BY id` | Read every row. `ORDER BY id` asks for rows in order of `id`. Without it, the order is not promised.
-`.query(Receipt.class).list()` | Run a `SELECT`, turn each row into a `Receipt`, and give back a `List<Receipt>`. `Receipt.class` is the class itself, handed over as a value, like `LunchboxApplication.class` in `main` since chapter 2. JdbcClient matches columns to the fields of the record by name: `id`, `student`, `total`.
-`List<Receipt> found = … WHERE id = :id` | One order, or none. A list answers both: it has one item, or it is empty.
+`.query(Receipt.class).list()` | Run a `SELECT`, turn each row into a `Receipt`, and give back a `List<Receipt>`.
+`Receipt.class` | **New.** The class itself, handed over as a value, like `LunchboxApplication.class` in `main` since chapter 2. It tells JdbcClient which type to build for each row. JdbcClient matches the columns to the fields of the record by name: `id`, `student`, `total`.
+`List<Receipt> found` | `find` runs a `SELECT` with `WHERE id = :id`. The answer is one order, or none, and a list holds both: it has one item, or it is empty.
 `if (found.isEmpty()) { throw new OrderNotFoundException(id); }` | The same exception as in chapter 5, so the same `404` reply comes out of `ApiErrors`.
-`int rows = jdbc.sql("DELETE FROM orders WHERE id = :id")…update();` | The number of rows removed. `0` means that no order had that number, and that is the `404` case. It replaces `orders.remove(id) == null`.
+`int rows` | The number that `update()` gives back at the end of the `DELETE` chain: how many rows were removed. `0` means that no order had that number, and that is the `404` case. It replaces `orders.remove(id) == null`.
 :::
 :::
 
@@ -478,9 +497,10 @@ runs, and the rows were read from the file.
 ::: run ch6-s2-second show=steps step=2
 :::
 
-`500`: the server failed. The log of the server says why:
+`500`: the server failed. The log of the server says why. Spring wraps the database's error in an exception of its own, and
+its name is `DuplicateKeyException`: a key was repeated.
 
-::: run ch6-s2-second show=server from="org.h2.jdbc.JdbcSQLIntegrityConstraintViolationException" cut=2
+::: run ch6-s2-second show=server from="org.springframework.dao.DuplicateKeyException" cut=2
 :::
 
 It is the error of 6.1: "Unique index or primary key violation", for id 101. Who made that number? `OrderService` did,
@@ -489,7 +509,7 @@ out 101 again. The counter is a second thing that lives only in memory. The tabl
 
 **Step 5: let the table number its rows.** In `schema.sql`, the `id` column becomes an *identity column*: the database
 fills it in by itself, counting up from 101. `NO CACHE` is explained in the *why*. In `OrderStore`, `save` no longer
-receives an id. It sends the student and the total, and gets the number back:
+receives an id. It sends the student and the total, and gets the number back. The controller calls `save`, so it changes by two lines:
 
 ::: piece Piece 32: The table numbers the orders
 ::: try
@@ -510,12 +530,13 @@ hint: The number is `keys.getKey().intValue()`. Build the `Receipt` with it, and
 :::
 
 ::: steps
-`id INT GENERATED BY DEFAULT AS IDENTITY (START WITH 101 NO CACHE) PRIMARY KEY` | An identity column: when a row is inserted without an `id`, the database puts in the next number. It starts at 101, as before.
+`id INT GENERATED BY DEFAULT AS IDENTITY (START WITH 101 NO CACHE) PRIMARY KEY` | An identity column: when a row is inserted without an `id`, the database puts in the next number. It starts at 101, as before. `BY DEFAULT` means: the database numbers the row by default, that is, when the `INSERT` gives no `id`. If an `INSERT` does give an `id`, H2 uses that one. (`ALWAYS`, the other choice, refuses an `id` from the program with an error.)
 `GeneratedKeyHolder keys = new GeneratedKeyHolder();` | A small empty box. The database will put the number it made into it.
 `.update(keys)` | Run the `INSERT` and put the generated id in the box.
-`int id = keys.getKey().intValue();` | Take the number out. `getKey()` gives a `Number`; `intValue()` makes it an `int`.
+`int id = keys.getKey().intValue();` | Take the number out. `getKey()` gives the key as a `Number`. `Number` is a general type: `Integer` and `Long` are special kinds of it (chapter 4). Java does not know which kind the database used, so `intValue()` asks for it as a plain `int`.
 `return new Receipt(id, student, total);` | `save` now returns the receipt, because only `save` knows the number.
-`orderStore.save(request.student(), total)` | The controller asks the store to save, and uses the receipt that comes back. `OrderService.nextNumber()` and its counter are deleted: nothing in memory hands out numbers any more.
+`int total = orderService.total(request.lines());` | Unchanged: the total still comes from `OrderService`, as in chapter 5.
+`Receipt receipt = orderStore.save(request.student(), total);` | The id no longer comes from `OrderService`. The controller asks the store to save, and the receipt that comes back already holds the number the database made. `nextNumber()` and its counter are deleted from `OrderService`: nothing in memory hands out numbers any more.
 :::
 :::
 
@@ -684,9 +705,10 @@ unique must be made in the place that holds the data, not in a copy in memory.
 :::
 
 ::: trap
-**Changing `schema.sql` does not change a table that already exists.** The identity version of `schema.sql` is put on the
-database file of the previous version (copied here from the earlier project), where `orders` already exists without an
-identity column. `CREATE TABLE IF NOT EXISTS` sees the table and does nothing. Then a POST arrives:
+**Changing `schema.sql` does not change a table that already exists.** Your old file already has the old
+table, so the new `schema.sql` does nothing: `CREATE TABLE IF NOT EXISTS` sees that `orders` is there and skips it. Here the
+new version is started on the file that Step 3 made (copied from the earlier project), where `orders` has no identity
+column. Then a POST arrives:
 
 ::: run ch6-s3-stale show=steps
 :::
@@ -694,14 +716,15 @@ identity column. `CREATE TABLE IF NOT EXISTS` sees the table and does nothing. T
 ::: run ch6-s3-stale show=server from="org.h2.jdbc.JdbcSQLIntegrityConstraintViolationException" cut=2
 :::
 
-`NULL not allowed for column "ID"`: the old table has no one to number its rows. The fix while learning is to delete the
-database file (`target/lunchbox.mv.db`) and start again. Changing a table that holds real data is a job for a tool called a
-migration tool, which a real service uses.
+`NULL not allowed for column "ID"`: the new `save` sends no `id`, and the old table has nothing that makes one. The fix
+while learning is to delete the database file (`target/lunchbox.mv.db`) and start again. Changing a table that holds real
+data is a job for a tool called a migration tool, which a real service uses.
 :::
 
 ::: trap
-**Stopping the program with its file in use.** An H2 file is opened by one program at a time. If a second program, for
-example `sql.sh`, opens the same file while Lunchbox is running, it will be refused. Stop Lunchbox first.
+**Opening the file while Lunchbox is running.** An H2 file is opened by one program at a time. If a second program, for
+example `sql.sh`, opens the same file while Lunchbox is running, H2 refuses it with `Database may be already in use`. Stop
+Lunchbox first.
 :::
 :::
 
@@ -725,11 +748,15 @@ requests borrow and give back. The pool has a size, and when all connections are
 The file `lunchbox.mv.db` is also protected by a lock, so that one program at a time writes to it. A second program can
 be allowed in with a setting named `AUTO_SERVER=TRUE`, which makes H2 open a small network port for the others. Real
 services skip all that and use a database server, such as PostgreSQL, that many programs share. Changing to one is mostly
-a change of the `url`, the user name and a dependency. The SQL of this chapter works in both.
+a change of the `url`, the user name and a dependency. But the SQL of this chapter is H2's dialect, its own way of writing
+some parts, and a few things would change. `NO CACHE` is an H2 word, and PostgreSQL writes that setting differently. The
+table name that 6.3 writes in capitals (`ORDERS`) comes from H2, which turns names without quotes into capitals, and
+PostgreSQL turns them into lower case. `SYSTEM_RANGE` in the lab is H2 only, and PostgreSQL has `generate_series`.
+`CREATE TABLE`, `INSERT`, `SELECT`, `WHERE` and `DELETE` are the same.
 :::
 
 ::: keep
-- **JDBC** is Java's standard way of sending SQL to a database. `JdbcClient` is Spring's short front for it: `sql(...)`, `param(...)`, then `update()` or `query(Receipt.class).list()`.
+- **JDBC** is Java's standard way of sending SQL to a database. `JdbcClient` is Spring's short front for it: `sql`, then `param` for each place, then `update()` or `query(Receipt.class).list()`.
 - The **schema** is the plan of the tables. `schema.sql` runs at every start, so write `CREATE TABLE IF NOT EXISTS`.
 - A **generated key** is an id made by the database. Do not number rows in memory: after a restart the counter repeats.
 
@@ -753,8 +780,8 @@ repository is? Then [skip to the lab](#ch6-lab).
 
 ::: question
 An order is really more than one row: it has *lines* (Idli × 2, Dosa × 1). Lunchbox keeps them in a second table,
-`order_lines`. Saving an order is now several writes. What if the third write fails? What is left in the database? And
-now that the SQL is so regular, can Spring write the simple parts for us?
+`order_lines`. Saving an order is now several writes: one for the order, and one for each line. What if the last write
+fails? What is left in the database? And now that the SQL is so regular, can Spring write the simple parts for us?
 :::
 
 ::: breath
@@ -791,21 +818,22 @@ hint: In `remove`, run `DELETE FROM order_lines WHERE order_id = :id` before the
 
 ::: steps
 `save(String student, int total, List<OrderLine> lines)` | `save` now gets the lines too. `OrderLine` is the record of chapter 4: `dish` and `quantity`.
-`for (OrderLine line : lines) { … }` | One `INSERT` for each line, with the order's new id.
+`for (OrderLine line : lines) {` | The loop of chapter 5, over the lines. Inside it, one `INSERT` for each line, with the order's new id.
 `:orderId` | A name with a colon, as before. It is filled with the id the database made for the order.
 `DELETE FROM order_lines WHERE order_id = :id` | Cancelling removes the lines first. Then the order row can go.
 `orderStore.save(request.student(), total, request.lines())` | The controller hands the lines over.
 :::
 :::
 
-**Step 2: break it.** Asha taps Idli twice, and the phone sends three lines: Idli × 2, Dosa × 1, and Idli × 1 again.
-The third line repeats a dish of the same order, and the primary key of `order_lines` refuses it. Send it, and then ask for
-all orders:
+**Step 2: break it.** Asha adds Idli, then Dosa, then Idli again. The phone sends three lines: Idli × 2, Dosa × 1, and
+Idli × 1 again. The third line repeats a dish of the same order, and the primary key of `order_lines` refuses it. That is
+four writes: the order, and then its three lines, and the last one fails. Send it, and then ask for all orders:
 
 ::: run ch6-s4-ghost show=steps
 :::
 
-The phone got `500`, so as far as Asha knows, nothing was saved. But the list holds an order for Asha, with id 101. The
+The phone got `500`, so as far as Asha knows, nothing was saved. The server log has the `DuplicateKeyException` of 6.2
+again, now for the pair (order, dish) of `order_lines`. But the list holds an order for Asha, with id 101. The
 order row was written before the third line failed, and nothing took it back. Then look at the lines in the file. Lunchbox
 is stopped, so the file is free:
 
@@ -816,8 +844,8 @@ Two of the three lines were saved. This is **half an order**: a row that the pho
 of an order that was never confirmed. The canteen packs Idli × 2 and Dosa × 1 for an order nobody finished. And Asha, who
 saw an error, will probably order again.
 
-**Step 3: put the writes in one group.** What Lunchbox wants is "all three writes, or none". A database can do that.
-It calls the group a *transaction*: the database starts one, the writes inside it are only *tentative*, and then either
+**Step 3: put the writes in one group.** What Lunchbox wants is "all four writes, or none". A database can do that.
+It calls the group a *transaction*: the database starts one, the writes inside it are *not final yet*, and then either
 **commit** makes them all permanent or **rollback** throws them all away. Spring needs one word from you, on the method
 that does the group of writes:
 
@@ -826,20 +854,22 @@ that does the group of writes:
 goal: Make `save` and `remove` all-or-nothing, so that the request with a repeated dish leaves nothing behind.
 expect: The same request answers `500`, and `GET /orders` shows no order for it.
 hint: The annotation is `@Transactional`, from `org.springframework.transaction.annotation`.
-hint: Put it on the method, just above `public Receipt save(...)`. Do the same for `remove`.
-hint: Nothing else changes. Leave the `jdbc.sql(...)` calls as they are.
+hint: Put it on the method, just above `public Receipt save`. Do the same for `remove`.
+hint: Nothing else changes. Leave the `jdbc.sql` calls as they are.
 :::
 
 ::: code code/ch6/s5/src/main/java/com/example/lunchbox/OrderStore.java title=OrderStore.java from=code/ch6/s4/src/main/java/com/example/lunchbox/OrderStore.java
 :::
 
 ::: steps
-`@Transactional` | Spring starts a transaction before the method runs. If the method ends normally, Spring commits. If the method throws an exception, Spring rolls back. The code of the method is the same, and the `JdbcClient` calls inside it join the transaction.
-`import org.springframework.transaction.annotation.Transactional;` | An annotation is a class too (chapter 2), so it needs an import.
+`@Transactional` | Spring starts a transaction before the method runs. If the method ends normally, Spring commits. If the method throws a `RuntimeException` (an unchecked exception, chapter 4) or an `Error`, Spring rolls back. A checked exception does not roll back by default. The code of the method is the same, and the `JdbcClient` calls inside it join the transaction.
+`import org.springframework.transaction.annotation.Transactional;` | `Transactional` is an annotation *type* (chapter 2). It lives in another package, so it needs an import, like any class.
 :::
 :::
 
-Run the same bad request against this version, then list the orders, place a good order, and list again:
+Stop Lunchbox and delete the old file `target/lunchbox.mv.db` first, so that the half order of Step 2 is gone. (If you keep
+the file, the first list still shows that old order 101.) Then run the same bad request against this version, list the
+orders, place a good order, and list again:
 
 ::: run ch6-s5-run show=steps
 :::
@@ -868,7 +898,7 @@ confused: Not a payment, though banks use them for payments. Not a request: one 
 
 ::: define repository
 term: Repository
-plain: In Spring Data, an interface that you write with only method names and no code. Spring makes the class behind it at start, and writes the SQL from the names.
+plain: In Spring Data, an interface that you write with no code in it. Spring makes the class behind it at start. The class already has methods such as `save` and `findById`, and Spring writes their SQL.
 textbook: A Spring Data repository is an interface, such as `ListCrudRepository<T, ID>`, that offers `save`, `findById`, `findAll`, `deleteById` and so on for one type `T`. Methods that follow a naming pattern, such as `findByStudent`, become queries: Spring reads the name and generates the statement (a *derived query*).
 read: "ri-POZ-i-tor-ee".
 confused: Not the place where code is stored (a Git repository). Not a table: it is a Java interface that works on one table.
@@ -876,7 +906,7 @@ confused: Not the place where code is stored (a Git repository). Not a table: it
 
 ::: define entity
 term: Entity
-plain: A class whose objects are the rows of one table. Its fields are the columns, and the field marked `@Id` is the primary key.
+plain: A class whose objects each match one row of a table. Its fields match the columns, and the field marked `@Id` is the primary key.
 textbook: An entity is a type that a persistence framework maps to a table. Each instance corresponds to a row, each field to a column, and a field marked as the identifier to the primary key. In Spring Data JDBC an entity may be a plain Java `record`.
 read: "EN-ti-tee".
 confused: Not an object that has been saved: an entity is just the class. Not the same as the table, which is in the database.
@@ -884,32 +914,31 @@ confused: Not an object that has been saved: an entity is just the class. Not th
 :::
 
 ::: watch
-The same three writes, with and without a transaction around them.
+The four writes of the bad order, inside a transaction. Without the transaction there is no `begin` and no `rollback`, and
+the first three writes stay (Step 2).
 
 ::: seq title="Order with a repeated dish, inside a transaction"
 lanes: Lunchbox | Database
 Lunchbox -> Database: begin // Spring starts the transaction before the method runs.
-Lunchbox -> Database: INSERT INTO orders // The order row. The database holds it as tentative.
-Lunchbox -> Database: INSERT INTO order_lines (Idli) // First line: tentative too.
-Lunchbox -> Database: INSERT INTO order_lines (Dosa) // Second line: tentative too.
+Lunchbox -> Database: INSERT INTO orders // The order row. Not final yet.
+Lunchbox -> Database: INSERT INTO order_lines (Idli) // First line: not final yet.
+Lunchbox -> Database: INSERT INTO order_lines (Dosa) // Second line: not final yet.
 Lunchbox --x Database: INSERT INTO order_lines (Idli) // Third line: refused, the pair is already there.
 @ Lunchbox: exception leaves the method // Spring sees it.
-Lunchbox -> Database: rollback // Every tentative write is thrown away.
+Lunchbox -> Database: rollback // Every write that was not final yet is thrown away.
 @ Database: unchanged // No order row, no lines.
 :::
 :::
 
 ::: why
-**Why does one annotation make a method all-or-nothing?** When Spring creates the `OrderStore` bean (chapter 3), it
-does not hand out the object itself. It wraps it in a stand-in object, a *proxy*: a class of the same type, made at start,
-that holds the real one inside. A call to `save` goes to the proxy. The proxy starts a transaction on one connection, calls
-the real `save`, and then commits or rolls back. Every `jdbc` call inside uses that same connection, so the database
-sees one group. You wrote nothing of this. This is how annotations and reflection (chapter 2) are put to work. Chapter 8
-builds such a wrapper by hand.
+**Why does one annotation make a method all-or-nothing?** When Spring creates the `OrderStore` bean (chapter 3), it puts
+a stand-in object in front of it. A call to `save` reaches the stand-in first. The stand-in starts a transaction on one
+connection to the database, calls the real `save`, and then commits or rolls back. Every `jdbc` call inside uses that same
+connection, so the database sees one group. You wrote nothing of this. "Under the hood" below names the stand-in.
 
-**Why does the exception cause the rollback?** The proxy catches whatever leaves the method. A `RuntimeException`, such as
-the `DuplicateKeyException` here, means "something went wrong", so the proxy rolls back. (An exception that Java forces
-you to catch, a *checked* exception, does not roll back by default. That is a real trap of Spring.)
+**Why does the exception cause the rollback?** The stand-in sees whatever leaves the method. A `RuntimeException`, such as
+the `DuplicateKeyException` of Step 2, means "something went wrong", so it rolls back. So does an `Error`. (An exception
+that Java forces you to catch, a *checked* exception, does not roll back by default. That is a real trap of Spring.)
 
 **Why did `synchronized` not do this job?** It kept two requests from changing a `Map` at once, inside one program. It
 could not undo a write that had already happened, and it knew nothing about the file, a crash, or a second copy of
@@ -917,18 +946,6 @@ Lunchbox. A transaction is a promise made by the database itself.
 
 **Why a transaction on `remove`, too?** `remove` removes the lines and then the order. If the second delete failed after
 the first worked, an order would be left with no lines. Two writes that belong together need the group.
-
-**Why Spring Data JDBC, and not JPA (the Java Persistence API)?** Both give you a repository. JPA, which Hibernate implements, keeps a "session" of objects in
-memory, tracks which have changed, and writes SQL later, at moments you do not choose. It loads related rows on demand.
-It is powerful, and it takes weeks to understand. Spring Data JDBC has none of that: one `save` is one `INSERT` or
-`UPDATE`, right then, with no hidden state. Its entity can be a plain `record`, and its SQL can be read in the log. For a
-reader who has just written SQL by hand, that is the simplest honest step. The repository interface you write is almost
-the same in JPA, so what you learn here carries over.
-
-**Why `Optional<Receipt>` from `findById`?** Chapter 5 showed the trap in `Map.get`: it returns `null` for a missing key,
-and a `null` used as a number crashes. `findById` is made not to do that. It returns an **`Optional`**: a box that holds one
-`Receipt`, or holds nothing. You cannot use the box as a `Receipt`. You must ask `isEmpty()` first, and then `get()` the
-item. The missing case is then in the type, where the compiler can remind you of it.
 :::
 
 ::: example id=ex-lines kind=lines-left title="How many lines are left?"
@@ -949,17 +966,14 @@ hint: The failing line adds nothing.
 :::
 
 **Step 4: the shortcut.** Look at `OrderStore`: the order's `INSERT`, `SELECT` and `DELETE` are the same four SQL strings that
-every table needs. Spring Data writes such statements for you. You give it two things. First, a class for the rows of the
-table: an *entity*. Our `Receipt` will do, with two annotations on it. Second, an interface with no code in it: a
-*repository*.
-
-A word first about `Optional`, which the new `find` uses. It is a box that holds one item or nothing. It is
-what `Map.get` should have been: you ask the box `isEmpty()`, and only if the answer is `false` do you take the item out with
-`get()`. A missing order is then a state you must handle. No `null` can be used by mistake.
+every table needs. Spring Data writes such statements for you. You give it two things. First, a class whose objects
+match the rows of the table: an *entity*. Our `Receipt` will do, with two annotations on it. Second, an interface with no
+code in it: a *repository*. The lines stay in our own SQL: Spring Data does the table `orders`, and `JdbcClient` does
+`order_lines`.
 
 ::: piece Piece 35: Spring Data writes the SQL
 ::: try
-goal: Replace the `SELECT`, `INSERT` and `DELETE` of the `orders` table by a repository, and add `GET /students/{name}/orders` without writing a loop.
+goal: Replace the `SELECT`, `INSERT` and `DELETE` of the `orders` table by a repository. (A side note after the run adds `GET /students/{name}/orders`, with no loop.)
 expect: Orders are saved and found as before; the SQL in the log is written by Spring; a student's orders come back from one `WHERE`.
 hint: In `pom.xml`, change `spring-boot-starter-jdbc` to `spring-boot-starter-data-jdbc`. Put `@Table("ORDERS")` above `Receipt`, and `@Id` before its `id`.
 hint: `public interface OrderRepository extends ListCrudRepository<Receipt, Integer>`, with the method `List<Receipt> findByStudent(String student);` and no body.
@@ -983,12 +997,16 @@ hint: Keep `JdbcClient` for the lines. `save` stays `@Transactional`, so both wr
 
 ::: steps
 `spring-boot-starter-data-jdbc` | The Spring Data JDBC dependency. It brings the JDBC tools of 6.2 along, so `JdbcClient` still works.
-`@Table("ORDERS")` | This record is a row of the table `ORDERS`. (The capitals are explained in "When it goes wrong".)
+`@Table("ORDERS")` | The objects of this record match the rows of the table `ORDERS`. (The capitals are explained in "When it goes wrong".)
 `@Id Integer id` | This field is the primary key. It is an `Integer`, not an `int`, so that it can be `null` before the row has been saved. `null` means "no number yet", and the database fills it in.
 `interface OrderRepository extends ListCrudRepository<Receipt, Integer>` | An interface that extends one Spring supplies. The two type arguments are the entity (`Receipt`) and the type of its key (`Integer`). It brings `save`, `findAll`, `findById`, `existsById` and `deleteById` with no code from you.
-`List<Receipt> findByStudent(String student);` | A method with no body. Spring reads the name: *find*, *by*, the field `student`. It makes `SELECT … WHERE student = ?` itself. This is called a derived query.
+`List<Receipt> findByStudent(String student);` | A method with no body, for the new address. Spring writes its SQL from the name. This is a side note, explained after the run.
 `orders.save(new Receipt(null, student, total))` | A `null` id means a new row, so Spring does an `INSERT`. It returns a new `Receipt` with the number the database made.
-`Optional<Receipt> found = orders.findById(id);` | The box of the story above. `isEmpty()` is `true` when the order does not exist, and then we throw the same exception as before.
+`return orders.findAll();` | All the rows of `orders`, as a `List<Receipt>`. Spring writes no `ORDER BY`, so the order is not promised (see 6.2's *why*). If the order matters, sort the list, or use a query that says `ORDER BY`.
+`Optional<Receipt> found = orders.findById(id);` | **New: `Optional`.** `findById` gives back an `Optional<Receipt>`: a box that holds one `Receipt`, or holds nothing. A missing order is an empty box, and not a `null` like the missing key of `Map.get` in chapter 5.
+`if (found.isEmpty()) {` | `isEmpty()` is `true` when the box holds nothing: the order does not exist. Then we throw the same exception as before.
+`return found.get();` | Take the `Receipt` out of the box. `get()` on an empty box throws a `NoSuchElementException`, so check `isEmpty()` first, as here.
+`orders.existsById(id)` and `orders.deleteById(id)` | Is there a row with this id? Delete the row with this id. `remove` checks first, so that a missing order still gives the `404`.
 `@GetMapping("/students/{name}/orders")` | The address from the chapter 5 project, now with one line behind it.
 :::
 :::
@@ -1000,8 +1018,17 @@ Start this version, place three orders, ask for Asha's orders, and ask for an or
 
 Asha's two orders come back, and Ravi's does not. `404` for the missing order has the same body as in chapter 5: the `Optional` was empty, and the same exception was thrown.
 
-Spring Data wrote the SQL. To see it, the settings now ask the log to show every statement. This is the log of the
-first order, and then of the two reads:
+Spring Data wrote the SQL. To see it, add two lines to `application.properties`:
+
+::: code code/ch6/s7/src/main/resources/application.properties title=application.properties from=code/ch6/s5/src/main/resources/application.properties
+:::
+
+::: steps
+`logging.level.org.springframework.jdbc.core.JdbcTemplate=DEBUG` | Show a log line for every SQL statement that `JdbcTemplate` runs. `JdbcTemplate` is the class under `JdbcClient` (6.2, "Under the hood"), and Spring Data JDBC uses it too. `DEBUG` is a more detailed level than the usual one.
+`logging.pattern.console=%msg%n` | Print only the message of each log line, with no date and no thread name, so that each statement is short.
+:::
+
+This is the log of the first order, and then of the two reads:
 
 ::: run ch6-s7-run show=server from="Executing SQL update and returning generated keys" cut=6
 :::
@@ -1010,9 +1037,15 @@ first order, and then of the two reads:
 :::
 
 The first `INSERT` is the one Spring Data wrote for `save`. The two `INSERT`s that follow are ours, for the lines. They are
-in the same transaction, so the whole order is saved, or none of it. The last two are the reads. The one for Asha has
-`WHERE "ORDERS"."STUDENT" = ?`: that came from the *name* `findByStudent`.
-:::
+in the same transaction, so the whole order is saved, or none of it. The last two are the reads.
+
+**Side note: a method with only a name.** The read for Asha has `WHERE "ORDERS"."STUDENT" = ?`. Nobody wrote it. Spring read
+the name `findByStudent` (*find*, *by*, the field `student`) and made the `SELECT`. This is called a *derived query*. You can
+skip it: nothing else in the chapter needs it.
+
+**Side note: JPA.** JPA (the Java Persistence API) is a bigger tool with the same kind of repository, but it keeps a hidden
+session of objects in memory and writes the SQL later, at moments you do not choose. Spring Data JDBC, which Lunchbox uses,
+sends one statement for each `save`, right then, so you can read it in the log.
 
 ::: turn
 ::: q from=ex-lines
@@ -1031,15 +1064,15 @@ solution: Nothing. The exception makes Spring roll the transaction back, and the
 :::
 
 ::: q type=choice
-q: A Spring Data repository has the method `List<Receipt> findByStudent(String student);` and no other code for it. What makes it work?
-choice: Spring reads the method's name and writes `SELECT … WHERE student = ?` itself.
-choice: Java finds the matching rows with a loop when the program starts.
-choice: You must also write the SQL in a `.sql` file named `findByStudent`.
+q: `OrderStore` calls `orders.save` and `orders.findById`, but nobody in Lunchbox writes a class that has these methods. Why does the call work?
+choice: Spring makes the class behind the `OrderRepository` interface when Lunchbox starts, and that class has these methods.
+choice: `save` and `findById` are keywords of Java, which work on every interface.
+choice: Java writes the class when `OrderRepository.java` is compiled.
 answer: 1
-mistake: 3 => No file is needed. The name of the method *is* the instruction.
-hint: Look at the SQL in the log above.
-hint: What in the method tells Spring which column to compare?
-solution: Spring Data reads the name: *find*, *by*, the field `student`. It builds the `SELECT` with a `WHERE` on that column.
+mistake: 2 => A keyword is part of the Java language. `save` is a method that `ListCrudRepository` offers.
+hint: Who supplies the methods of `ListCrudRepository`?
+hint: Look at the word "Repository" in "Official names".
+solution: Spring Data makes the class behind the interface at start. That class has `save`, `findById` and the other methods.
 :::
 
 ::: q type=choice
@@ -1062,8 +1095,8 @@ solution: The box is empty, so `isEmpty()` is `true`. The box itself is never `n
 ::: run ch6-s7-run show=steps step=5
 :::
 
-The same `404` and the same problem detail as in chapter 5. The store changed completely, and its callers did not notice.
-This works because the four method names did not change in 6.2.
+The same `404` and the same problem detail as in chapter 5. Inside, the store changed a lot. The controller still calls
+`all()`, `find`, `save` and `remove` as before this step, and it got only one new method, for `/students/{name}/orders`.
 :::
 
 ::: wrong
@@ -1084,15 +1117,15 @@ as typed. The fix is one word: `@Table("ORDERS")`.
 :::
 
 ::: trap
-**`@Transactional` on a method that nobody calls from outside.** The proxy stands in front of the bean. A call from another
-bean goes through it. A call from one method of `OrderStore` to another method of the *same* class goes straight to the real
-object, and skips the proxy: that inner method gets no transaction of its own. Put `@Transactional` on the method that the
+**`@Transactional` on a method that nobody calls from outside.** A stand-in object (a *proxy*, see "Under the hood") stands in
+front of the bean. A call from another bean goes through it. A call from one method of `OrderStore` to another method of
+the *same* class goes straight to the real object, and skips the stand-in: that inner method gets no transaction of its own. Put `@Transactional` on the method that the
 controller calls. Also, the annotation does nothing on a `private` method.
 :::
 
 ::: trap
 **Catching the exception inside the method.** If `save` caught the `DuplicateKeyException` with a `try`/`catch` and
-returned normally, the proxy would see a normal end and **commit**. The half order would be saved. Let the exception leave
+returned normally, the stand-in would see a normal end and **commit**. The half order would be saved. Let the exception leave
 the method, or throw a new one.
 :::
 :::
@@ -1104,7 +1137,12 @@ Second, add `@Transactional`, delete the database file, and send the same order.
 and write down: which lines of `OrderStore` disappeared?
 :::
 
-::: hood A transaction is a promise with four parts, and the repository is a proxy too
+::: hood The proxy behind `@Transactional`, the four promises of a transaction, and the repository
+The stand-in in front of `OrderStore` is called a **proxy**: an object of the same type, made when Spring starts, with the
+real `OrderStore` inside. A call to `save` reaches the proxy, which starts the transaction, calls the real `save`, and then
+commits or rolls back. This is how annotations and reflection (chapter 2) are put to work. Chapter 8 builds such a wrapper
+by hand.
+
 The database promises four things, remembered as **ACID**. *Atomic*: all or nothing. *Consistent*: the rules of the
 schema (primary keys, `NOT NULL`) hold when the transaction ends. *Isolated*: other transactions do not see the half-done
 work, so a `GET /orders` that runs between the two inserts does not see an order without lines. *Durable*: after a
@@ -1117,20 +1155,20 @@ each method with the right code: `save`, `findById`, and one for each method nam
 
 ::: keep
 - A **transaction** is a group of writes: commit keeps all of them, rollback keeps none. In Spring, put `@Transactional` on the method that makes the group of writes, and let the exception leave it.
-- A **repository** is an interface with no code. Spring writes `save`, `findById`, and any `findBy…` method from its name. Spring Data JDBC does one `INSERT` for one `save`: no hidden state.
-- An **entity** is the class of a table's rows: `@Table`, and `@Id` on the key. `findById` returns an `Optional`: a box with an item or nothing, never `null`.
+- A **repository** is an interface with no code. Spring makes the class behind it, with `save`, `findAll`, `findById` and `deleteById`. Spring Data JDBC does one `INSERT` for one `save`: no hidden state.
+- An **entity** is a class whose objects match the rows of a table: `@Table`, and `@Id` on the key. `findById` returns an `Optional`: a box with an item or nothing, never `null`. Check `isEmpty()` before `get()`.
 
 ::: cards
 What does a transaction promise? || All its writes are kept (commit) or none is (rollback).
 What does `@Transactional` do to a method? || Starts a transaction before it, commits after a normal end, and rolls back if an exception leaves it.
 Which exception rolls back by default? || A `RuntimeException`, or an `Error`. A checked exception does not.
-What is a repository in Spring Data? || An interface with no code. Spring makes the class, and writes SQL from the method names.
-What does `findByStudent` become? || `SELECT … WHERE student = ?`.
+What is a repository in Spring Data? || An interface with no code. Spring makes the class behind it, and writes the SQL for `save`, `findById` and the rest.
+Why call `isEmpty()` before `get()` on an `Optional`? || `get()` on an empty box throws a `NoSuchElementException`.
 What does `findById` return, and why? || An `Optional`: a box with one item or nothing, so that "not found" cannot be a `null` by mistake.
 :::
 :::
 
-## Lab: does a table search like a list or like a map?
+## Lab: how many rows does a search read?
 {id=ch6-lab kind=end}
 
 ::: lab Reading a statement's plan on 100,000 rows
@@ -1150,9 +1188,12 @@ had to read (`scanCount`). The first statement looks up by the primary key, the 
 ::: run ch6-lab-plan show=steps
 :::
 
-**3. Explain it.** The `id` lookup read {= grab("ch6-lab-plan", r"scanCount: (\d+)", 0) =} rows. The `student` lookup read {= grab("ch6-lab-plan", r"scanCount: (\d+)", 1) =}: every row of the table, once. The first works like
-the `HashMap` of chapter 5, the second like the `for` loop over a `List`. The primary key has an index, and `student` has
-none. The cost of the loop is the length of the table, and 100,000 rows are a small table for a database.
+**3. Explain it.** The `id` lookup shows `scanCount` {= grab("ch6-lab-plan", r"scanCount: (\d+)", 0) =}. The `student` lookup shows {= grab("ch6-lab-plan", r"scanCount: (\d+)", 1) =}. Each
+`scanCount` is one more than the rows read: H2 also counts the last step, which finds that nothing is left. So the `id`
+lookup read one row. The `student` lookup read all 100,000 rows of the table, one after the other, like the `for` loop over a
+`List` in chapter 5. The primary key has an index, a tree of the ids, so the first lookup walks down it and reads one row.
+`student` has no index, so the database must read every row. The cost of the loop is the length of the table, and 100,000
+rows are a small table for a database.
 
 **4. Predict, then check.** Add an index on `student` with `CREATE INDEX`, and run the second `EXPLAIN ANALYZE` again.
 Before you read the answer, predict `scanCount`. Then compare:
@@ -1160,10 +1201,10 @@ Before you read the answer, predict `scanCount`. Then compare:
 ::: run ch6-lab-index show=steps
 :::
 
-The plan now names the index, and `scanCount` is {= grab("ch6-lab-index", r"scanCount: (\d+)", 1) =}. An index makes reads fast, and costs a little
+The plan now names the index, and `scanCount` is {= grab("ch6-lab-index", r"scanCount: (\d+)", 1) =}: one row, as for the primary key. An index makes reads fast, and costs a little
 extra on every `INSERT`.
 
-**What you learned:** a lookup by an indexed column costs about one step, whatever the size, and a lookup by a column with no index
+**What you learned:** a lookup by an indexed column reads only a few rows, even in a big table, and a lookup by a column with no index
 reads every row. The primary key is indexed for you.
 :::
 
@@ -1245,7 +1286,7 @@ table, which the program reads back after the insert. A counter in memory starts
 
 An order is saved in more than one statement, and a failure between them leaves half an order. A **transaction** makes a
 group of writes atomic: a commit keeps all of them, and a rollback undoes all of them. In Spring, `@Transactional` on a
-method makes a proxy start the transaction before the method and commit after a normal end, and roll back when a runtime
+method makes Spring start the transaction before the method and commit after a normal end, and roll back when a runtime
 exception leaves it. A repeated dish in an order, caught by the primary key of `order_lines`, then leaves nothing behind.
 
 Writing the same four statements for every table is repetitive, so Spring Data does it. A **repository** is an interface
@@ -1348,17 +1389,19 @@ generated key (1).
 the database if there is no transaction? (b) What if `save` has `@Transactional`? (c) What does Spring do to make (b) happen?
 
 ::: fold Model answer and marking
-(a) The order row and the first two lines, half an order (2). (b) Nothing: no order row and no lines (2). (c) A proxy starts a
-transaction before `save`. When an exception leaves the method, the proxy rolls it back (2).
+(a) The order row and the first two lines, half an order (2). (b) Nothing: no order row and no lines (2). (c) Spring puts a
+stand-in object (a proxy) in front of `OrderStore`. It starts a transaction before `save`, and when an exception leaves the
+method, it rolls the transaction back (2).
 :::
 
-**Q5. (5 marks)** `OrderRepository extends ListCrudRepository<Receipt, Integer>` has the method
-`List<Receipt> findByStudent(String student);`. Who writes the body, and how is the SQL decided? Give one reason to choose Spring Data JDBC
-and not JPA for Lunchbox.
+**Q5. (5 marks)** `OrderRepository extends ListCrudRepository<Receipt, Integer>`, and nobody writes a class for it. Who
+makes the class, and what can `OrderStore` call on it without writing SQL? Give one reason to choose Spring Data JDBC and
+not JPA for Lunchbox.
 
 ::: fold Model answer and marking
-No one writes a body: Spring makes the class when it starts (2). It reads the method name, *find by student*, and builds a `SELECT` with
-`WHERE student = ?` (2). One reason, such as one `save` is one statement, or there is no hidden session (1).
+Spring makes the class when it starts (2). `OrderStore` can call `save`, `findAll`, `findById`, `existsById` and
+`deleteById`, and Spring writes the SQL for them (2). One reason, such as one `save` is one statement, or there is no hidden
+session (1).
 :::
 
 **Q6. (4 marks)** Why does `JdbcClient` code write `WHERE id = :id` and `.param("id", id)`, and not join the value into the SQL text?
@@ -1373,7 +1416,7 @@ become SQL (2). This stops SQL injection.
 {id=ch6-cheat kind=end}
 
 ::: cheat Chapter 6 on one page
-**The picture:** a register. A table is a ruled page: a row for each order, a column for each fact. It is kept in a file on disk, so it
+**The picture:** a register. A table is a page with lines drawn on it: a row for each order, a column for each fact. It is kept in a file on disk, so it
 stays when the program stops.
 
 **SQL:** `CREATE TABLE IF NOT EXISTS orders (id INT PRIMARY KEY, student VARCHAR(60) NOT NULL, total INT NOT NULL)` ·
