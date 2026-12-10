@@ -21,8 +21,9 @@ description: Use after writing or changing an Understudy chapter, or when the pe
    - **examiner**: is every worked example in the form that earns full marks, ending with **Final:**?
    - **phone reader**: `us view <book>` must report 0 problems; look at one screenshot (`us shot`) of the densest part;
    - **friend with no AI**: does anything need a key, an account or a network?
-5. Apply fixes with a small script of exact `(old, new)` pairs that refuses to write unless each matches once (see
-   `books/spring-boot/fixes/` for examples): never through shell heredocs, which break escapes.
+5. Apply fixes with a small script **saved as a file** (write it with your file-writing tool, then run it) of exact
+   `(old, new)` pairs that refuses to write unless each matches once (see `books/spring-boot/fixes/` for examples).
+   Do not pass code through shell heredocs: backslashes and `$` get changed on the way, silently.
 6. **Errors become checks.** For every class of mistake found twice, add a check to `understudy/build.py` or
    `plainword.py` and a test in `tests/`, so it cannot happen again.
 7. If the person sends "Lost me here" notes (an exported JSON file), treat each note as a finding at that section.

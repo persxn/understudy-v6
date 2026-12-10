@@ -101,8 +101,13 @@ and on the page.
 
 **Real output:** define the run in `books/<book>/runs.toml` (`cwd`, optional `start` + `ready` for a server,
 `steps` for commands; `redact`/`drop` for private lines), run `us run <book>`, then `::: run <id>` (options
-`show=server|steps`, `step=N`, `from="TEXT"`, `tail=N`, `cut=N`). Numbers from runs in prose:
-`{= grab("<id>", r"in ([\d.]+) seconds") =}`, `{= out("<id>").count(":jar:") =}`.
+`show=server|steps`, `step=N` (1-based), `from="TEXT"` (output from the first match of TEXT, even mid-line),
+`tail=N`, `cut=N` (the "… cut" marker counts as a line)). Numbers from runs in prose:
+`{= grab("<id>", r"in ([\d.]+) seconds") =}` (third argument: a 0-based step index; default is the server log),
+`{= out("<id>", 0).count(":jar:") =}` (step 0 = the first command). In `runs.toml`, put commands that contain both
+quote kinds in TOML literal strings: `'''curl -d '{"a":1}' …'''`.
+
+**Numbering:** code pieces and questions number on from the previous chapter (piece 15 in chapter 3 → piece 16 next).
 
 **Code:** `::: code path/File.java from=path/Previous.java` (new lines highlighted); `::: piece Title` around a
 `::: try` (`goal:`, `expect:`, three `hint:`), the code, a `::: steps` line-by-line explanation, and its run.
