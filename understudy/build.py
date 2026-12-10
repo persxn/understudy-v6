@@ -1,6 +1,6 @@
 """Build a book into a static, offline, AI-free site.
 
-  python tools/build.py <book>        -> site/<book>/ (+ site/index.html shelf, site/assets/)
+  us build <book>        -> site/<book>/ (+ site/index.html shelf, site/assets/)
 
 Source: books/<book>/book.toml and chNN.md. A chapter is Markdown with:
   +++ toml front matter +++
@@ -478,7 +478,7 @@ class Chapter:
             if "||" not in l: continue
             q, ans, tgt = [x.strip() for x in (l.split("||") + ["", ""])[:3]]
             rows.append(f'<li><details><summary>{self.md(q)}</summary>{self.md(ans)}{(f"<p><a class=\"btn small\" href=\"#{tgt}\">I knew that: skip to {tgt}</a></p>") if tgt else ""}</details></li>')
-        return f'<div class="readiness"><h4>Ready? Check yourself</h4><ol>{"".join(rows)}</ol></div>'
+        return f'<div class="readiness"><h4>Check yourself</h4><p class="small">The first question checks what this chapter needs. The others are what you will be able to answer by the end; if you already can, the link skips you ahead.</p><ol>{"".join(rows)}</ol></div>'
 
     # -- sections
     def render(self):
@@ -587,7 +587,7 @@ def slug(s):
 
 
 def display_cmd(cmd):
-    return re.sub(r"python \S*tools/browse.py (\S+)", r"(open \1 in a web browser)", cmd)
+    return re.sub(r"python \S*(?:tools|understudy)/browse.py (\S+)", r"(open \1 in a web browser)", cmd)
 
 
 # ---------------------------------------------------------------- page shell
@@ -696,7 +696,7 @@ def build(name):
     metas = {b: tomllib.loads((ROOT / "books" / b / "book.toml").read_text(encoding="utf-8")) for b in shelf_books if (ROOT / "books" / b / "book.toml").exists()}
     cards = "".join(f'<li class="chcard"><a href="{b}/index.html"><span class="n">📘</span><span><b>{html.escape(m["title"])}</b><br><small>{html.escape(m.get("promise", ""))}</small></span></a></li>' for b, m in metas.items())
     (SITE / "index.html").write_text(f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Understudy</title><link rel="stylesheet" href="assets/us.css"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/icon.svg"></head>
+<title>Understudy</title><meta name="claude:search" content="A shelf of offline study books written by Understudy. Each book teaches a subject in depth with real program output, step-through animations, self-checking practice, flashcards on a schedule and a metro-style map of what depends on what. Neobrutalist look with thick borders and bold colours, light and dark."><link rel="stylesheet" href="assets/us.css"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/icon.svg"></head>
 <body class="shelf"><main id="main"><div class="hero"><p class="kicker">Understudy</p><h1>Books that make you truly good at something.</h1><p class="promise">Written once, read anywhere: offline, on any phone, no account, no AI needed.</p></div>
 <ol class="chlist">{cards}</ol></main><script src="assets/us.js"></script></body></html>""", encoding="utf-8")
     (SITE / "manifest.webmanifest").write_text(json.dumps({"name": "Understudy", "short_name": "Understudy", "start_url": "./index.html", "display": "standalone",

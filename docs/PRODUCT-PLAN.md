@@ -1,0 +1,104 @@
+# Understudy: the product plan (Deliverable 2)
+
+Written 2026-12-10 after Deliverable 1 (`docs/REVIEW-1.md`). Per D4 the owner does not need to approve before
+work continues; the order below is what the build follows unless the owner changes it.
+
+## 1. What a measurement says
+
+| | Cost |
+|---|---|
+| Deliverable 1: tooling + 3 chapters + checks (Opus, Max 5x) | ≈ 50 points of one 5-hour window ≈ 7% of the week |
+| The writing itself (3 chapters ≈ 270 KB of source) | ≈ 75k output tokens, plus planning and fixes |
+
+**The honest gap.** §7 asks for six to seven chapters per five-hour window on the $20 Pro plan with Sonnet. A
+Pro window is far smaller than a Max 5x window, so at today's cost one Deliverable-1-sized chapter would take
+most of a Pro window. Two things must close that gap, and the plan is built around them:
+
+1. **The model writes less.** Everything mechanical in a chapter (code pieces, runs, steppers, worked-example
+   arithmetic, question variants, figures, cards, cheat sheets, the whole picture's term order) moves into
+   engines fed by short specs. Target: a section's source shrinks from ~15 KB of prose-and-markup to ~6 KB of
+   prose plus specs.
+2. **A "chapter" is sized to the reader, not to a fixed shape.** The 14-part order stays, but a section that
+   has no numerical side does not invent one. Deliverable 1's chapters are 4-hour sittings; the plan targets
+   chapters of 60–90 minutes (2–3 sections), which is also kinder on a phone.
+
+The cost of every chapter is logged from now on (feature W5), so this is re-measured, not guessed.
+
+## 2. The product
+
+```
+understudy/
+├── UNDERSTUDY.md, CLAUDE.md          the system prompt, and the pointer to it
+├── plugin/                           installable into any Claude Code session (marketplace manifest)
+│   └── skills/                       the writer (§3)
+├── understudy/                       the engines, one Python package, one CLI: `us`
+│   ├── run/  build/  check/  figure/  motion/  maths/  practice/  sheets/  print/  publish/  mcp/
+├── runtime/                          the reader: one CSS, one JS core, widget modules (no AI, no network)
+├── books/<book>/                     sources: book.toml, plan.md, chNN.md, specs, code/, runs/
+├── site/                             built output → GitHub Pages (or a zip, or a folder)
+└── docs/  tests/
+```
+
+**How a person uses it.** Install the plugin once (`/plugin install understudy`). Then, in any session, say
+what you want to learn. Claude asks at most five questions (level, goal, deadline, exam, device), shows a
+one-page plan with its metro map, and writes chapter by chapter, running `us all <book>` after each. The book
+is published to the person's GitHub Pages (or zipped). Friends open the link; no AI anywhere in it.
+
+## 3. The writer (skills)
+
+| Skill | Triggers on | Does |
+|---|---|---|
+| **learn** | "teach me", "I want to learn", "exam on", "help me understand" | the interview, the plan, the chapter loop; keeps `STATE.md` for the book |
+| **write-section** | loaded by *learn* | the teaching standard as a short checklist with the reference examples (N \| S \| H, the ₹ bytes) and the spec formats; a per-section token budget |
+| **attack** | after each chapter | runs the reader-attack pass with a cheap model as the six readers of §2; turns findings into edits; logs owner-reported errors as new checks (§6 rule 9) |
+| **lab-and-field** | loaded by *learn* for labs and field studies | sandbox-first safety rules; the sources rule (paraphrase, link, date, "not checked" marks) |
+| **from-notes** | "here are my Lost-me-here notes" | maps exported notes to sections and rewrites those spots |
+| **private-papers** | "here is my exam paper" | ingests a learner's own papers privately (never committed), maps questions to sections, never reproduces text from memory |
+
+The skills are short. Rules a program can check live in the engines, not in the skills (§6 rule 9).
+
+## 4. The engines: features, order and cost
+
+Cost is in % of one week of the owner's Max 5x plan, from the Deliverable 1 measurement.
+
+| # | Feature | What it gives the reader / the writer | Cost |
+|---|---|---|---|
+| **W1** | **Package and CLI**: `tools/*.py` → `understudy` package, `us run/build/check/pdf/view/smoke/all`, tests | one command, one line per stage; installable; tested | 2% |
+| **W2** | **Maths engine**: one safe expression language implemented identically in Python and JS, with a shared test file | "your own numbers" boxes and sliders that compute exactly what the book computed | 3% |
+| **W3** | **Worked-example specs**: a worked example written once as variables + steps (`what \| why`, with `{= =}`) → the printed example, a "re-solve with your numbers" widget, and **fresh practice questions** with computed answers and matched mistakes | kills hand arithmetic; every question has a worked twin by construction; endless practice | 4% |
+| **W4** | **Figure engine**: small specs (bars and zones, boxes and arrows, stacks, layered message diagrams, tables of bits) → SVG that lays out at 360 px and prints in black and white with patterns | the one picture of each section, without hand-written SVG | 3% |
+| **W5** | **Cost log and budget guard**: per-chapter usage from the status-line snapshot; warns when a section runs over its budget | §7 measured, not hoped | 0.5% |
+| **W6** | **Code-trace stepper**: a program + an input → a recorded trace (line, variables, arrays, call stack, output) by running it instrumented; rendered as a stepper (and GIF) | "watch it work" for every algorithm, from real execution | 4% |
+| **W7** | **Code pieces from one file**: one annotated final program → piece files, diffs, "try it first" stubs, runs of each piece, the file map | Deliverable 1's hand-made piece folders, generated | 2% |
+| **W8** | **Second subject pilot**: Computer Networks, subnetting chapter (the N \| S \| H reference), using W2–W4 | proves the system beyond Java; maths-heavy | 5% |
+| **W9** | **Sheets**: book cheat sheet, formula book (every formula linked to its derivation), method cards, "which tool when" tables, glossary and index, mixed reviews and a final exam assembled from the chapters | §4.3 complete | 2% |
+| **W10** | **Publish**: GitHub Pages workflow, shelf page with a book-to-book map, one-file zip per book | "send the link to a friend" | 1.5% |
+| **W11** | **Motion extras**: GIF export of any stepper (Pillow), Manim templates (equation rewrite, point on a curve, limit) with an SVG-frames fallback when Manim is absent | shareable animations; 3Blue1Brown-style maths where it pays | 3% |
+| **W12** | **MCP server**: `run`, `build`, `check`, `figure`, `trace` as tools for Claude desktop and web | Understudy outside Claude Code | 1.5% |
+| | **Total** | | ≈ 31.5% |
+
+**Order and why.** W1 first (everything after builds on it). W2 → W3 next: they remove the most model tokens
+per section and make the "fresh questions" promise real. W4 and W5 before the pilot, so W8 measures the new
+cost honestly. W6–W7 make programming books cheap. W9–W10 make a book complete and shareable. W11–W12 last:
+valuable, not blocking.
+
+## 5. One level beyond the prompt
+
+- **Parametric practice by default**: every numeric question regenerates with fresh numbers on each attempt, so
+  "Show solution" never spoils the next try.
+- **Error-driven review**: wrong answers are tagged with the matched mistake; the review page builds a cold quiz
+  from the reader's own mistake types a week later.
+- **Diff-aware rebuilds**: a changed program re-runs only its runs; a changed section rebuilds only its page.
+- **Run on Linux too**: the runner can run each program in WSL or a container and show the Linux output beside
+  the Windows one where they differ (ports, line endings, error texts).
+- **Teacher mode**: a teacher can export a class's progress files and see which sections lose people.
+- **Accessibility pass as a check**: contrast, focus order and screen-reader labels tested like overflow is.
+
+## 6. Risks
+
+- **Token cost** is the risk that decides the product's promise; W3/W4/W7 are the mitigation and W5 the
+  measurement.
+- **Explain-question marking** by key points can be fooled; keep it generous, and keep "Ask any AI" as the
+  fallback.
+- **External facts go stale** (versions, outage details): every fact carries its check date; a `us facts`
+  report lists the oldest.

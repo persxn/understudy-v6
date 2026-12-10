@@ -10,11 +10,12 @@ def stage(args):
     last = (r.stdout.strip().splitlines() or ["(no output)"])[-1]
     print(("ok   " if r.returncode == 0 else "FAIL ") + last)
     return r.returncode
-bad = stage(["tools/run.py", book])
-bad |= stage(["tools/build.py", book])
+bad = stage(["-m", "understudy.run", book])
+bad |= stage(["-m", "understudy.build", book])
+stage(["-m", "understudy.plainword", book])   # a report, never a failure
 for ch in tomllib.loads((ROOT / "books" / book / "book.toml").read_text(encoding="utf-8"))["chapters"]:
     if (ROOT / "books" / book / f"{ch}.md").exists():
-        bad |= stage(["tools/pdf.py", f"{book}/print-{ch}.html", f"site/{book}/print/{ch}.pdf"])
-bad |= stage(["tools/check_view.py", book])
-bad |= stage(["tools/smoke.py", book])
+        bad |= stage(["-m", "understudy.pdf", f"{book}/print-{ch}.html", f"site/{book}/print/{ch}.pdf"])
+bad |= stage(["-m", "understudy.view", book])
+bad |= stage(["-m", "understudy.smoke", book])
 sys.exit(1 if bad else 0)

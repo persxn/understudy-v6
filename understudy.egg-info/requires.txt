@@ -1,0 +1,5 @@
+markdown>=3.5
+playwright>=1.40
+wordfreq>=3.0
+pypdfium2>=4
+pillow>=10

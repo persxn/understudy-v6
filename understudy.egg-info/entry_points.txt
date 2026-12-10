@@ -1,0 +1,2 @@
+[console_scripts]
+us = understudy.cli:main

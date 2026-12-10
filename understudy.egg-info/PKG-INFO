@@ -1,0 +1,10 @@
+Metadata-Version: 2.4
+Name: understudy
+Version: 0.6.0
+Summary: Engines that build offline, AI-free study books: real output, checks, reader, print.
+Requires-Python: >=3.11
+Requires-Dist: markdown>=3.5
+Requires-Dist: playwright>=1.40
+Requires-Dist: wordfreq>=3.0
+Requires-Dist: pypdfium2>=4
+Requires-Dist: pillow>=10

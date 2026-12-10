@@ -6,7 +6,7 @@ file is what the owner reviews whenever they choose.
 ## Where it is
 
 - Source: `books/spring-boot/` (`plan.md`, `ch1.md`–`ch3.md`, `runs.toml`, `runs/`, `code/`, `widgets.js`).
-- Build everything: `python tools/all.py spring-boot` → `site/` (open `site/index.html`, or serve the folder).
+- Build everything: `us all spring-boot` → `site/` (open `site/index.html`, or serve the folder).
 - Print editions: `site/spring-boot/print/ch1.pdf` (also ch2, ch3), or the "Print edition" link on each chapter.
 
 ## What is in it

@@ -3,7 +3,7 @@
  "when": "2026-12-10",
  "steps": [
   {
-   "cmd": "python ../../../../../tools/browse.py http://localhost:8080/menu",
+   "cmd": "python ../../../../../understudy/browse.py http://localhost:8080/menu",
    "out": "",
    "exit": 0
   }
@@ -14,5 +14,5 @@
   "stopped_by_runner": true,
   "exit": null
  },
- "hash": "63aa0ed5aca144fc"
+ "hash": "d0193ec9657d29af"
 }

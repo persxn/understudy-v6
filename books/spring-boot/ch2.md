@@ -7,7 +7,7 @@ time = "4 hours"
 
 ::: open
 **The story so far.** Lunchbox 0.1 works, and chapter 1 ended with its list of faults: one visitor at a time;
-every route is a hand-written `if`; a malformed request crashes it; every reply is hand-assembled text. Fixing
+every route is a hand-written `if`; a badly formed request crashes it; every reply is hand-assembled text. Fixing
 each one by hand is weeks of work, and others have done that work already and had it tested by millions of
 servers. This chapter moves Lunchbox onto that work: **Spring Boot**.
 
@@ -49,7 +49,7 @@ download it? Then [skip to 2.2](#annotations).
 
 ::: question
 Phones will want the menu as **JSON**, a text format apps can read (section 2.5 builds it). Writing it by hand
-means fiddly quotes, commas and special characters, and every developer on earth needs the same thing. Somebody
+means tricky quotes, commas and special characters, and every developer on earth needs the same thing. Somebody
 has written it well already. How do you use code that somebody else wrote, from your program?
 :::
 
@@ -114,7 +114,7 @@ them in a folder in your home directory (`.m2/repository`) so it downloads each 
 ::: analogy
 A recipe that says "use garam masala" assumes you have it; garam masala itself is a mix of a dozen spices. Maven is
 the shop assistant who reads your recipe, reads the label on every packet, and brings everything in the right
-amounts. **Where it stops being true:** a recipe forgives "roughly"; Java does not. Two libraries that need two
+amounts. **Where it stops being true:** a cook can work with "roughly"; Java cannot. Two libraries that need two
 different versions of the same third library is a real conflict, and Maven has a fixed rule for choosing (see
 Under the hood).
 :::

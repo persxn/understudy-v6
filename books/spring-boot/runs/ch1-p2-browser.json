@@ -3,7 +3,7 @@
  "when": "2026-12-10",
  "steps": [
   {
-   "cmd": "python ../../../../../tools/browse.py http://localhost:8080/menu",
+   "cmd": "python ../../../../../understudy/browse.py http://localhost:8080/menu",
    "out": "browser: Page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:8080/menu",
    "exit": 0
   }
@@ -14,5 +14,5 @@
   "stopped_by_runner": false,
   "exit": 0
  },
- "hash": "9a359e2046bc8915"
+ "hash": "038478a51caa1596"
 }

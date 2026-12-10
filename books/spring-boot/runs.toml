@@ -1,4 +1,4 @@
-# Real runs for the Spring Boot guide. See tools/run.py.
+# Real runs for the Spring Boot guide. See understudy/run.py.
 [ch1-p1]
 cwd = "code/ch1/p1"
 start = "java Server.java"
@@ -15,7 +15,7 @@ steps = ["curl -sS -i http://localhost:8080/menu"]
 cwd = "code/ch1/p2"
 start = "java Server.java"
 ready = "waiting at port"
-steps = ["python ../../../../../tools/browse.py http://localhost:8080/menu"]
+steps = ["python ../../../../../understudy/browse.py http://localhost:8080/menu"]
 
 [ch1-p3]
 cwd = "code/ch1/p3"
@@ -83,7 +83,7 @@ drop = ["^set-cookie", "^content-security-policy", "^reporting-endpoints", "^rep
 cwd = "code/ch1/p6"
 start = "java Server.java"
 ready = "waiting at port"
-steps = ["python ../../../../../tools/browse.py http://localhost:8080/menu"]
+steps = ["python ../../../../../understudy/browse.py http://localhost:8080/menu"]
 
 # ---------------- chapter 2
 [ch2-jar]

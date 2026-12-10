@@ -1,0 +1,16 @@
+[project]
+name = "understudy"
+version = "0.6.0"
+description = "Engines that build offline, AI-free study books: real output, checks, reader, print."
+requires-python = ">=3.11"
+dependencies = ["markdown>=3.5", "playwright>=1.40", "wordfreq>=3.0", "pypdfium2>=4", "pillow>=10"]
+
+[project.scripts]
+us = "understudy.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["understudy"]

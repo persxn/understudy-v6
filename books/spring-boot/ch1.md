@@ -15,7 +15,9 @@ a phone, during class change, and having the food packed when the bell rings. Yo
 service. It is called **Lunchbox**, and in this chapter you write the first version with nothing but the Java
 you already know.
 
-**The one picture of this chapter.** Every message on the web, in both directions, has the same four parts:
+**The one picture of this chapter.** Every message on the web, in both directions, has the same four parts.
+A *request* is what a phone sends to Lunchbox; a *response* is what Lunchbox sends back. You do not need the
+words inside the boxes yet: just notice that there are four boxes.
 
 ::: svg caption="The four-part letter. A request (left) and a response (right) are both: a first line, labelled lines, one empty line, then the content."
 <svg viewBox="0 0 360 230" role="img" aria-label="Two letters, each with four zones: first line, labelled lines, empty line, content">
@@ -74,7 +76,7 @@ Every program in this chapter is a single file run with `java Server.java`. Sinc
 run a one-file program in one step, so there is no separate `javac` step yet.
 
 ## 1.1 A program that waits
-{id=wait teaches=server,client,port needs=class,object,method time=30}
+{id=wait teaches=server,client,port needs=class,object,method time=30 glosses=http}
 
 ::: already
 Already know client, server and port? Read the [Keep it](#wait-keep) box and [skip to 1.2](#request).
@@ -91,6 +93,10 @@ The program that connects is the **client**, and the numbered door it connects t
 :::
 
 ::: build
+First, two plain words. A **network** is computers joined together (by Wi-Fi or cables). To **connect** means
+two programs open a line to each other, like a phone call, so they can send text back and forth; the two
+programs can be on two computers or on the same one.
+
 Let us build the waiting part first, and name it afterwards. Here is the smallest program that waits for a
 visitor. It uses two classes from Java's library: `ServerSocket`, which waits, and `Socket`, which is one
 connection.
@@ -103,7 +109,7 @@ Read it one line at a time:
 
 ::: steps
 `import java.net.ServerSocket;` | The networking classes live in the package `java.net`, like `Scanner` lives in `java.util`.
-`throws Exception` on `main` | Network calls can fail (the door may already be taken). Java makes us admit that. For now we let any failure stop the program; chapter 4 handles failures properly.
+`throws Exception` on `main` | Network calls can fail (the door may already be taken). When something fails, Java stops with an *exception*: the red error text you have seen for a wrong array index. `throws Exception` says "this method may stop like that"; chapter 4 handles failures properly.
 `ServerSocket door = new ServerSocket(8080);` | Ask the operating system for door number 8080 on this computer. From now on, anyone who connects to 8080 is handed to *this* program.
 `Socket visitor = door.accept();` | **The program stops on this line** and waits, for a second or for a week, until someone connects. Then `accept()` returns a `Socket`: the connection to that one visitor.
 `System.out.println("Someone connected!");` | Proof on our screen that the visitor arrived.
@@ -112,7 +118,9 @@ Read it one line at a time:
 :::
 
 Now run it. In **terminal 1** start the server; it prints one line and then sits there, waiting. In **terminal
-2** be the visitor with `curl`, a program that connects to a server and prints whatever comes back. (`-sS` hides curl's progress bar but keeps its error messages; `-i` is explained in 1.3.)
+2** be the visitor with `curl`, a program that connects to a server and prints whatever comes back.
+`http://localhost:8080/` means: talk the web's language (HTTP, section 1.2) to *this same computer*
+(`localhost`), door 8080. (`-sS` hides curl's progress bar but keeps its error messages; `-i` is explained in 1.3.)
 
 ::: run ch1-p1
 :::
@@ -174,8 +182,9 @@ Lunchbox --x curl: close() without a word // Lunchbox hangs up. It never sent an
 music app, Lunchbox, later a database. When a connection arrives, the operating system must decide which
 program gets it. The port number is the label it uses. No port, no way to choose.
 
-**Why 0 to 65535?** The port is stored in a 16-bit field of the TCP header, the label every connection carries
-(TCP is the delivery system under the web; RFC 793, 1981). Each bit has 2 choices, so 16 bits give
+**Why 0 to 65535?** A **bit** is one digit that is either 0 or 1. The port number is stored in 16 bits, inside
+the label every connection carries (that label belongs to TCP, the delivery system under the web, and was fixed
+in 1981 in the document RFC 793). Each bit has 2 choices, so 16 bits give
 2 × 2 × … (16 times) = 2¹⁶ = {=2**16=} different numbers. Counting starts at 0, so the largest is
 {=2**16-1=}.
 
@@ -184,7 +193,7 @@ uses 80. On Linux and macOS, ports below 1024 traditionally need administrator r
 number above 1024 that is easy to remember. 8080 is "80, twice". Nothing in Java requires it.
 
 **Why is a client "the one who connects"?** Because only one side can wait. If both programs waited, nothing
-would ever happen; if both dialled at once, they would both find an empty line. So every conversation has one
+would ever happen; if both dialled at once, nobody would be there to pick up. So every conversation has one
 waiting side (server) and one dialling side (client).
 
 Try it with your own numbers: type a port and see which program the operating system would hand the
@@ -203,7 +212,7 @@ largest one?
 One bit has 2 values: 0 or 1. | Start from the smallest case and grow it.
 2 bits have 2 × 2 = {=2*2=} patterns: 00, 01, 10, 11. | Each new bit doubles the count: every old pattern appears once with a 0 added and once with a 1.
 So 16 bits have 2¹⁶ = {=2**16=} patterns. | Doubling 16 times from 1.
-The patterns are the numbers 0, 1, 2, … in order. | Binary counting starts at 0.
+The patterns are the numbers 0, 1, 2, … in order: 00 is 0, 01 is 1, 10 is 2, 11 is 3. | This is counting in base 2 (binary), which starts at 0.
 The largest is {=2**16=} − 1 = {=2**16-1=}. | {=2**16=} numbers starting at 0 end one short of {=2**16=}.
 **Final:** {=2**16=} port numbers, from 0 to {=2**16-1=}. |
 :::
@@ -294,14 +303,15 @@ server?" has the answer "it depends on the conversation; usually it is the serve
 
 ::: real
 Every website you have opened was a program like this one, waiting at port 80 or 443. You can see which ports
-your own computer is waiting on. Start piece 6 (or any of the servers) and, in the other terminal, ask the
+your own computer is waiting on. Start any server from this chapter and, in the other terminal, ask the
 operating system for its list of waiting ports:
 
 ::: run ch1-netstat
 :::
 
-`LISTENING` means "a program is waiting here". `0.0.0.0:8080` means "port 8080, on every network address this
-computer has"; `[::]:8080` is the same for the newer IPv6 addresses. On Linux or macOS the command is
+`LISTENING` means "a program is waiting here": find the lines ending in `:8080`. The numbers before the colon
+are network addresses; you can ignore them for now (`0.0.0.0` and `[::]` both mean "every address this computer
+has"). On Linux or macOS the command is
 `ss -ltn` or `lsof -iTCP -sTCP:LISTEN` (not run here: this book was built on Windows).
 :::
 
@@ -340,7 +350,7 @@ What does `accept()` do? || Waits until a client connects, then returns a `Socke
 :::
 
 ## 1.2 What the browser says
-{id=request teaches=http,request-line,header needs=server,client,port time=35}
+{id=request teaches=http,request-line,header needs=server,client,port time=35 glosses=http-method}
 
 ::: already
 Can you name the parts of `GET /menu HTTP/1.1` and say what the empty line after the headers is for? Then
@@ -362,7 +372,8 @@ extras like `Host: localhost:8080`, and an empty line says "I have finished". Th
 ::: build
 We do not have to guess what the browser sends: we can print it. You already know how to read lines with
 `Scanner`. A `Scanner` can read from any stream of text, not only the keyboard: `visitor.getInputStream()` is
-the stream of text arriving from the visitor.
+the stream of text arriving from the visitor (a *stream* is like a pipe: data flows through it one piece after
+another).
 
 ::: piece Piece 2: print what the visitor sends
 ::: try
@@ -412,7 +423,7 @@ empty line.
 ::: analogy
 It is a form letter to the canteen. The first line: "I want: the menu (form version 1.1)". Then labelled extras:
 "Address: canteen, window 8080", "Written by: Edge on Windows", "I read: English". Then a blank line, which
-means "end of letter". **Where it stops being true:** a human reader forgives a smudge; a program does not. One
+means "end of letter". **Where it stops being true:** a human reader can guess past a blot of ink; a program cannot. One
 missing space or a wrong line ending can make the whole letter unreadable to the server.
 :::
 :::
@@ -447,7 +458,7 @@ confused: The **headers** are the labelled lines; the **body** is the content af
 ::: seq title="How curl sends its request"
 lanes: curl | Lunchbox
 curl -> Lunchbox: connect to port 8080 // As in 1.1: first the connection.
-curl -> Lunchbox: GET /menu HTTP/1.1 // The **request line**: method `GET` ("give me"), path `/menu`, version `HTTP/1.1`.
+curl -> Lunchbox: GET /menu HTTP/1.1 // The **request line**: `GET` (what to do: "give me"; called the HTTP *method*, a word in the message, not a Java method), `/menu` (the *path*: which thing), `HTTP/1.1` (the version).
 curl -> Lunchbox: Host: localhost:8080 // A **header**: which computer-and-port the client thinks it is talking to.
 curl -> Lunchbox: User-Agent: curl/8.21.0 // A header: which program is asking.
 curl -> Lunchbox: Accept: */* // A header: which kinds of content the client can handle. `*/*` means "anything".
@@ -480,7 +491,8 @@ spaces in the request line.
 
 ::: worked kind=read-request title="Read a real request"
 **Question.** Here are the first five lines Edge sent in the run above, followed by more headers and an empty
-line. Name the method, the path and the version, and say how many headers the whole request had.
+line. Name the method, the path and the version, and say how many headers the whole request had. (Lunchbox
+printed 15 numbered lines before the empty line.)
 
 ```
 GET /menu HTTP/1.1
@@ -532,7 +544,7 @@ solution: The server reads the request line by line and cannot know how many hea
 :::
 
 ::: change
-**Lose the empty line.** In the request builder above, untick "end with an empty line". The server's loop never
+**Lose the empty line.** In the request builder above, clear the tick on "end with an empty line". The server's loop never
 sees `isEmpty()`, so it keeps waiting for more headers. The client, meanwhile, waits for an answer. Both wait
 for each other until one gives up. (A real server gives up after a timeout; ours would wait forever.)
 :::
@@ -615,14 +627,14 @@ aimed at your screen. `new PrintStream(visitor.getOutputStream())` is a `PrintSt
 
 ::: piece Piece 3: send a reply
 ::: try
-goal: After the reading loop, send the four parts of a reply: the line `HTTP/1.1 200 OK`, a header `Content-Length` with the number of characters in the content, an empty line, and the content `Hello from Lunchbox!`. End every line with `\r\n`.
+goal: After the reading loop, send the four parts of a reply: the line `HTTP/1.1 200 OK`, a header `Content-Length` with the number of characters in the content, an empty line, and the content `Hello from Lunchbox!`. End every line with `\r\n` (the two characters HTTP uses to end a line: explained just below).
 expect: HTTP/1.1 200 OK
 Content-Length: 20
 
 Hello from Lunchbox!
 hint: `PrintStream out = new PrintStream(visitor.getOutputStream());` then `out.print(...)` for each part.
 hint: Build the header with `"Content-Length: " + body.length() + "\r\n"`, and send `"\r\n"` alone for the empty line.
-hint: After the last `print`, call `out.flush();` so nothing stays waiting in memory before you close.
+hint: After the last `print`, call `out.flush();`. Java may hold printed text back in memory (a *buffer*) to send it in bigger pieces; `flush()` sends it now.
 :::
 
 ::: code code/ch1/p3/Server.java from=code/ch1/p2/Server.java
@@ -637,8 +649,8 @@ hint: After the last `print`, call `out.flush();` so nothing stays waiting in me
 `out.print(body); out.flush();` | The content, then push out anything still held in memory.
 :::
 
-**Why `\r\n` and not `println`?** HTTP says every line ends with two characters: `\r` (carriage return) and
-`\n` (line feed). The names come from typewriters: return the carriage to the left, feed the paper up one line.
+**Why `\r\n` and not `println`?** HTTP says every line ends with two characters: `\r` moves to the start of the
+line and `\n` moves down one line (their names, carriage return and line feed, come from old typewriters).
 `println` ends lines with whatever your operating system prefers: `\r\n` on Windows but only `\n` on Linux and
 macOS. A server must not change its language depending on where it runs, so we write `\r\n` ourselves.
 :::
@@ -705,12 +717,13 @@ first digit is the class:
 | 4xx | client error | **the client** asked wrongly | 404 Not Found |
 | 5xx | server error | **the server** failed | 500 Internal Server Error |
 
-The HTTP rules say a client that receives an unknown code must treat it as the `x00` of its class: an unknown
-`429` is handled like `400`. The grouping is what makes the system safe to extend.
+The HTTP rules say a client that receives an unknown code must keep its first digit and treat the rest as 00:
+an unknown `429` is handled like `400`. The grouping is what makes the system safe to extend.
 
 **Why `Content-Length`?** The client must know where the body ends. Without it, the only signal is the server
-hanging up. That works once, but it rules out keeping the connection open for the next request (which browsers
-like to do, as `Connection: keep-alive` in Edge's request asked). A stated length lets both sides reuse the
+hanging up. That works once, but a browser may send several requests one after another down the same
+connection (called *keep-alive*: Edge's request asked for it with `Connection: keep-alive`), and then nobody hangs
+up between them. A stated length lets both sides reuse the
 connection.
 
 Type any status code to see how a client that has never heard of it would still understand it:
@@ -723,15 +736,15 @@ Type any status code to see how a client that has never heard of it would still 
 ::: worked kind=status-pick title="Pick the status code"
 **Question.** For each situation, give the right status code: (a) the menu was found and sent; (b) a visitor
 asked for `/pizza`, which Lunchbox does not have; (c) Lunchbox crashed while reading the price list;
-(d) a visitor tried to *change* the menu at a path that only allows reading.
+(d) Lunchbox is restarting and cannot answer anyone for a minute.
 
 ::: steps
 First decide whose side the outcome is on: success (2xx), client's mistake (4xx), server's failure (5xx). | The class matters more than the exact number; get it first.
 (a) Found and sent: success → **200 OK**. | The ordinary "it worked".
 (b) Asked for something that does not exist: the client asked wrongly → 4xx → **404 Not Found**. | The server is fine; the request names nothing.
 (c) The server broke while working: server's fault → 5xx → **500 Internal Server Error**. | The visitor's request was reasonable.
-(d) A request kind this path does not allow: client asked wrongly → 4xx → **405 Method Not Allowed**. | 405 is specific: "this path exists, but not for that kind of request" (section 1.6).
-**Final:** (a) 200, (b) 404, (c) 500, (d) 405. |
+(d) The server cannot answer for now: the server's side → 5xx → **503 Service Unavailable**. | Not a crash (500) but a temporary state; clients may try again later.
+**Final:** (a) 200, (b) 404, (c) 500, (d) 503. |
 :::
 :::
 
@@ -851,8 +864,9 @@ right for `Hello from Lunchbox!`. What went wrong?
 :::
 
 ::: breath
-`Content-Length` counts **bytes**, not characters, and the rupee sign `₹` takes **three bytes**. Count with
-`body.getBytes("UTF-8").length`, and say which code you used in a `Content-Type` header.
+`Content-Length` counts **bytes** (the small numbers, 0 to 255, that really travel), not characters, and the
+rupee sign `₹` takes **three bytes**. Count with `body.getBytes("UTF-8").length`, and say which *encoding* (the
+rule for turning letters into bytes) you used, in a `Content-Type` header.
 :::
 
 ::: build
@@ -870,7 +884,7 @@ bytes**. Type anything below and see each character with its bytes:
 Now count our menu body the way the network sees it:
 
 ::: steps
-`Idli ₹30\n` is 8 characters: I, d, l, i, space, ₹, 3, 0, plus the newline `\n` = 9 characters. | Count characters first, as `length()` does.
+`Idli ₹30\n` is 9 characters: I, d, l, i, space, ₹, 3, 0 and the newline `\n`. | Count characters first, as `length()` does.
 In bytes: 8 of them are one byte each, `₹` is three: 8 + 3 = {=len("Idli ₹30\n".encode())=} bytes. | Only ₹ is not plain English.
 `Dosa ₹40\n` is the same shape: another {=len("Dosa ₹40\n".encode())=} bytes. | Same letters-and-₹ pattern.
 Characters: 9 + 9 = {=len("Idli ₹30\nDosa ₹40\n")=}. Bytes: {=len("Idli ₹30\nDosa ₹40\n".encode())=}. | `length()` gave {=len("Idli ₹30\nDosa ₹40\n")=}, so the header said 18.
@@ -888,7 +902,7 @@ into letters:
 `byte[] bytes = body.getBytes("UTF-8");` | Turn the text into the exact bytes that will travel, using UTF-8.
 `"Content-Type: text/plain; charset=UTF-8\r\n"` | Tell the client: this is plain text, and its bytes are UTF-8.
 `"Content-Length: " + bytes.length` | The length of what really travels: bytes.
-`new PrintStream(..., true, "UTF-8")` | Make the `PrintStream` itself write UTF-8, so the bytes sent match the bytes counted.
+`new PrintStream(..., true, "UTF-8")` | Make the `PrintStream` itself write UTF-8, so the bytes sent match the bytes counted (`true` means: send each `print` straight away).
 :::
 :::
 
@@ -929,8 +943,9 @@ confused: **Unicode** gives each character a number (₹ is number 8377); **UTF-
 ::: frames
 **Frame 1. Text.** Lunchbox wants to send 18 characters:<br>`I d l i ␣ ₹ 3 0 ↵ D o s a ␣ ₹ 4 0 ↵`
 ---
-**Frame 2. Bytes.** UTF-8 turns each character into bytes. Seventeen characters become 1 byte each; each `₹`
-becomes three: `E2 82 B9`. Total: {=len("Idli ₹30\nDosa ₹40\n".encode())=} bytes.
+**Frame 2. Bytes.** UTF-8 turns each character into bytes. {= len("Idli ₹30\nDosa ₹40\n") - 2 =} characters
+become 1 byte each; each of the two `₹` becomes three: `E2 82 B9` (three byte values written in base 16,
+*hexadecimal*; you do not need to read them). Total: {=len("Idli ₹30\nDosa ₹40\n".encode())=} bytes.
 ---
 **Frame 3. The wrong header.** Piece "4a" says `Content-Length: 18` (it counted characters).
 ---
@@ -959,7 +974,7 @@ spends more bytes on bigger numbers:
 
 (Some bits in each byte are spent on marking "this is byte 2 of 3", which is why 3 bytes leave 16 bits, not 24.)
 The rupee sign is Unicode number {=0x20B9=}. That is more than {=2**11-1=} and at most {=2**16-1=}, so it
-needs **3 bytes**. Nobody memorises the table: you can rebuild it from "each extra byte adds room for bigger
+needs **3 bytes**. You do not need to learn the table by heart: you can rebuild it from "each extra byte adds room for bigger
 numbers".
 
 **Why did UTF-8 win?** Every old English file was already valid UTF-8, byte for byte: the 1-byte row is the old
@@ -1125,7 +1140,7 @@ hint: The `send` method takes the `Socket`, a status such as `"200 OK"` and the 
 ::: steps
 `while (true) { Socket visitor = door.accept(); … }` | After each visitor, go back to waiting. The program now only ends when you press Ctrl+C.
 `String requestLine = in.nextLine();` | The first line is the request line (1.2).
-`while (in.hasNextLine() && !in.nextLine().isEmpty()) { }` | Read and discard headers up to the empty line. We must still read them, or they would sit unread.
+`while (in.hasNextLine() && !in.nextLine().isEmpty()) { }` | Read the next line and throw it away, until the empty line. The reading happens *inside the condition* (`in.nextLine()`), so the loop body is empty. We must still read the headers, or they would sit unread.
 `String[] parts = requestLine.split(" ");` | `split(" ")` cuts a string at every space and returns the pieces as an array.
 `String path = parts[1];` | Method, path, version: the path is the middle piece.
 `static void send(Socket visitor, String status, String body)` | The reply-writing code from piece 4, once, as a method. Every reply now goes through it.
@@ -1136,7 +1151,8 @@ hint: The `send` method takes the `Socket`, a status such as `"200 OK"` and the 
 :::
 
 Three visitors, one program that never ended. Terminal 1 shows each request line's method and path as it
-arrived. Notice the third: the `?veg=yes` part arrived **inside the path**. Everything after the port, up to the
+arrived. Notice the third: the `?veg=yes` part arrived **inside the path**. (`?veg=yes` is an extra note after
+the path, called the *query*; chapter 4 uses it. For now it is simply part of the path.) Everything after the port, up to the
 end, travels in the request line.
 
 Now look at a web address as the four-part story of this chapter:
@@ -1216,6 +1232,10 @@ already says. Only `Host` is repeated, because one computer can host many sites 
 **Why must Lunchbox read the headers it does not use?** They are already on their way. If Lunchbox replied
 without reading them, they would sit unread on the connection; with longer requests and connections that are
 reused, the next "request line" Lunchbox read would be a leftover header. Always read a request to its end.
+
+**How does a name like `lunchbox.school.example` reach a computer?** It is looked up, like a name in a phone
+book, to get the computer's number, its *IP address* (chapter 11 shows the look-up). Then the connection is made
+to that number and the port.
 
 **Why `localhost` at all?** So you can test a server without a network, a cable or even Wi-Fi: traffic to
 `localhost` never leaves your computer. Every developer's first server lives there.
@@ -1331,7 +1351,7 @@ visitor should be able to *change* the menu yet. How does the server choose the 
 :::
 
 ::: breath
-Look at the method and the path, and pick the code that answers with an `if`–`else` chain: each pair of
+Look at the method and the path, and pick which block of Java answers, with an `if`–`else` chain: each pair of
 "method + path" and its code is a **route**. Anything that matches no route gets a 404.
 :::
 
@@ -1365,6 +1385,8 @@ hint: Then `else if (path.equals("/"))`, `else if (path.equals("/menu"))`, and a
 
 Three requests, three different status codes, all from the same `if`–`else` chain. `-X POST` asked curl to
 use the method **POST** ("here is something for you to take") instead of GET, and Lunchbox refused with 405.
+(Piece 6 simplifies: it checks the method first, so even `POST /pizza` gets 405, though `/pizza` does not exist.
+A careful server, like Spring in chapter 2, answers 404 for a path that exists for no method at all.)
 
 And a real browser, which asks for something we never mentioned:
 
@@ -1628,7 +1650,7 @@ counts bytes correctly, names its encoding, and refuses unknown paths (404) and 
 **Done when:** `curl -i` on each route shows the right status code, and the browser shows `₹` correctly.
 
 **What is still wrong with it** (the next chapters fix these): one visitor at a time; every route is a hand-made
-`if`; the menu is typed into the code; a malformed request crashes it; no way to place an order.
+`if`; the menu is typed into the code; a badly formed request crashes it; no way to place an order.
 :::
 
 ## The whole picture
@@ -1655,7 +1677,7 @@ content itself.
 
 The receiver must know where the body ends, which is the job of **Content-Length**, the body's size in bytes.
 Bytes and characters differ: **UTF-8**, the web's standard encoding, uses one byte for each ASCII character and
-two to four for others, three for the rupee sign. Counting characters truncates any body containing such
+two to four for others, three for the rupee sign. Counting characters cuts short any body containing such
 characters, and a **Content-Type** header such as `text/plain; charset=UTF-8` tells the receiver which encoding
 to decode.
 
@@ -1803,10 +1825,11 @@ one port (1).
 
 **Roles:** client dials, server waits. **Port:** 16-bit (0–{=2**16-1=}); 80 http, 443 https, 8080 for development.
 
-**Status classes:** 2 ok · 3 look elsewhere · 4 your fault (404, 405) · 5 my fault (500). Unknown → x00 of its class.
+**Status classes:** 2 ok · 3 look elsewhere · 4 the client's fault (404, 405) · 5 the server's fault (500, 503).
+Unknown code → keep the first digit, rest 00 (429 → 400).
 
 **Bytes:** `Content-Length` = `body.getBytes("UTF-8").length`. UTF-8: English 1 byte, ₹/Indian scripts 3,
-emoji 4. Always `Content-Type: text/plain; charset=UTF-8`.
+emoji 4. For text, send `Content-Type: text/plain; charset=UTF-8`.
 
 **URL:** `http://host:port/path?query` → connect to host:port; send `GET /path?query HTTP/1.1` + `Host:`.
 
