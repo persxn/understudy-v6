@@ -649,7 +649,7 @@ No Java changed | The code of 7.2 is as it was. Only the files in `src/main/reso
 :::
 :::
 
-The profile is chosen by a setting too, `spring.profiles.active`, so it can arrive on any rung of the ladder. First the jar with
+The profile is chosen by a setting too, `spring.profiles.active`, so it can be given on the command line, as below, or in the environment. First the jar with
 no profile:
 
 ::: run ch7-s3-package show=steps
@@ -812,7 +812,7 @@ normal timetable. A secret is the key to the staff room: it is not written on an
 term: Profile
 plain: A name for a situation, such as `dev` or `exam-week`. When a profile is switched on, Spring also reads `application-<name>.properties`. Its values sit above those of `application.properties` and below those of the environment and the command line.
 textbook: A Spring profile is a named logical group of configuration that is registered only when the profile is active. Profile-specific property files are loaded in addition to the default file and override it.
-letters: Switched on with the property `spring.profiles.active`, which can come from any rung: `--spring.profiles.active=dev` or `SPRING_PROFILES_ACTIVE=dev`.
+letters: Switched on with the property `spring.profiles.active`, which can be given on the command line or in the environment: `--spring.profiles.active=dev` or `SPRING_PROFILES_ACTIVE=dev`.
 confused: Not a user's profile page. Not a Maven profile, which belongs to the build, and is chosen when the jar is made, not when it runs.
 :::
 
@@ -1095,7 +1095,7 @@ Each such place is a **property source**, and Spring keeps them in a fixed order
 Writing an `@Value` in each class repeats the name as a string, and cannot check a range. A **configuration properties class**, here a record marked `@ConfigurationProperties("lunchbox")`, has one field for each setting. Spring Boot's
 **binding** fills it at start: it matches names by prefix and field, converts each text to the field's type, and, because the record is `@Validated`, checks the rules on it. A value that cannot be converted or breaks a rule stops the start with a message that names the property, the value, the origin and the reason. A name that matches no field is ignored.
 
-A **profile** is a named group of configuration. When a profile is active, Spring reads `application-<profile>.properties` in addition to the base file, and its values sit above the base file and below the environment. The profile is switched on with the property `spring.profiles.active`, so it can be given on any rung. A profile file holds only the differences.
+A **profile** is a named group of configuration. When a profile is active, Spring reads `application-<profile>.properties` in addition to the base file, and its values sit above the base file and below the environment. The profile is switched on with the property `spring.profiles.active`, so it can be given on the command line or in the environment. A profile file holds only the differences.
 
 A **secret** is a value that lets its holder act as you, such as a payment key. It is kept out of the code, out of every file that is committed, because a repository keeps every version, and out of the log. It reaches the program through the environment of the running process. A **placeholder**, a `${NAME}` hole in a property that Spring fills from another property, looks like a way to do this, but when a record is bound, a hole that cannot be filled stays as text, and a rule such as `@NotBlank` is satisfied by it. Without the placeholder, the name `payment.key` is matched by `PAYMENT_KEY`, a missing or blank value is refused at start, and the record's own `toString` keeps the key out of the log.
 
@@ -1137,7 +1137,7 @@ The result is Lunchbox 0.7: one jar, started in exam week with `--spring.profile
 
 | Property | Meaning |
 |---|---|
-| `spring.profiles.active=dev` | switch on a profile (any rung) |
+| `spring.profiles.active=dev` | switch on a profile (on the command line, or `SPRING_PROFILES_ACTIVE` in the environment) |
 | `lunchbox.discount=5` | the discount, in rupees, off every dish (0 to 20) |
 | `payment.key` | the payment key: set by `PAYMENT_KEY`, never in a file |
 

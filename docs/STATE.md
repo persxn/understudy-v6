@@ -48,3 +48,4 @@ Waiting on the owner: GitHub repo for Pages?
 - 2026-12-10 20:40: ch6 first draft 6/10 (outline step did not raise it). Fix pass RUNNING (us cost open "ch6 fix pass"). Next: per-section attack while writing + a build cap of 4 new things per section (plan section 1).
 - 2026-12-10 21:10: ch6 fix pass 13 points (whole ch6 ~46). Build + outline cap: 4 new things per section. Skills: per-section self-check list from the faults found in ch4-6.
 - 2026-12-10 21:15: RUNNING: Sonnet sub-agent writes spring-boot ch7 (Configuration) with per-section self-check + cap; `us cost` open ("ch7 by a Sonnet sub-agent"). After: us cost stop (fresh snapshot), reader-attack score vs 6/10.
+- 2026-12-10 22:00: ch7 written with per-section self-check (16 window points, 65 calls, ~16 self-catches). Reader score running. Owner asked: UI upgrade (fonts, desktop + phone layout) with preview; engines status; remaining chapters plan.
