@@ -25,6 +25,16 @@ description: Load before writing or editing any chapter or section of an Underst
 10. **Every number comes from a run or a computation** (`::: run`, `{= =}`, `::: example`). Never type one.
 11. **Shorter sentences than feel natural.** One idea per sentence; concrete before abstract. Your natural density
     is too high for a beginner: correct for it deliberately.
+12. **Scan the code before you write a word of prose.** List every language feature your programs use that the
+    reader has not met (`book.toml` `assumed` + earlier chapters): inheritance (`extends`, `super`), generics
+    (`<T>`, `<?>`), lambdas, threads, `static` nesting, `.class`, varargs… Each one gets either a short
+    plain-words preface with an everyday example where it first appears, or a rewrite of the code that avoids it.
+    A one-line step that names a new feature is a jump, not an explanation. (The first Sonnet-written chapter
+    scored 5/10 with a Class X reader mainly because of this.)
+13. **Literal words, not idioms.** Many readers do not have English as a first language: "sails past", "has no
+    business being", "plain sense" stop them. Say what literally happens.
+14. **One meaning per word in a chapter.** If "gate" is the chapter's picture, do not use "gate" for anything
+    else; if "bracket" means `( )`, say "curly braces" for `{ }`.
 
 ## The section, in this order
 
