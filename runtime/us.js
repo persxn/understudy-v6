@@ -230,6 +230,7 @@
       }
     }
     const go = d => { i = Math.max(0, Math.min(n - 1, i + d)); draw(d > 0); };
+    box._toEnd = () => { i = n - 1; draw(false); };
     $(".prev", ctl).onclick = () => { stop(); go(-1); };
     $(".next", ctl).onclick = () => { stop(); go(1); };
     function stop() { clearInterval(timer); timer = null; $(".play", ctl).textContent = "▶ Play"; }
@@ -495,11 +496,17 @@
   document.addEventListener("DOMContentLoaded", () => {
     wrapTables(); codeWrap(); trackSeen(); readingAids();
     // printing: every folded box opens, so nothing is lost on paper
-    const openAll = () => $$("details").forEach(d => { if (!d.open) { d.dataset.wasClosed = "1"; d.open = true; } });
+    const openAll = () => {
+      $$("details").forEach(d => { if (!d.open && !d.classList.contains("own")) { d.dataset.wasClosed = "1"; d.open = true; } });
+      $$(".seq").forEach(s => s._toEnd && s._toEnd());
+    };
+    US.printNow = () => { openAll(); setTimeout(() => window.print(), 120); };
+    document.addEventListener("click", e => { if (e.target.closest("[data-print]")) { e.preventDefault(); US.printNow(); } });
     window.addEventListener("beforeprint", openAll);
     window.addEventListener("afterprint", () => $$("details[data-was-closed]").forEach(d => { d.open = false; delete d.dataset.wasClosed; }));
     if (document.body.classList.contains("print-edition")) openAll();
     const mb = $("#menu-btn"); if (mb) mb.onclick = menu;
+    $$(".fc").forEach(c => c.addEventListener("click", () => c.classList.toggle("show")));
     $$(".q").forEach(initQ);
     $$("details.own").forEach(initOwn);
     if (typeof EXPLORE !== "undefined") $$("figure[data-explore]").forEach(fig => {

@@ -1,10 +1,10 @@
 {
  "id": "ch1-netstat",
- "when": "2026-12-10",
+ "when": "2026-12-11",
  "steps": [
   {
-   "cmd": "netstat -an | grep ':8080 '",
-   "out": "  TCP    0.0.0.0:8080           0.0.0.0:0              LISTENING\n  TCP    [::]:8080              [::]:0                 LISTENING\n  TCP    [::1]:8080             [::1]:51538            TIME_WAIT\n  TCP    [::1]:8080             [::1]:51539            TIME_WAIT\n  TCP    [::1]:8080             [::1]:51541            TIME_WAIT\n  TCP    [::1]:8080             [::1]:51542            TIME_WAIT\n  TCP    [::1]:8080             [::1]:51543            TIME_WAIT\n  TCP    [::1]:8080             [::1]:61986            TIME_WAIT\n  TCP    [::1]:8080             [::1]:61987            TIME_WAIT\n  TCP    [::1]:8080             [::1]:61997            TIME_WAIT\n  TCP    [::1]:8080             [::1]:61998            TIME_WAIT\n  TCP    [::1]:8080             [::1]:64214            TIME_WAIT\n  TCP    [::1]:51534            [::1]:8080             TIME_WAIT\n  TCP    [::1]:51535            [::1]:8080             TIME_WAIT\n  TCP    [::1]:51536            [::1]:8080             TIME_WAIT\n  TCP    [::1]:51537            [::1]:8080             TIME_WAIT\n  TCP    [::1]:51540            [::1]:8080             TIME_WAIT\n  TCP    [::1]:61985            [::1]:8080             TIME_WAIT\n  TCP    [::1]:61988            [::1]:8080             TIME_WAIT\n  TCP    [::1]:61989            [::1]:8080             TIME_WAIT\n  TCP    [::1]:61990            [::1]:8080             TIME_WAIT\n  TCP    [::1]:61991            [::1]:8080             TIME_WAIT\n  TCP    [::1]:61992            [::1]:8080             TIME_WAIT\n  TCP    [::1]:61993            [::1]:8080             TIME_WAIT\n  TCP    [::1]:61994            [::1]:8080             TIME_WAIT",
+   "cmd": "netstat -an | grep ':8080 ' | grep LISTENING",
+   "out": "  TCP    0.0.0.0:8080           0.0.0.0:0              LISTENING\n  TCP    [::]:8080              [::]:0                 LISTENING",
    "exit": 0
   }
  ],
@@ -14,5 +14,5 @@
   "stopped_by_runner": true,
   "exit": null
  },
- "hash": "f9a67d0747c254d9"
+ "hash": "55a085c990c63a24"
 }

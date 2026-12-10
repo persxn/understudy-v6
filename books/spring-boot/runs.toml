@@ -67,7 +67,7 @@ steps = ["curl -sS -i http://localhost:8080/", "curl -sS -i http://localhost:808
 cwd = "code/ch1/p6"
 start = "java Server.java"
 ready = "waiting at port"
-steps = ["netstat -an | grep ':8080 '"]
+steps = ["netstat -an | grep ':8080 ' | grep LISTENING"]
 
 [ch1-field-example]
 cwd = "code/ch1/lab"

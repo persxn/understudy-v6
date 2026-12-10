@@ -261,7 +261,7 @@ class Chapter:
                 lab = '<span class="tag tag-hood">Under the hood</span> ' if name == "hood" else ""
                 return f'<details class="part part-{name}"><summary>{lab}{html.escape(t if name == "fold" else (" ".join(a["_pos"]) or "the design, the real code, an edge case"))}</summary>{self.render_blocks(inner)}</details>'
             out = self.part(name, a, self.render_blocks(inner))
-            if name in ("cheat", "fast"):
+            if name in ("cheat", "fast", "hook"):
                 self.book.collect.setdefault(name, []).append((self.slug, self.cur_section, getattr(self, "cur_title", ""), out))
             return out
         problem(f"{self.slug}: unknown directive ::: {name}")
@@ -716,7 +716,7 @@ def page(book, title, body, rel="", extra_head="", cls="", data=None):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="{rel}../assets/us.css"><link rel="stylesheet" href="{rel}../assets/us-v2.css"><link rel="stylesheet" href="{rel}../assets/us-dark.css">
+<link rel="stylesheet" href="{rel}../assets/us.css"><link rel="stylesheet" href="{rel}../assets/us-v2.css"><link rel="stylesheet" href="{rel}../assets/us-dark.css"><link rel="stylesheet" href="{rel}../assets/us-print.css">
 <link rel="manifest" href="{rel}../manifest.webmanifest">
 <link rel="icon" href="{rel}../assets/icon.svg" type="image/svg+xml">
 {extra_head}</head>
@@ -780,13 +780,14 @@ def build(name):
         for i, ch in enumerate(chapters)]}
     common = {"book": name, "graph": graph, "terms": book.terms,
               "cards": book.cards, "questions": book.questions}
+    book_parts = []
     for ch, body, toc in rendered:
         nav = "".join(f'<li class="toc-{k}"><a href="#{sid}">{html.escape(t)}</a></li>' for sid, t, k in toc)
         i = chapters.index(ch)
         prev = f'<a class="btn ghost" href="{chapters[i-1].slug}.html">← Chapter {chapters[i-1].num}</a>' if i else '<span></span>'
         nxt = f'<a class="btn" href="{chapters[i+1].slug}.html">Chapter {chapters[i+1].num} →</a>' if i + 1 < len(chapters) else '<span></span>'
         head = (f'<div class="ch-head" style="--chc:{graph["chapters"][i]["colour"]}"><p class="kicker">Chapter {ch.num}</p><h1>{html.escape(ch.meta.get("title", ""))}</h1>'
-                f'<p class="promise">{ch.md(ch.meta.get("promise", ""))}</p><p class="meta">About {html.escape(ch.meta.get("time", ""))} · <a href="print-{ch.slug}.html">Print edition</a></p></div>'
+                f'<p class="promise">{ch.md(ch.meta.get("promise", ""))}</p><p class="meta">About {html.escape(ch.meta.get("time", ""))} </p><p class="printrow"><button type="button" class="btn ghost small" data-print>Print chapter</button> <a class="btn ghost small" href="print-book.html">Print book</a> <a class="btn ghost small" href="deck-{ch.slug}.html">Flashcard deck</a> <a class="btn ghost small" href="cheat-{ch.slug}.html">Cheat sheet</a></p></div>'
                 f'<details class="toc" open><summary>In this chapter</summary><ol>{nav}</ol></details>')
         answers = "".join(f'<li><b>{lab}</b> {sol}</li>' for lab, sol in ch.answers)
         foot = (f'<section class="print-only print-answers"><h2>Answers to "Your turn"</h2><ol class="ans-list">{answers}</ol></section>'
@@ -794,6 +795,21 @@ def build(name):
         (out / f"{ch.slug}.html").write_text(page(book, f"{ch.meta.get('title')} · {book.meta['title']}", head + body + foot, data=common, cls="chapter"), encoding="utf-8")
         note = '<p class="print-note small">Print edition: press Ctrl+P (or Share → Print on a phone). Answers to every question are at the end. <a href="print/' + ch.slug + '.pdf">Ready-made PDF</a> if this chapter has one.</p>'
         (out / f"print-{ch.slug}.html").write_text(page(book, f"Print · {ch.meta.get('title')}", head + note + body + foot, data=common, cls="chapter print-edition"), encoding="utf-8")
+        book_parts.append(f'<div class="book-part">{head}{body}<section class="print-only print-answers"><h2>Answers to "Your turn", chapter {ch.num}</h2><ol class="ans-list">{answers}</ol></section></div>')
+        # the chapter's full flashcard deck (every card, every memory hook): cut-out cards when printed
+        cards = [c for c in book.cards if c["chapter"] == ch.slug]
+        hooks = [h for c, _, _, h in book.collect.get("hook", []) if c == ch.slug]
+        deck = "".join(f'<li class="fc"><div class="fc-f"><span class="fc-n">{k}</span>{c["f"]}</div><div class="fc-b">{c["b"]}</div></li>' for k, c in enumerate(cards, 1))
+        bar = (f'<div class="sheet-bar"><a class="btn ghost small" href="{ch.slug}.html">← Chapter {ch.num}</a>'
+               f'<button type="button" class="btn small" data-print>Print</button><a class="btn ghost small" href="review.html">Review on a schedule</a></div>')
+        (out / f"deck-{ch.slug}.html").write_text(page(book, f"Flashcards · chapter {ch.num}", bar +
+            f'<h1>Flashcards: chapter {ch.num}</h1><p class="small">{len(cards)} cards: the whole chapter, front and back. On screen, tap a card to turn it. '
+            f'Printed, each card is a strip: fold along the dashed line, question outside, answer inside.</p>'
+            + (f'<section class="hooks"><h2>Memory hooks</h2>{"".join(hooks)}</section>' if hooks else "")
+            + f'<ol class="fc-deck">{deck}</ol>', data=common, cls="chapter deckpage"), encoding="utf-8")
+        cheat_html = "".join(h for c, _, _, h in book.collect.get("cheat", []) if c == ch.slug)
+        (out / f"cheat-{ch.slug}.html").write_text(page(book, f"Cheat sheet · chapter {ch.num}", bar.replace("Review on a schedule", "Flashcard deck").replace('href="review.html"', f'href="deck-{ch.slug}.html"') +
+            f'<h1>Cheat sheet: chapter {ch.num}</h1>{cheat_html or "<p>This chapter has no cheat sheet yet.</p>"}', data=common, cls="chapter sheetpage"), encoding="utf-8")
     # book home
     rows = "".join(f'<li class="chcard" style="--chc:{graph["chapters"][i]["colour"]}"><a href="{ch.slug}.html"><span class="n">{ch.num}</span><span><b>{html.escape(ch.meta.get("title", ""))}</b><br><small>{ch.md(ch.meta.get("promise", "")).replace("<p>", "").replace("</p>", "")}</small></span></a></li>' for i, (ch, _, _) in enumerate(rendered))
     planned = "".join(f'<li class="chcard planned"><span class="n">{i}</span><span><b>{html.escape(t)}</b><br><small>Planned</small></span></li>'
@@ -817,9 +833,12 @@ def build(name):
         items = "".join(f'<section class="sheet-item"><p class="small"><a href="{c}.html#{sid}">{html.escape(t)}</a></p>{h}</section>'
                         for c, sid, t, h in book.collect.get(name, []))
         return f'<h1>{heading}</h1><p>{intro}</p>{items or "<p>None yet.</p>"}'
-    (out / "cheatsheet.html").write_text(page(book, "Book cheat sheet", collected("cheat", "Book cheat sheet", "Every chapter's cheat sheet on one page; print it for revision (two columns, black and white)."), data=common, cls="chapter sheetpage"), encoding="utf-8")
+    (out / "cheatsheet.html").write_text(page(book, "Book cheat sheet", collected("cheat", "Book cheat sheet", "Every chapter's cheat sheet on one page; print it for revision (two columns, black and white). <button type=\"button\" class=\"btn small\" data-print>Print</button>"), data=common, cls="chapter sheetpage"), encoding="utf-8")
     (out / "shortcuts.html").write_text(page(book, "Shortcuts", collected("fast", "Every shortcut, with why it works and when it fails", "Each one is checked against the main method in its section: follow the link to see it worked."), data=common, cls="chapter"), encoding="utf-8")
     (out / "mixed.html").write_text(page(book, "Mixed practice", '<h1>Mixed practice</h1><p id="mixed-note" class="small"></p><div id="mixed">' + "".join(book.qhtml) + '</div>', data=common, cls="chapter mixedpage"), encoding="utf-8")
+    (out / "print-book.html").write_text(page(book, f"Print · {book.meta['title']}",
+        f'<div class="book-print-bar"><span>The whole book: {len(rendered)} chapters, laid out for paper. Widgets print with their default values.</span>'
+        f'<button type="button" class="btn small" data-print>Print book</button></div>' + "".join(book_parts), data=common, cls="chapter print-edition bookprint"), encoding="utf-8")
     (out / "review.html").write_text(page(book, "Review", '<h1>Review</h1><div id="review" class="review"></div>', data=common, cls="reviewpage"), encoding="utf-8")
     # library page (loading screen -> graph of books and chapters), manifest, service worker
     from understudy import shelf
