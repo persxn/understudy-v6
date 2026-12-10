@@ -29,3 +29,4 @@ where a layout fits. Pipelines: `us all spring-boot`, `us build networks && us v
 - 2026-12-10: W5 (`us cost`), W8 networks pilot (books/networks/ch4.md, bar widget): 9 window points on Opus.
 - 2026-12-10 14:55: W4 figure engine (Sonnet port of v5.3 us_draw, 2564 lines, tests pass) wired as `::: figure`.
 - 2026-12-10 15:20: W9 part: cheatsheet.html, shortcuts.html, mixed.html per book (smoke 11/11).
+- 2026-12-10 15:30: W10 ready: Pages workflow (builds from committed sources + cached runs) and `us zip <book>` (tested offline from a folder). Pushing to GitHub waits for the owner (outward-facing).

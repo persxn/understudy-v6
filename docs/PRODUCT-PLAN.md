@@ -77,7 +77,7 @@ Cost is in % of one week of the owner's Max 5x plan, from the Deliverable 1 meas
 | **W7** | **Code pieces from one file**: one annotated final program → piece files, diffs, "try it first" stubs, runs of each piece, the file map | Deliverable 1's hand-made piece folders, generated | 2% |
 | **W8** | **Second subject pilot**: Computer Networks, subnetting chapter (the N \| S \| H reference), using W2–W4 | proves the system beyond Java; maths-heavy | 5% · **done**: `books/networks/ch4.md`, 9 window points (Opus) for 44.5 KB |
 | **W9** | **Sheets**: book cheat sheet, formula book (every formula linked to its derivation), method cards, "which tool when" tables, glossary and index, mixed reviews and a final exam assembled from the chapters | §4.3 complete | 2% · **part done**: book cheat sheet, shortcuts page, mixed practice; formula book and final exam next |
-| **W10** | **Publish**: GitHub Pages workflow, shelf page with a book-to-book map, one-file zip per book | "send the link to a friend" | 1.5% |
+| **W10** | **Publish**: GitHub Pages workflow, shelf page with a book-to-book map, one-file zip per book | "send the link to a friend" | 1.5% · **ready**: `.github/workflows/pages.yml`, `us zip`; needs the owner to create the GitHub repo |
 | **W11** | **Motion extras**: GIF export of any stepper (Pillow), Manim templates (equation rewrite, point on a curve, limit) with an SVG-frames fallback when Manim is absent | shareable animations; 3Blue1Brown-style maths where it pays | 3% |
 | **W12** | **MCP server**: `run`, `build`, `check`, `figure`, `trace` as tools for Claude desktop and web | Understudy outside Claude Code | 1.5% |
 | | **Total** | | ≈ 28% |
