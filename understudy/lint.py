@@ -131,6 +131,10 @@ def lint(book, only=None):
                     out.append((para_start, "DENSE", f"{len(para_new)} new code names in one paragraph: {', '.join(sorted(para_new))[:90]}"))
                 para_new, para_start = set(), 0
                 continue
+            if re.match(r"^\s*([-*]|\d+\.)\s", line):        # each list item is its own paragraph
+                if mine and len(para_new) > 4:
+                    out.append((para_start, "DENSE", f"{len(para_new)} new code names in one paragraph: {', '.join(sorted(para_new))[:90]}"))
+                para_new, para_start = set(), 0
             if not para_start:
                 para_start = n
             body = line

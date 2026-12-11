@@ -37,6 +37,7 @@ def prose_lines(text):
 
 def words(line):
     if re.match(r"^\s*(keys|accept|answer|choice):", line): return []
+    line = line.replace("\\n", " ")                           # figure labels break lines with a literal \n
     line = re.sub(r"\*\*|__", "", line)                          # bold markers split words (**H**yper)
     line = re.sub(r"`[^`]*`", " ", line)                      # inline code
     line = re.sub(r"@\w+|\w*[a-z][A-Z]\w*|[a-z]+\.[a-z.]+", " ", line)   # annotations, camelCase, dotted names
